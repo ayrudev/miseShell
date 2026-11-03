@@ -8,6 +8,34 @@ ShellRoot {
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
 
+  // only here to reserve space, so windows don't end up under the frame
+  component EdgeReservation: PanelWindow {
+    implicitWidth: 1
+    implicitHeight: 1
+    color: "transparent"
+    mask: Region {} // empty region: clicks pass through
+  }
+
+  EdgeReservation {
+    anchors.top: true
+    exclusiveZone: root.frameThickness
+  }
+
+  EdgeReservation {
+    anchors.left: true
+    exclusiveZone: root.frameThickness
+  }
+
+  EdgeReservation {
+    anchors.right: true
+    exclusiveZone: root.frameThickness
+  }
+
+  EdgeReservation {
+    anchors.bottom: true
+    exclusiveZone: root.barHeight
+  }
+
   PanelWindow {
     anchors {
       top: true

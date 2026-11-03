@@ -85,6 +85,14 @@ ShellRoot {
       }
       height: root.barHeight
 
+      Workspaces {
+        anchors {
+          left: parent.left
+          leftMargin: root.frameThickness
+          verticalCenter: parent.verticalCenter
+        }
+      }
+
       Text {
         anchors.centerIn: parent
 

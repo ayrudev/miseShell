@@ -8,6 +8,11 @@ ShellRoot {
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
 
+  SystemClock {
+    id: clock
+    precision: SystemClock.Minutes
+  }
+
   // only here to reserve space, so windows don't end up under the frame
   component EdgeReservation: PanelWindow {
     implicitWidth: 1
@@ -83,7 +88,7 @@ ShellRoot {
       Text {
         anchors.centerIn: parent
 
-        text: "hello world"
+        text: Qt.formatDateTime(clock.date, "hh:mm")
         color: Colors.surfaceText
       }
     }

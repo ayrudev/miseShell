@@ -5,7 +5,18 @@ Row {
   spacing: 4
 
   Repeater {
-    model: [1, 2, 3, 4, 5]
+    model: {
+      const ids = new Set([1, 2, 3, 4, 5]);
+
+      for (const workspace of Hyprland.workspaces.values) {
+        // special ones have negative ids
+        if (workspace.id > 0) {
+          ids.add(workspace.id);
+        }
+      }
+
+      return [...ids].sort((a, b) => a - b);
+    }
 
     Rectangle {
       id: button

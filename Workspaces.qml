@@ -45,7 +45,7 @@ Row {
           top: parent.top
           horizontalCenter: parent.horizontalCenter
         }
-        width: 12
+        width: 8
         height: 2
         radius: 1
         visible: !button.active && (button.occupied || button.urgent)

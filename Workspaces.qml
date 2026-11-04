@@ -49,7 +49,8 @@ Row {
         height: 2
         radius: 1
         visible: !button.active && (button.occupied || button.urgent)
-        color: button.urgent ? Colors.error : Colors.primary
+        // primary looks the same as error on pink wallpapers
+        color: button.urgent ? Colors.error : Colors.surfaceText
       }
 
       MouseArea {

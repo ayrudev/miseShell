@@ -24,6 +24,11 @@ Row {
       required property int modelData
       readonly property bool active: Hyprland.focusedWorkspace?.id === modelData
 
+      // null if it isn't open
+      readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => w.id === modelData) ?? null
+      readonly property bool occupied: workspace?.toplevels.values.length > 0
+      readonly property bool urgent: workspace?.urgent ?? false
+
       width: 22
       height: 22
       radius: 5
@@ -33,6 +38,19 @@ Row {
         anchors.centerIn: parent
         text: button.modelData
         color: button.active ? Colors.surface : Colors.surfaceText
+      }
+
+      Rectangle {
+        anchors {
+          bottom: parent.bottom
+          bottomMargin: 1
+          horizontalCenter: parent.horizontalCenter
+        }
+        width: 4
+        height: 4
+        radius: 2
+        visible: !button.active && (button.occupied || button.urgent)
+        color: button.urgent ? Colors.error : Colors.primary
       }
 
       MouseArea {

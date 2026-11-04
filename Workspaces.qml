@@ -42,13 +42,12 @@ Row {
 
       Rectangle {
         anchors {
-          bottom: parent.bottom
-          bottomMargin: 1
+          top: parent.top
           horizontalCenter: parent.horizontalCenter
         }
-        width: 4
-        height: 4
-        radius: 2
+        width: 12
+        height: 2
+        radius: 1
         visible: !button.active && (button.occupied || button.urgent)
         color: button.urgent ? Colors.error : Colors.primary
       }

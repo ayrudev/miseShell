@@ -115,4 +115,6 @@ ShellRoot {
   VolumeOsd {
     audio: volume.audio
   }
+
+  BrightnessOsd {}
 }

@@ -101,6 +101,8 @@ ShellRoot {
       }
 
       Volume {
+        id: volume
+
         anchors {
           right: parent.right
           rightMargin: root.frameThickness
@@ -108,5 +110,9 @@ ShellRoot {
         }
       }
     }
+  }
+
+  VolumeOsd {
+    audio: volume.audio
   }
 }

@@ -22,8 +22,19 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
 
   function show() {
+    // skip the first change, that's just the shell starting
+    if (startupTimer.running) {
+      return;
+    }
+
     visible = true;
     hideTimer.restart();
+  }
+
+  Timer {
+    id: startupTimer
+    interval: 1000
+    running: true
   }
 
   Timer {

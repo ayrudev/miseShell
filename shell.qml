@@ -99,6 +99,14 @@ ShellRoot {
         text: Qt.formatDateTime(clock.date, "hh:mm")
         color: Colors.surfaceText
       }
+
+      Volume {
+        anchors {
+          right: parent.right
+          rightMargin: root.frameThickness
+          verticalCenter: parent.verticalCenter
+        }
+      }
     }
   }
 }

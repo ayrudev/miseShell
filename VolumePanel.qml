@@ -44,6 +44,65 @@ PanelWindow {
     font.pixelSize: 12
   }
 
+  component VolumeRow: Column {
+    id: volumeRow
+
+    required property PwNode node
+    required property string name
+    readonly property PwNodeAudio audio: node?.ready ? node.audio : null
+    readonly property bool muted: audio?.muted ?? false
+
+    width: parent.width
+    spacing: 2
+
+    Item {
+      width: parent.width
+      height: nameText.height
+
+      Text {
+        id: nameText
+
+        anchors {
+          left: parent.left
+          right: percentText.left
+          rightMargin: 8
+        }
+        text: volumeRow.name
+        elide: Text.ElideRight
+        color: Colors.surfaceText
+      }
+
+      Text {
+        id: percentText
+
+        anchors.right: parent.right
+        text: volumeRow.muted ? "Muted" : `${Math.round((volumeRow.audio?.volume ?? 0) * 100)}%`
+        color: Colors.surfaceText
+      }
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+          if (volumeRow.audio) {
+            volumeRow.audio.muted = !volumeRow.audio.muted;
+          }
+        }
+      }
+    }
+
+    LevelSlider {
+      width: parent.width
+      value: volumeRow.audio?.volume ?? 0
+      barColor: volumeRow.muted ? Qt.alpha(Colors.surfaceText, 0.4) : Colors.primary
+      onMoved: newValue => {
+        if (volumeRow.audio) {
+          volumeRow.audio.volume = newValue;
+        }
+      }
+    }
+  }
+
   component DeviceButton: Rectangle {
     id: deviceButton
 
@@ -98,6 +157,11 @@ PanelWindow {
         text: "Output"
       }
 
+      VolumeRow {
+        node: Pipewire.defaultAudioSink
+        name: "Volume"
+      }
+
       Repeater {
         model: root.outputs
 
@@ -111,6 +175,11 @@ PanelWindow {
 
       Heading {
         text: "Input"
+      }
+
+      VolumeRow {
+        node: Pipewire.defaultAudioSource
+        name: "Volume"
       }
 
       Repeater {

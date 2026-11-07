@@ -5,6 +5,7 @@ Osd {
   id: root
 
   required property PwNodeAudio audio // null while there is no output
+  property bool quiet: false
   readonly property bool muted: audio?.muted ?? false
 
   value: audio?.volume ?? 0
@@ -13,6 +14,7 @@ Osd {
 
   Connections {
     target: root.audio
+    enabled: !root.quiet
 
     function onVolumesChanged() {
       root.show();

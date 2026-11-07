@@ -123,6 +123,7 @@ ShellRoot {
 
   VolumeOsd {
     audio: volume.audio
+    quiet: volumePanel.visible
   }
 
   BrightnessOsd {}

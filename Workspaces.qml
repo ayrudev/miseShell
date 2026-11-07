@@ -34,7 +34,7 @@ Row {
       radius: 5
       color: active ? Colors.primary : "transparent"
 
-      Text {
+      StyledText {
         anchors.centerIn: parent
         text: button.modelData
         color: button.active ? Colors.surface : Colors.surfaceText

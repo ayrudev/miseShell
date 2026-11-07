@@ -95,11 +95,10 @@ ShellRoot {
         }
       }
 
-      Text {
+      StyledText {
         anchors.centerIn: parent
 
         text: Qt.formatDateTime(clock.date, "hh:mm")
-        color: Colors.surfaceText
       }
 
       Volume {

@@ -68,7 +68,7 @@ PanelWindow {
       }
     }
 
-    Text {
+    StyledText {
       id: labelText
 
       anchors {
@@ -79,7 +79,6 @@ PanelWindow {
       width: 44 // fixed, so the track doesn't resize with the text
       horizontalAlignment: Text.AlignRight
       text: root.label
-      color: Colors.surfaceText
     }
   }
 }

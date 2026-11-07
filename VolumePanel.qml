@@ -48,7 +48,7 @@ PanelWindow {
     return entry?.name || node.properties["application.name"] || node.description || node.name;
   }
 
-  component Heading: Text {
+  component Heading: StyledText {
     color: Qt.alpha(Colors.surfaceText, 0.6)
     font.pixelSize: 12
   }
@@ -69,7 +69,7 @@ PanelWindow {
       width: parent.width
       height: nameText.height
 
-      Text {
+      StyledText {
         id: nameText
 
         anchors {
@@ -79,15 +79,13 @@ PanelWindow {
         }
         text: volumeRow.name
         elide: Text.ElideRight
-        color: Colors.surfaceText
       }
 
-      Text {
+      StyledText {
         id: percentText
 
         anchors.right: parent.right
         text: volumeRow.muted ? "Muted" : `${Math.round((volumeRow.audio?.volume ?? 0) * 100)}%`
-        color: Colors.surfaceText
       }
 
       MouseArea {
@@ -101,7 +99,7 @@ PanelWindow {
       }
     }
 
-    Text {
+    StyledText {
       width: parent.width
       visible: text !== "" && text !== volumeRow.name // Spotify only repeats its name
       text: volumeRow.detail
@@ -136,7 +134,7 @@ PanelWindow {
     radius: 5
     color: selected ? Colors.primary : "transparent"
 
-    Text {
+    StyledText {
       anchors {
         left: parent.left
         right: parent.right
@@ -197,10 +195,9 @@ PanelWindow {
         text: "Apps"
       }
 
-      Text {
+      StyledText {
         visible: root.apps.length === 0
         text: "Nothing is playing"
-        color: Colors.surfaceText
       }
 
       Repeater {

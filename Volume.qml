@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 
-Text {
+StyledText {
   id: root
 
   // sink = output, null at first
@@ -10,7 +10,6 @@ Text {
 
   signal clicked
 
-  color: Colors.surfaceText
   text: {
     if (!audio) {
       return "Vol —";

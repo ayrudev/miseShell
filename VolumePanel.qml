@@ -13,6 +13,7 @@ PanelWindow {
   readonly property list<PwNode> nodes: Pipewire.nodes.values.filter(node => node.audio)
   readonly property list<PwNode> outputs: nodes.filter(node => node.type === PwNodeType.AudioSink)
   readonly property list<PwNode> inputs: nodes.filter(node => node.type === PwNodeType.AudioSource)
+  readonly property list<PwNode> apps: nodes.filter(node => node.type === PwNodeType.AudioOutStream)
 
   anchors {
     bottom: true
@@ -40,6 +41,10 @@ PanelWindow {
     objects: root.nodes
   }
 
+  function appName(node) {
+    return node.properties["application.name"] || node.description || node.name;
+  }
+
   component Heading: Text {
     color: Qt.alpha(Colors.surfaceText, 0.6)
     font.pixelSize: 12
@@ -50,6 +55,7 @@ PanelWindow {
 
     required property PwNode node
     required property string name
+    property string detail: ""
     readonly property PwNodeAudio audio: node?.ready ? node.audio : null
     readonly property bool muted: audio?.muted ?? false
 
@@ -90,6 +96,16 @@ PanelWindow {
           }
         }
       }
+    }
+
+    Text {
+      width: parent.width
+      visible: text !== "" && text !== volumeRow.name // Spotify only repeats its name
+      text: volumeRow.detail
+      textFormat: Text.PlainText // titles come from websites, so never format them
+      elide: Text.ElideRight
+      font.pixelSize: 12
+      color: Qt.alpha(Colors.surfaceText, 0.6)
     }
 
     LevelSlider {
@@ -173,6 +189,27 @@ PanelWindow {
         margins: 16
       }
       spacing: 8
+
+      Heading {
+        text: "Apps"
+      }
+
+      Text {
+        visible: root.apps.length === 0
+        text: "Nothing is playing"
+        color: Colors.surfaceText
+      }
+
+      Repeater {
+        model: root.apps
+
+        VolumeRow {
+          required property PwNode modelData
+          node: modelData
+          name: root.appName(modelData)
+          detail: modelData.properties["media.name"] ?? "" // for browsers, the tab's title
+        }
+      }
 
       Heading {
         text: "Output"

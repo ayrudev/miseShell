@@ -9,14 +9,23 @@ PanelWindow {
   required property string label
   property color barColor: Colors.primary
 
+  property bool open: false
+
+  property real progress: open ? 1 : 0
+  Behavior on progress {
+    NumberAnimation {
+      duration: 250
+      easing.type: Easing.OutCubic
+    }
+  }
+
   anchors.bottom: true
-  margins.bottom: 20
   exclusiveZone: 0 // reserve no space, but stay above the bar
   implicitWidth: 240
-  implicitHeight: 40
+  implicitHeight: 60 // the popup, plus a gap of 20 below it
   color: "transparent"
   mask: Region {}
-  visible: false
+  visible: open || progress > 0 // stays until the popup has slid back in
 
   // show over fullscreen windows too
   WlrLayershell.layer: WlrLayer.Overlay
@@ -27,7 +36,7 @@ PanelWindow {
       return;
     }
 
-    visible = true;
+    open = true;
     hideTimer.restart();
   }
 
@@ -40,11 +49,13 @@ PanelWindow {
   Timer {
     id: hideTimer
     interval: 1500
-    onTriggered: root.visible = false
+    onTriggered: root.open = false
   }
 
   Rectangle {
-    anchors.fill: parent
+    y: root.height * (1 - root.progress)
+    width: root.width
+    height: 40
     radius: height / 2
     color: Colors.surface
 
@@ -65,6 +76,12 @@ PanelWindow {
         height: parent.height
         radius: parent.radius
         color: root.barColor
+
+        Behavior on width {
+          NumberAnimation {
+            duration: 100
+          }
+        }
       }
     }
 

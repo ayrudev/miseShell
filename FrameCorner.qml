@@ -5,10 +5,16 @@ Item {
   id: root
 
   required property int radius
+  property bool mirrored: false // true: fill the bottom left corner instead
 
   width: radius
   height: radius
   clip: true
+
+  transform: Scale {
+    origin.x: root.width / 2
+    xScale: root.mirrored ? -1 : 1
+  }
 
   // same trick as the frame in shell.qml
   Rectangle {

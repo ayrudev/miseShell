@@ -1,13 +1,9 @@
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import QtQuick
 
-PanelWindow {
+BarPanel {
   id: root
-
-  required property var bar // the bar's window
-  required property int cornerRadius // the same as the frame's
 
   // a node can be a device or an app playing sound
   readonly property list<PwNode> nodes: Pipewire.nodes.values.filter(node => node.audio)
@@ -15,27 +11,8 @@ PanelWindow {
   readonly property list<PwNode> inputs: nodes.filter(node => node.type === PwNodeType.AudioSource)
   readonly property list<PwNode> apps: nodes.filter(node => node.type === PwNodeType.AudioOutStream)
 
-  anchors {
-    bottom: true
-    right: true
-  }
-  exclusiveZone: 0 // reserve no space, but stay inside the frame
-
-  // room for the corners
-  implicitWidth: 320 + cornerRadius
-  implicitHeight: content.implicitHeight + 32 + cornerRadius
-  color: "transparent"
-  visible: false
-
-  mask: Region {
-    item: panel
-  }
-
-  HyprlandFocusGrab {
-    windows: [root, root.bar]
-    active: root.visible
-    onCleared: root.visible = false
-  }
+  panelWidth: 320
+  atRight: true
 
   PwObjectTracker {
     objects: root.nodes
@@ -172,107 +149,67 @@ PanelWindow {
     }
   }
 
-  FrameCorner {
-    anchors {
-      right: parent.right
-      bottom: panel.top
-    }
-    radius: root.cornerRadius
+  Heading {
+    text: "Apps"
   }
 
-  FrameCorner {
-    anchors {
-      right: panel.left
-      bottom: parent.bottom
-    }
-    radius: root.cornerRadius
+  StyledText {
+    visible: root.apps.length === 0
+    text: "Nothing is playing"
   }
 
-  Rectangle {
-    id: panel
+  Repeater {
+    model: root.apps
 
-    anchors {
-      fill: parent
-      topMargin: root.cornerRadius
-      leftMargin: root.cornerRadius
+    VolumeRow {
+      required property PwNode modelData
+      readonly property DesktopEntry app: root.findApp(modelData)
+
+      node: modelData
+      isApp: true
+      name: app?.name || modelData.properties["application.name"] || modelData.description || modelData.name
+      icon: app?.icon ?? ""
+      detail: modelData.properties["media.name"] ?? "" // for browsers, the tab's title
     }
-    topLeftRadius: root.cornerRadius // the other corners touch the frame
-    color: Colors.surface
+  }
 
-    Column {
-      id: content
+  Heading {
+    text: "Output"
+  }
 
-      anchors {
-        top: parent.top
-        left: parent.left
-        right: parent.right
-        margins: 16
-      }
-      spacing: 8
+  VolumeRow {
+    node: Pipewire.defaultAudioSink
+    name: "Volume"
+  }
 
-      Heading {
-        text: "Apps"
-      }
+  Repeater {
+    model: root.outputs
 
-      StyledText {
-        visible: root.apps.length === 0
-        text: "Nothing is playing"
-      }
+    DeviceButton {
+      required property PwNode modelData
+      node: modelData
+      selected: modelData === Pipewire.defaultAudioSink
+      onClicked: Pipewire.preferredDefaultAudioSink = modelData
+    }
+  }
 
-      Repeater {
-        model: root.apps
+  Heading {
+    text: "Input"
+  }
 
-        VolumeRow {
-          required property PwNode modelData
-          readonly property DesktopEntry app: root.findApp(modelData)
+  VolumeRow {
+    node: Pipewire.defaultAudioSource
+    name: "Volume"
+  }
 
-          node: modelData
-          isApp: true
-          name: app?.name || modelData.properties["application.name"] || modelData.description || modelData.name
-          icon: app?.icon ?? ""
-          detail: modelData.properties["media.name"] ?? "" // for browsers, the tab's title
-        }
-      }
+  Repeater {
+    model: root.inputs
 
-      Heading {
-        text: "Output"
-      }
-
-      VolumeRow {
-        node: Pipewire.defaultAudioSink
-        name: "Volume"
-      }
-
-      Repeater {
-        model: root.outputs
-
-        DeviceButton {
-          required property PwNode modelData
-          node: modelData
-          selected: modelData === Pipewire.defaultAudioSink
-          onClicked: Pipewire.preferredDefaultAudioSink = modelData
-        }
-      }
-
-      Heading {
-        text: "Input"
-      }
-
-      VolumeRow {
-        node: Pipewire.defaultAudioSource
-        name: "Volume"
-      }
-
-      Repeater {
-        model: root.inputs
-
-        DeviceButton {
-          required property PwNode modelData
-          node: modelData
-          selected: modelData === Pipewire.defaultAudioSource
-          onClicked: Pipewire.preferredDefaultAudioSource = modelData
-        }
-      }
+    DeviceButton {
+      required property PwNode modelData
+      node: modelData
+      selected: modelData === Pipewire.defaultAudioSource
+      onClicked: Pipewire.preferredDefaultAudioSource = modelData
     }
   }
 }

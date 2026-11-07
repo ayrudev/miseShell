@@ -112,7 +112,7 @@ ShellRoot {
           rightMargin: root.frameThickness
           verticalCenter: parent.verticalCenter
         }
-        onClicked: volumePanel.visible = !volumePanel.visible
+        onClicked: volumePanel.open = !volumePanel.open
       }
     }
   }
@@ -125,7 +125,7 @@ ShellRoot {
 
   VolumeOsd {
     audio: volume.audio
-    quiet: volumePanel.visible
+    quiet: volumePanel.open
   }
 
   BrightnessOsd {}

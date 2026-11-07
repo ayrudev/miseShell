@@ -43,8 +43,8 @@ PanelWindow {
 
   // zen says it's firefox, so go by the program ("zen-bin" -> "zen")
   function findApp(node) {
-    const program = (node.properties["application.process.binary"] ?? "").replace(/-bin$/, "");
-    return DesktopEntries.applications.values.find(app => app.id === program) ?? null;
+    const program = (node.properties["application.process.binary"] || node.name).replace(/-bin$/, "").toLowerCase();
+    return DesktopEntries.applications.values.find(app => app.id.toLowerCase() === program) ?? null;
   }
 
   component Heading: StyledText {

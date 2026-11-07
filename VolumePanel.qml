@@ -20,14 +20,15 @@ PanelWindow {
   }
   exclusiveZone: 0 // reserve no space, but stay inside the frame
 
-  margins {
-    bottom: 10
-    right: 10
-  }
-  implicitWidth: 320
-  implicitHeight: content.implicitHeight + 32
+  // room for the corners
+  implicitWidth: 320 + cornerRadius
+  implicitHeight: content.implicitHeight + 32 + cornerRadius
   color: "transparent"
   visible: false
+
+  mask: Region {
+    item: panel
+  }
 
   HyprlandFocusGrab {
     windows: [root, root.bar]
@@ -135,11 +136,31 @@ PanelWindow {
     }
   }
 
+  FrameCorner {
+    anchors {
+      right: parent.right
+      bottom: panel.top
+    }
+    radius: root.cornerRadius
+  }
+
+  FrameCorner {
+    anchors {
+      right: panel.left
+      bottom: parent.bottom
+    }
+    radius: root.cornerRadius
+  }
+
   Rectangle {
     id: panel
 
-    anchors.fill: parent
-    radius: root.cornerRadius
+    anchors {
+      fill: parent
+      topMargin: root.cornerRadius
+      leftMargin: root.cornerRadius
+    }
+    topLeftRadius: root.cornerRadius // the other corners touch the frame
     color: Colors.surface
 
     Column {

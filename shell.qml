@@ -1,3 +1,6 @@
+//@ pragma IconTheme Papirus-Dark
+// needs a restart
+
 import Quickshell
 import QtQuick
 

@@ -41,11 +41,10 @@ PanelWindow {
     objects: root.nodes
   }
 
-  // zen says it's firefox, so check the program's name first ("zen-bin" -> "zen")
-  function appName(node) {
+  // zen says it's firefox, so go by the program ("zen-bin" -> "zen")
+  function findApp(node) {
     const program = (node.properties["application.process.binary"] ?? "").replace(/-bin$/, "");
-    const entry = DesktopEntries.applications.values.find(app => app.id === program);
-    return entry?.name || node.properties["application.name"] || node.description || node.name;
+    return DesktopEntries.applications.values.find(app => app.id === program) ?? null;
   }
 
   component Heading: StyledText {
@@ -58,33 +57,63 @@ PanelWindow {
 
     required property PwNode node
     required property string name
+    property bool isApp: false
+    property string icon: ""
     property string detail: ""
     readonly property PwNodeAudio audio: node?.ready ? node.audio : null
     readonly property bool muted: audio?.muted ?? false
 
     width: parent.width
-    spacing: 2
+    spacing: 4
 
     Item {
       width: parent.width
-      height: nameText.height
+      height: Math.max(names.height, appIcon.visible ? appIcon.height : 0)
 
-      StyledText {
-        id: nameText
+      AppIcon {
+        id: appIcon
+
+        anchors.verticalCenter: parent.verticalCenter
+        visible: volumeRow.isApp
+        name: volumeRow.name
+        icon: volumeRow.icon
+      }
+
+      Column {
+        id: names
 
         anchors {
-          left: parent.left
+          left: appIcon.visible ? appIcon.right : parent.left
+          leftMargin: appIcon.visible ? 10 : 0
           right: percentText.left
           rightMargin: 8
+          verticalCenter: parent.verticalCenter
         }
-        text: volumeRow.name
-        elide: Text.ElideRight
+
+        StyledText {
+          width: parent.width
+          text: volumeRow.name
+          elide: Text.ElideRight
+        }
+
+        StyledText {
+          width: parent.width
+          visible: text !== "" && text !== volumeRow.name // Spotify only repeats its name
+          text: volumeRow.detail
+          textFormat: Text.PlainText // titles come from websites, so never format them
+          elide: Text.ElideRight
+          font.pixelSize: 12
+          color: Qt.alpha(Colors.surfaceText, 0.6)
+        }
       }
 
       StyledText {
         id: percentText
 
-        anchors.right: parent.right
+        anchors {
+          right: parent.right
+          verticalCenter: parent.verticalCenter
+        }
         text: volumeRow.muted ? "Muted" : `${Math.round((volumeRow.audio?.volume ?? 0) * 100)}%`
       }
 
@@ -97,16 +126,6 @@ PanelWindow {
           }
         }
       }
-    }
-
-    StyledText {
-      width: parent.width
-      visible: text !== "" && text !== volumeRow.name // Spotify only repeats its name
-      text: volumeRow.detail
-      textFormat: Text.PlainText // titles come from websites, so never format them
-      elide: Text.ElideRight
-      font.pixelSize: 12
-      color: Qt.alpha(Colors.surfaceText, 0.6)
     }
 
     LevelSlider {
@@ -205,8 +224,12 @@ PanelWindow {
 
         VolumeRow {
           required property PwNode modelData
+          readonly property DesktopEntry app: root.findApp(modelData)
+
           node: modelData
-          name: root.appName(modelData)
+          isApp: true
+          name: app?.name || modelData.properties["application.name"] || modelData.description || modelData.name
+          icon: app?.icon ?? ""
           detail: modelData.properties["media.name"] ?? "" // for browsers, the tab's title
         }
       }

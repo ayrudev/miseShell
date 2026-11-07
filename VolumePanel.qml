@@ -41,8 +41,11 @@ PanelWindow {
     objects: root.nodes
   }
 
+  // zen says it's firefox, so check the program's name first ("zen-bin" -> "zen")
   function appName(node) {
-    return node.properties["application.name"] || node.description || node.name;
+    const program = (node.properties["application.process.binary"] ?? "").replace(/-bin$/, "");
+    const entry = DesktopEntries.applications.values.find(app => app.id === program);
+    return entry?.name || node.properties["application.name"] || node.description || node.name;
   }
 
   component Heading: Text {

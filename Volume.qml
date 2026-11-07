@@ -8,6 +8,8 @@ Text {
   readonly property PwNode sink: Pipewire.defaultAudioSink
   readonly property PwNodeAudio audio: sink?.ready ? sink.audio : null
 
+  signal clicked
+
   color: Colors.surfaceText
   text: {
     if (!audio) {
@@ -29,10 +31,13 @@ Text {
 
   MouseArea {
     anchors.fill: parent
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
 
-    onClicked: {
-      if (root.audio) {
+    onClicked: mouse => {
+      if (mouse.button === Qt.LeftButton) {
+        root.clicked();
+      } else if (root.audio) {
         root.audio.muted = !root.audio.muted;
       }
     }

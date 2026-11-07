@@ -42,6 +42,8 @@ ShellRoot {
   }
 
   PanelWindow {
+    id: barWindow
+
     anchors {
       top: true
       bottom: true
@@ -108,8 +110,15 @@ ShellRoot {
           rightMargin: root.frameThickness
           verticalCenter: parent.verticalCenter
         }
+        onClicked: volumePanel.visible = !volumePanel.visible
       }
     }
+  }
+
+  VolumePanel {
+    id: volumePanel
+    bar: barWindow
+    cornerRadius: root.cornerRadius
   }
 
   VolumeOsd {

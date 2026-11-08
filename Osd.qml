@@ -11,7 +11,8 @@ PanelWindow {
 
   property bool open: false
 
-  property real progress: open ? 1 : 0
+  // without this the start of the slide is cut off
+  property real progress: open && backingWindowVisible ? 1 : 0
   Behavior on progress {
     NumberAnimation {
       duration: 250

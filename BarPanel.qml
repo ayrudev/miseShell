@@ -35,8 +35,7 @@ PanelWindow {
   implicitHeight: column.implicitHeight + 32 + cornerRadius
   color: "transparent"
 
-  visible: open || progress > 0 // stays until the panel has slid back in
-
+  // keep the window around, creating it every time made the animation stutter
   mask: Region {
     item: panel
   }

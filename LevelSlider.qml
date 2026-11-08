@@ -57,7 +57,12 @@ Item {
     hoverEnabled: true // otherwise it only notices the mouse while pressed
     cursorShape: Qt.PointingHandCursor
     onPressed: mouse => root.move(mouse.x / width)
-    onPositionChanged: mouse => root.move(mouse.x / width)
+    onPositionChanged: mouse => {
+      // also runs without a click because of hoverEnabled
+      if (pressed) {
+        root.move(mouse.x / width);
+      }
+    }
     onWheel: wheel => root.move(root.value + wheel.angleDelta.y / 120 * 0.05)
   }
 }

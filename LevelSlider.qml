@@ -33,11 +33,31 @@ Item {
     }
   }
 
+  Rectangle {
+    x: root.width * Math.min(1, root.value) - width / 2
+    anchors.verticalCenter: parent.verticalCenter
+    width: 14
+    height: 14
+    radius: width / 2
+    color: root.barColor
+    scale: mouseArea.containsMouse || mouseArea.pressed ? 1 : 0
+
+    Behavior on scale {
+      NumberAnimation {
+        duration: 120
+        easing.type: Easing.OutCubic
+      }
+    }
+  }
+
   MouseArea {
+    id: mouseArea
+
     anchors.fill: parent
+    hoverEnabled: true // otherwise it only notices the mouse while pressed
     cursorShape: Qt.PointingHandCursor
     onPressed: mouse => root.move(mouse.x / width)
-    onPositionChanged: mouse => root.move(mouse.x / width) // only while pressed
+    onPositionChanged: mouse => root.move(mouse.x / width)
     onWheel: wheel => root.move(root.value + wheel.angleDelta.y / 120 * 0.05)
   }
 }

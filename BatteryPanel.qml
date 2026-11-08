@@ -90,9 +90,9 @@ BarPanel {
 
     Repeater {
       model: [
-        { label: "Saver", profile: PowerProfile.PowerSaver },
-        { label: "Balanced", profile: PowerProfile.Balanced },
-        { label: "Fast", profile: PowerProfile.Performance }
+        { icon: "\u{f032a}", profile: PowerProfile.PowerSaver }, // leaf
+        { icon: "\u{eb12}", profile: PowerProfile.Balanced }, // scales
+        { icon: "\u{eacd}", profile: PowerProfile.Performance } // speedometer
       ]
 
       Rectangle {
@@ -108,8 +108,9 @@ BarPanel {
 
         StyledText {
           anchors.centerIn: parent
-          text: button.modelData.label
-          font.pixelSize: 12
+          text: button.modelData.icon
+          font.family: "FiraCode Nerd Font Propo"
+          font.pixelSize: 18
           color: button.selected ? Colors.surface : Colors.surfaceText
         }
 

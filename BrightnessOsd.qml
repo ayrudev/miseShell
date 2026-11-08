@@ -11,6 +11,7 @@ Osd {
   readonly property int max: Number(maxFile.text())
 
   value: max > 0 ? current / max : 0
+  icon: "\u{f0599}" // sun
   label: `${Math.round(value * 100)}%`
   onValueChanged: show()
 

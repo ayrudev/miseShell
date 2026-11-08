@@ -7,6 +7,7 @@ PanelWindow {
 
   required property real value
   required property string label
+  required property string icon // a symbol from the Nerd Font
   property color barColor: Colors.primary
 
   property bool open: false
@@ -60,11 +61,26 @@ PanelWindow {
     radius: height / 2
     color: Colors.surface
 
-    Rectangle {
+    StyledText {
+      id: iconText
+
       anchors {
         left: parent.left
+        leftMargin: 14
+        verticalCenter: parent.verticalCenter
+      }
+      width: 20 // fixed, so the track doesn't move when the icon changes
+      horizontalAlignment: Text.AlignHCenter
+      text: root.icon
+      font.family: "FiraCode Nerd Font Propo"
+      font.pixelSize: 16
+    }
+
+    Rectangle {
+      anchors {
+        left: iconText.right
         right: labelText.left
-        leftMargin: 18
+        leftMargin: 10
         rightMargin: 12
         verticalCenter: parent.verticalCenter
       }

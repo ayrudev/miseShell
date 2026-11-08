@@ -115,6 +115,7 @@ ShellRoot {
 
         Battery {
           anchors.verticalCenter: parent.verticalCenter
+          onClicked: batteryPanel.open = !batteryPanel.open
         }
       }
     }
@@ -125,6 +126,12 @@ ShellRoot {
     bar: barWindow
     cornerRadius: root.cornerRadius
     today: clock.date
+  }
+
+  BatteryPanel {
+    id: batteryPanel
+    bar: barWindow
+    cornerRadius: root.cornerRadius
   }
 
   VolumePanel {

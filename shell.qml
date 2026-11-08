@@ -99,15 +99,23 @@ ShellRoot {
         onClicked: calendarPanel.open = !calendarPanel.open
       }
 
-      Volume {
-        id: volume
-
+      Row {
         anchors {
           right: parent.right
           rightMargin: root.frameThickness
           verticalCenter: parent.verticalCenter
         }
-        onClicked: volumePanel.open = !volumePanel.open
+        spacing: 10
+
+        Volume {
+          id: volume
+          anchors.verticalCenter: parent.verticalCenter
+          onClicked: volumePanel.open = !volumePanel.open
+        }
+
+        Battery {
+          anchors.verticalCenter: parent.verticalCenter
+        }
       }
     }
   }

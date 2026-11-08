@@ -16,7 +16,7 @@ StyledText {
   width: 24 // fixed, so the icon doesn't move when it changes
   horizontalAlignment: Text.AlignHCenter
 
-  text: !audio || audio.muted || audio.volume === 0 ? "\u{f0581}" : "\u{f057e}"
+  text: !audio || audio.muted || audio.volume === 0 ? "\u{eb24}" : "\u{eb75}"
 
   // not updated without a tracker
   PwObjectTracker {

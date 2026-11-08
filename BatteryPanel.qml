@@ -79,4 +79,46 @@ BarPanel {
     label: "Health"
     value: `${Math.round(root.realBattery?.healthPercentage ?? 0)}%`
   }
+
+  // no performance profile without tlp-pd
+  Row {
+    id: profiles
+
+    visible: PowerProfiles.hasPerformanceProfile
+    width: parent.width
+    spacing: 4
+
+    Repeater {
+      model: [
+        { label: "Saver", profile: PowerProfile.PowerSaver },
+        { label: "Balanced", profile: PowerProfile.Balanced },
+        { label: "Fast", profile: PowerProfile.Performance }
+      ]
+
+      Rectangle {
+        id: button
+
+        required property var modelData
+        readonly property bool selected: PowerProfiles.profile === modelData.profile
+
+        width: (profiles.width - 2 * profiles.spacing) / 3
+        height: 32
+        radius: 5
+        color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
+
+        StyledText {
+          anchors.centerIn: parent
+          text: button.modelData.label
+          font.pixelSize: 12
+          color: button.selected ? Colors.surface : Colors.surfaceText
+        }
+
+        MouseArea {
+          anchors.fill: parent
+          cursorShape: Qt.PointingHandCursor
+          onClicked: PowerProfiles.profile = button.modelData.profile
+        }
+      }
+    }
+  }
 }

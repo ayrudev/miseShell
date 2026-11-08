@@ -107,6 +107,10 @@ ShellRoot {
         }
         spacing: 10
 
+        QuickSettings {
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
         Volume {
           id: volume
           anchors.verticalCenter: parent.verticalCenter

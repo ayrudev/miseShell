@@ -10,18 +10,13 @@ StyledText {
 
   signal clicked
 
-  text: {
-    if (!audio) {
-      return "Vol —";
-    }
+  // from nerdfonts.com
+  font.family: "FiraCode Nerd Font Propo"
+  font.pixelSize: 16
+  width: 24 // fixed, so the icon doesn't move when it changes
+  horizontalAlignment: Text.AlignHCenter
 
-    if (audio.muted) {
-      return "Muted";
-    }
-
-    // pipewire goes from 0 to 1
-    return `Vol ${Math.round(audio.volume * 100)}%`;
-  }
+  text: !audio || audio.muted || audio.volume === 0 ? "\u{f0581}" : "\u{f057e}"
 
   // not updated without a tracker
   PwObjectTracker {

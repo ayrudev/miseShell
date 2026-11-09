@@ -109,6 +109,7 @@ ShellRoot {
 
         QuickSettings {
           anchors.verticalCenter: parent.verticalCenter
+          onClicked: quickSettingsPanel.open = !quickSettingsPanel.open
         }
 
         Volume {
@@ -138,6 +139,12 @@ ShellRoot {
     cornerRadius: root.cornerRadius
   }
 
+  QuickSettingsPanel {
+    id: quickSettingsPanel
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+  }
+
   VolumePanel {
     id: volumePanel
     bar: barWindow
@@ -149,5 +156,7 @@ ShellRoot {
     quiet: volumePanel.open
   }
 
-  BrightnessOsd {}
+  BrightnessOsd {
+    quiet: quickSettingsPanel.open
+  }
 }

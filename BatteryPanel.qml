@@ -95,30 +95,13 @@ BarPanel {
         { icon: "\u{eacd}", profile: PowerProfile.Performance } // speedometer
       ]
 
-      Rectangle {
-        id: button
-
+      IconButton {
         required property var modelData
-        readonly property bool selected: PowerProfiles.profile === modelData.profile
 
         width: (profiles.width - 2 * profiles.spacing) / 3
-        height: 32
-        radius: 5
-        color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
-
-        StyledText {
-          anchors.centerIn: parent
-          text: button.modelData.icon
-          font.family: "FiraCode Nerd Font Propo"
-          font.pixelSize: 18
-          color: button.selected ? Colors.surface : Colors.surfaceText
-        }
-
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: PowerProfiles.profile = button.modelData.profile
-        }
+        icon: modelData.icon
+        selected: PowerProfiles.profile === modelData.profile
+        onClicked: PowerProfiles.profile = modelData.profile
       }
     }
   }

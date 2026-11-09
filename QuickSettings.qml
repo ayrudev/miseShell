@@ -31,6 +31,8 @@ Rectangle {
     return Bluetooth.devices.values.some(device => device.connected) ? "\u{f00b1}" : "\u{f00af}";
   }
 
+  signal clicked
+
   implicitWidth: icons.width + 16
   implicitHeight: 22
   radius: 5
@@ -64,5 +66,8 @@ Rectangle {
 
     anchors.fill: parent
     hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    onClicked: root.clicked()
+    onWheel: wheel => Brightness.set(Brightness.value + wheel.angleDelta.y / 120 * 0.05)
   }
 }

@@ -5,6 +5,11 @@ BarPanel {
 
   panelWidth: 280
   atRight: true
+  onOpenChanged: {
+    if (open) {
+      NightLight.refresh();
+    }
+  }
 
   component SliderRow: Item {
     id: sliderRow
@@ -76,5 +81,19 @@ BarPanel {
     value: Brightness.value
     label: `${Math.round(value * 100)}%`
     onMoved: newValue => Brightness.set(newValue)
+  }
+
+  // right = warmer = lower temperature
+  SliderRow {
+    readonly property int range: NightLight.coldest - NightLight.warmest
+
+    visible: NightLight.available
+    icon: "\u{f4ee}" // moon
+    iconColor: NightLight.active ? Colors.primary : Colors.surfaceText
+    clickable: true
+    value: NightLight.active ? (NightLight.coldest - NightLight.temperature) / range : 0
+    label: NightLight.active ? `${NightLight.temperature}K` : "Off"
+    onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
+    onIconClicked: NightLight.toggle()
   }
 }

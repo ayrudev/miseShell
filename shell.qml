@@ -159,4 +159,6 @@ ShellRoot {
   BrightnessOsd {
     quiet: quickSettingsPanel.open
   }
+
+  KeyboardOsd {}
 }

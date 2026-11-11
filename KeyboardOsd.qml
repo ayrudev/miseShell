@@ -8,7 +8,7 @@ Osd {
   property int max: 0 // stays 0 if the keyboard has no backlight
 
   value: max > 0 ? current / max : 0
-  icon: "\u{f097b}" // keyboard
+  icon: "keyboard"
   label: current > 0 ? `${Math.round(value * 100)}%` : "Off"
 
   Process {

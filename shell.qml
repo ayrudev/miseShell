@@ -153,6 +153,7 @@ ShellRoot {
 
   VolumeOsd {
     audio: volume.audio
+    icon: volume.icon
     quiet: volumePanel.open
   }
 

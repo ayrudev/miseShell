@@ -27,18 +27,15 @@ BarPanel {
     width: parent.width
     height: 28
 
-    StyledText {
-      id: iconText
+    Icon {
+      id: iconImage
 
       anchors {
         left: parent.left
         verticalCenter: parent.verticalCenter
       }
-      width: 20
-      horizontalAlignment: Text.AlignHCenter
-      text: sliderRow.icon
-      font.family: "FiraCode Nerd Font Propo"
-      font.pixelSize: 18
+      name: sliderRow.icon
+      size: 18
       color: sliderRow.iconColor
 
       MouseArea {
@@ -52,7 +49,7 @@ BarPanel {
 
     LevelSlider {
       anchors {
-        left: iconText.right
+        left: iconImage.right
         leftMargin: 14
         right: labelText.left
         rightMargin: 8
@@ -77,7 +74,7 @@ BarPanel {
 
   SliderRow {
     visible: Brightness.available
-    icon: "\u{f0599}" // sun
+    icon: "sun"
     value: Brightness.value
     label: `${Math.round(value * 100)}%`
     onMoved: newValue => Brightness.set(newValue)
@@ -88,7 +85,7 @@ BarPanel {
     readonly property int range: NightLight.coldest - NightLight.warmest
 
     visible: NightLight.available
-    icon: "\u{f4ee}" // moon
+    icon: "moon"
     iconColor: NightLight.active ? Colors.primary : Colors.surfaceText
     clickable: true
     value: NightLight.active ? (NightLight.coldest - NightLight.temperature) / range : 0

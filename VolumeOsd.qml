@@ -9,7 +9,6 @@ Osd {
   readonly property bool muted: audio?.muted ?? false
 
   value: audio?.volume ?? 0
-  icon: muted || value === 0 ? "\u{eb24}" : "\u{eb75}"
   label: muted ? "Muted" : `${Math.round(value * 100)}%`
   barColor: muted ? Qt.alpha(Colors.surfaceText, 0.4) : Colors.primary
 

@@ -3,7 +3,7 @@ import QtQuick
 Rectangle {
   id: root
 
-  required property string icon // a symbol from the Nerd Font
+  required property string icon
   property bool selected: false
 
   signal clicked
@@ -12,11 +12,10 @@ Rectangle {
   radius: 5
   color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
 
-  StyledText {
+  Icon {
     anchors.centerIn: parent
-    text: root.icon
-    font.family: "FiraCode Nerd Font Propo"
-    font.pixelSize: 18
+    name: root.icon
+    size: 18
     color: root.selected ? Colors.surface : Colors.surfaceText
   }
 

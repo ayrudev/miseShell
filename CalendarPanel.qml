@@ -16,15 +16,20 @@ BarPanel {
     }
   }
 
-  component Arrow: StyledText {
+  component Arrow: Item {
     id: arrow
+
+    required property string icon
 
     signal clicked
 
     width: root.cellSize
     height: root.cellSize
-    horizontalAlignment: Text.AlignHCenter
-    verticalAlignment: Text.AlignVCenter
+
+    Icon {
+      anchors.centerIn: parent
+      name: arrow.icon
+    }
 
     MouseArea {
       anchors.fill: parent
@@ -39,7 +44,7 @@ BarPanel {
 
     Arrow {
       anchors.left: parent.left
-      text: "<"
+      icon: "chevron-left"
       onClicked: root.monthOffset--
     }
 
@@ -56,7 +61,7 @@ BarPanel {
 
     Arrow {
       anchors.right: parent.right
-      text: ">"
+      icon: "chevron-right"
       onClicked: root.monthOffset++
     }
   }

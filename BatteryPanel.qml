@@ -90,9 +90,9 @@ BarPanel {
 
     Repeater {
       model: [
-        { icon: "\u{f032a}", profile: PowerProfile.PowerSaver }, // leaf
-        { icon: "\u{eb12}", profile: PowerProfile.Balanced }, // scales
-        { icon: "\u{eacd}", profile: PowerProfile.Performance } // speedometer
+        { icon: "leaf", profile: PowerProfile.PowerSaver },
+        { icon: "scale", profile: PowerProfile.Balanced },
+        { icon: "gauge", profile: PowerProfile.Performance }
       ]
 
       IconButton {

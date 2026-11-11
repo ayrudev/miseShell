@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 
-StyledText {
+Item {
   id: root
 
   // sink = output, null at first
@@ -10,13 +10,25 @@ StyledText {
 
   signal clicked
 
-  // from nerdfonts.com
-  font.family: "FiraCode Nerd Font Propo"
-  font.pixelSize: 16
-  width: 24 // fixed, so the icon doesn't move when it changes
-  horizontalAlignment: Text.AlignHCenter
+  readonly property string icon: {
+    if (!audio || audio.muted || audio.volume === 0) {
+      return "volume-x";
+    }
 
-  text: !audio || audio.muted || audio.volume === 0 ? "\u{eb24}" : "\u{eb75}"
+    if (audio.volume < 0.34) {
+      return "volume";
+    }
+
+    return audio.volume < 0.67 ? "volume-1" : "volume-2";
+  }
+
+  implicitWidth: 22
+  implicitHeight: 22
+
+  Icon {
+    anchors.centerIn: parent
+    name: root.icon
+  }
 
   // not updated without a tracker
   PwObjectTracker {

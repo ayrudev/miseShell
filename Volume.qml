@@ -42,8 +42,16 @@ Item {
     objects: [root.sink]
   }
 
+  Tooltip {
+    text: root.sink?.description || root.sink?.name || "No output"
+    shown: mouseArea.containsMouse
+  }
+
   MouseArea {
+    id: mouseArea
+
     anchors.fill: parent
+    hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
 

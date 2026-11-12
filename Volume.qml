@@ -30,6 +30,13 @@ Item {
     name: root.icon
   }
 
+  LevelLine {
+    anchors.bottom: parent.bottom
+    width: parent.width
+    level: root.audio?.volume ?? 0
+    levelColor: root.audio?.muted ? Qt.alpha(Colors.surfaceText, 0.4) : Colors.surfaceText
+  }
+
   // not updated without a tracker
   PwObjectTracker {
     objects: [root.sink]

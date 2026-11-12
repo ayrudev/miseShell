@@ -12,14 +12,14 @@ Item {
 
   readonly property string icon: {
     if (!audio || audio.muted || audio.volume === 0) {
-      return "volume-x";
+      return "speaker-x";
     }
 
     if (audio.volume < 0.34) {
-      return "volume";
+      return "speaker-none";
     }
 
-    return audio.volume < 0.67 ? "volume-1" : "volume-2";
+    return audio.volume < 0.67 ? "speaker-low" : "speaker-high";
   }
 
   implicitWidth: 22

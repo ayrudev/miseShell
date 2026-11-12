@@ -44,7 +44,7 @@ BarPanel {
 
     Arrow {
       anchors.left: parent.left
-      icon: "chevron-left"
+      icon: "caret-left"
       onClicked: root.monthOffset--
     }
 
@@ -61,7 +61,7 @@ BarPanel {
 
     Arrow {
       anchors.right: parent.right
-      icon: "chevron-right"
+      icon: "caret-right"
       onClicked: root.monthOffset++
     }
   }

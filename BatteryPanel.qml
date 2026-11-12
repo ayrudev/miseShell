@@ -91,7 +91,7 @@ BarPanel {
     Repeater {
       model: [
         { icon: "leaf", profile: PowerProfile.PowerSaver },
-        { icon: "scale", profile: PowerProfile.Balanced },
+        { icon: "scales", profile: PowerProfile.Balanced },
         { icon: "gauge", profile: PowerProfile.Performance }
       ]
 

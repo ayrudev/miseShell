@@ -11,20 +11,20 @@ Rectangle {
 
   readonly property string networkIcon: {
     if (wired) {
-      return "ethernet-port";
+      return "network";
     }
 
     if (!Networking.wifiEnabled) {
-      return "wifi-off";
+      return "wifi-slash";
     }
 
-    const levels = ["wifi-zero", "wifi-low", "wifi-high", "wifi"];
+    const levels = ["wifi-none", "wifi-low", "wifi-medium", "wifi-high"];
     return levels[wifi ? Math.max(1, Math.ceil(wifi.signalStrength * 3)) : 0];
   }
 
   readonly property string bluetoothIcon: {
     if (!Bluetooth.defaultAdapter?.enabled) {
-      return "bluetooth-off";
+      return "bluetooth-slash";
     }
 
     return Bluetooth.devices.values.some(device => device.connected) ? "bluetooth-connected" : "bluetooth";

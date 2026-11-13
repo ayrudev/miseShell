@@ -4,6 +4,7 @@ import Quickshell.Services.Pipewire
 Item {
   id: root
 
+  property bool quiet: false
   // sink = output, null at first
   readonly property PwNode sink: Pipewire.defaultAudioSink
   readonly property PwNodeAudio audio: sink?.ready ? sink.audio : null
@@ -44,7 +45,7 @@ Item {
 
   Tooltip {
     text: root.sink?.description || root.sink?.name || "No output"
-    shown: mouseArea.containsMouse
+    hovered: mouseArea.containsMouse && !root.quiet
   }
 
   MouseArea {

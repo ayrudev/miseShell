@@ -5,6 +5,7 @@ import QtQuick
 Rectangle {
   id: root
 
+  property bool quiet: false
   readonly property var devices: Networking.devices.values
   readonly property bool wired: devices.some(device => device.type === DeviceType.Wired && device.connected)
   readonly property var wifi: devices.find(device => device.type === DeviceType.Wifi)?.networks.values.find(network => network.connected) ?? null
@@ -77,7 +78,7 @@ Rectangle {
       Tooltip {
         anchors.bottomMargin: 17 // the icon is shorter than the volume, so go higher
         text: root.networkText
-        shown: mouseArea.containsMouse && !root.overBluetooth
+        hovered: mouseArea.containsMouse && !root.overBluetooth && !root.quiet
       }
     }
 
@@ -90,7 +91,7 @@ Rectangle {
       Tooltip {
         anchors.bottomMargin: 17
         text: root.bluetoothText
-        shown: mouseArea.containsMouse && root.overBluetooth
+        hovered: mouseArea.containsMouse && root.overBluetooth && !root.quiet
       }
     }
   }

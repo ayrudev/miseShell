@@ -10,6 +10,7 @@ ShellRoot {
   readonly property int frameThickness: 10
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
+  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || quickSettingsPanel.open || volumePanel.open
 
   // only here to reserve space, so windows don't end up under the frame
   component EdgeReservation: PanelWindow {
@@ -108,12 +109,14 @@ ShellRoot {
         spacing: 10
 
         QuickSettings {
+          quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter
           onClicked: quickSettingsPanel.open = !quickSettingsPanel.open
         }
 
         Volume {
           id: volume
+          quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter
           onClicked: volumePanel.open = !volumePanel.open
         }

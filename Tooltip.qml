@@ -4,7 +4,10 @@ Rectangle {
   id: root
 
   required property string text
-  required property bool shown
+  required property bool hovered
+
+  property bool waited: false
+  readonly property bool shown: hovered && waited
 
   readonly property int screenMargin: 20 // the frame, plus a small gap
 
@@ -30,6 +33,14 @@ Rectangle {
     NumberAnimation {
       duration: 150
     }
+  }
+
+  onHoveredChanged: waited = false
+
+  Timer {
+    interval: 300
+    running: root.hovered
+    onTriggered: root.waited = true
   }
 
   // pointer, a rotated square

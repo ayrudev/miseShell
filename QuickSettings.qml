@@ -30,6 +30,34 @@ Rectangle {
     return Bluetooth.devices.values.some(device => device.connected) ? "bluetooth-connected" : "bluetooth";
   }
 
+  function percent(value) {
+    return `(${Math.round(value * 100)}%)`;
+  }
+
+  readonly property string networkText: {
+    if (wired) {
+      return "Wired";
+    }
+
+    if (!Networking.wifiEnabled) {
+      return "Wi-Fi is off";
+    }
+
+    return wifi ? `${wifi.name} ${percent(wifi.signalStrength)}` : "Not connected";
+  }
+
+  readonly property string bluetoothText: {
+    if (!Bluetooth.defaultAdapter?.enabled) {
+      return "Bluetooth is off";
+    }
+
+    const connected = Bluetooth.devices.values.filter(device => device.connected);
+    const names = connected.map(device => device.batteryAvailable ? `${device.name} ${percent(device.battery)}` : device.name);
+    return names.join(", ") || "No devices connected";
+  }
+
+  readonly property bool overBluetooth: bluetoothItem.visible && mouseArea.mouseX > width / 2
+
   signal clicked
 
   implicitWidth: icons.width + 16
@@ -45,11 +73,25 @@ Rectangle {
 
     Icon {
       name: root.networkIcon
+
+      Tooltip {
+        anchors.bottomMargin: 17 // the icon is shorter than the volume, so go higher
+        text: root.networkText
+        shown: mouseArea.containsMouse && !root.overBluetooth
+      }
     }
 
     Icon {
+      id: bluetoothItem
+
       visible: Bluetooth.defaultAdapter !== null
       name: root.bluetoothIcon
+
+      Tooltip {
+        anchors.bottomMargin: 17
+        text: root.bluetoothText
+        shown: mouseArea.containsMouse && root.overBluetooth
+      }
     }
   }
 

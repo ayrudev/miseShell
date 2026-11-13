@@ -6,10 +6,18 @@ Rectangle {
   required property string text
   required property bool shown
 
+  readonly property int screenMargin: 20 // the frame, plus a small gap
+
+  // centered unless it would touch the frame. reading "shown" is there to update the
+  // position
+  x: {
+    const centered = (parent.width - width) / 2;
+    const itemX = shown || visible ? parent.mapToItem(null, 0, 0).x : 0; // null: in the window
+    return Math.min(centered, Window.width - screenMargin - width - itemX);
+  }
   anchors {
     bottom: parent.top
-    bottomMargin: 12
-    right: parent.right // grow to the left, away from the screen's edge
+    bottomMargin: 14
   }
   width: label.width + 20
   height: 28
@@ -22,6 +30,17 @@ Rectangle {
     NumberAnimation {
       duration: 150
     }
+  }
+
+  // pointer, a rotated square
+  Rectangle {
+    x: root.parent.width / 2 - root.x - width / 2
+    y: parent.height - height / 2 - 1
+    width: 10
+    height: 10
+    radius: 2
+    rotation: 45
+    color: root.color
   }
 
   StyledText {

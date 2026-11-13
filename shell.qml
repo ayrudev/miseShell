@@ -122,6 +122,8 @@ ShellRoot {
         }
 
         Battery {
+          id: battery
+          quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter
           onClicked: batteryPanel.open = !batteryPanel.open
         }
@@ -140,6 +142,9 @@ ShellRoot {
     id: batteryPanel
     bar: barWindow
     cornerRadius: root.cornerRadius
+    charging: battery.charging
+    status: battery.status
+    time: battery.time
   }
 
   QuickSettingsPanel {

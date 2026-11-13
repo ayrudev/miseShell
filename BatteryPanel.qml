@@ -7,16 +7,13 @@ BarPanel {
   readonly property UPowerDevice battery: UPower.displayDevice
   // displayDevice doesn't have the health
   readonly property UPowerDevice realBattery: UPower.devices.values.find(device => device.isLaptopBattery) ?? null
-  readonly property bool charging: battery.state === UPowerDeviceState.Charging
-  readonly property real secondsLeft: charging ? battery.timeToFull : battery.timeToEmpty
+
+  required property bool charging
+  required property string status
+  required property string time
 
   panelWidth: 260
   atRight: true
-
-  function formatTime(seconds) {
-    const minutes = Math.round(seconds / 60);
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-  }
 
   component InfoRow: Item {
     id: infoRow
@@ -44,24 +41,13 @@ BarPanel {
 
   InfoRow {
     label: "Status"
-    value: {
-      if (root.charging) {
-        return "Charging";
-      }
-
-      if (UPower.onBattery) {
-        return "On battery";
-      }
-
-      // also when the charge limit stops it
-      return root.battery.state === UPowerDeviceState.FullyCharged ? "Full" : "Not charging";
-    }
+    value: root.status
   }
 
   InfoRow {
-    visible: root.secondsLeft > 0 // unknown for a moment after (un)plugging
+    visible: root.time !== ""
     label: root.charging ? "Full in" : "Time left"
-    value: root.formatTime(root.secondsLeft)
+    value: root.time
   }
 
   InfoRow {

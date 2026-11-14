@@ -17,10 +17,13 @@ BarPanel {
     .filter(device => device.paired)
     .sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
 
-  panelWidth: 280
+  property bool showWifi: false // the list of networks, instead of the settings
+
+  panelWidth: 300
   atRight: true
   onOpenChanged: {
     if (open) {
+      showWifi = false;
       NightLight.refresh();
     }
   }
@@ -143,6 +146,7 @@ BarPanel {
   }
 
   Column {
+    visible: !root.showWifi
     width: parent.width
     spacing: 8
 
@@ -156,14 +160,30 @@ BarPanel {
       width: parent.width
       spacing: 4
 
-      ToggleButton {
+      Row {
         visible: root.hasWifi
-        width: toggles.buttonWidth
-        // the bar's icon could be ethernet
-        icon: !Networking.wifiEnabled ? "wifi-slash" : root.networkIcon === "network" ? "wifi-high" : root.networkIcon
-        text: "Wi-Fi"
-        checked: Networking.wifiEnabled
-        onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+        spacing: 2
+
+        ToggleButton {
+          width: toggles.buttonWidth - 28
+          topRightRadius: 2
+          bottomRightRadius: 2
+          // the bar's icon could be ethernet
+          icon: !Networking.wifiEnabled ? "wifi-slash" : root.networkIcon === "network" ? "wifi-high" : root.networkIcon
+          text: "Wi-Fi"
+          checked: Networking.wifiEnabled
+          onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+        }
+
+        IconButton {
+          width: 26
+          height: 40
+          topLeftRadius: 2
+          bottomLeftRadius: 2
+          icon: "caret-right"
+          selected: Networking.wifiEnabled
+          onClicked: root.showWifi = true
+        }
       }
 
       ToggleButton {
@@ -206,5 +226,12 @@ BarPanel {
       onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
       onIconClicked: NightLight.toggle()
     }
+  }
+
+  WifiPage {
+    visible: root.showWifi
+    width: parent.width
+    active: root.open && root.showWifi
+    onBack: root.showWifi = false
   }
 }

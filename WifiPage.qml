@@ -14,12 +14,46 @@ Column {
     .filter(network => network.name !== "")
     .sort((a, b) => b.connected - a.connected || b.known - a.known || bars(b) - bars(a) || a.name.localeCompare(b.name))
 
+  property WifiNetwork target: null // the one we last tried to connect to
+  property string error: ""
+
   signal back
 
   spacing: 8
 
+  onActiveChanged: {
+    error = "";
+  }
+
   function bars(network) {
     return Math.max(1, Math.ceil(network.signalStrength * 3));
+  }
+
+  function select(network) {
+    error = "";
+
+    if (network.connected) {
+      network.disconnect();
+      return;
+    }
+
+    target = network;
+
+    if (network.known || network.security === WifiSecurityType.Open || network.security === WifiSecurityType.Owe) {
+      network.connect();
+    } else if ([WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(network.security)) {
+      error = "Needs a password";
+    } else {
+      error = "Not supported"; // such as company networks with a username
+    }
+  }
+
+  Connections {
+    target: root.active ? root.target : null
+
+    function onConnectionFailed(reason) {
+      root.error = reason === ConnectionFailReason.NoSecrets ? "Wrong password" : "Couldn't connect";
+    }
   }
 
   // scanning uses battery
@@ -47,9 +81,24 @@ Column {
       anchors {
         left: backButton.right
         leftMargin: 10
+        right: errorText.left
+        rightMargin: 8
         verticalCenter: parent.verticalCenter
       }
       text: "Wi-Fi"
+      textFormat: Text.PlainText
+      elide: Text.ElideRight
+    }
+
+    StyledText {
+      id: errorText
+
+      anchors {
+        right: parent.right
+        verticalCenter: parent.verticalCenter
+      }
+      text: root.error
+      color: Colors.error
     }
   }
 
@@ -122,6 +171,12 @@ Column {
           size: 14
           opacity: 0.5
         }
+      }
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.select(networkRow.modelData)
       }
     }
 

@@ -109,6 +109,7 @@ ShellRoot {
         spacing: 10
 
         QuickSettings {
+          id: quickSettings
           quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter
           onClicked: quickSettingsPanel.open = !quickSettingsPanel.open
@@ -151,6 +152,8 @@ ShellRoot {
     id: quickSettingsPanel
     bar: barWindow
     cornerRadius: root.cornerRadius
+    networkIcon: quickSettings.networkIcon
+    bluetoothIcon: quickSettings.bluetoothIcon
   }
 
   VolumePanel {

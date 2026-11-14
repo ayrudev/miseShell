@@ -1,7 +1,21 @@
+import Quickshell.Bluetooth
+import Quickshell.Networking
 import QtQuick
 
 BarPanel {
   id: root
+
+  // same icons as the bar
+  required property string networkIcon
+  required property string bluetoothIcon
+
+  readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // null without Bluetooth
+  readonly property bool hasWifi: Networking.devices.values.some(device => device.type === DeviceType.Wifi)
+
+  // copy it first, sort() changes the list
+  readonly property var pairedDevices: [...Bluetooth.devices.values]
+    .filter(device => device.paired)
+    .sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
 
   panelWidth: 280
   atRight: true
@@ -72,25 +86,125 @@ BarPanel {
     }
   }
 
-  SliderRow {
-    visible: Brightness.available
-    icon: "sun"
-    value: Brightness.value
-    label: `${Math.round(value * 100)}%`
-    onMoved: newValue => Brightness.set(newValue)
+  component BluetoothRow: Item {
+    id: bluetoothRow
+
+    required property BluetoothDevice device
+    readonly property color textColor: device.connected ? Colors.primary : Colors.surfaceText
+
+    width: parent.width
+    height: 28
+
+    StyledText {
+      anchors {
+        left: parent.left
+        leftMargin: 8
+        right: statusText.left
+        rightMargin: 8
+        verticalCenter: parent.verticalCenter
+      }
+      text: bluetoothRow.device.name
+      textFormat: Text.PlainText // devices choose their own names
+      elide: Text.ElideRight
+      color: bluetoothRow.textColor
+    }
+
+    StyledText {
+      id: statusText
+
+      anchors {
+        right: parent.right
+        rightMargin: 8
+        verticalCenter: parent.verticalCenter
+      }
+      text: {
+        const device = bluetoothRow.device;
+
+        if (device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting) {
+          return "...";
+        }
+
+        return device.connected && device.batteryAvailable ? `${Math.round(device.battery * 100)}%` : "";
+      }
+      color: bluetoothRow.textColor
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      onClicked: {
+        if (bluetoothRow.device.connected) {
+          bluetoothRow.device.disconnect();
+        } else {
+          bluetoothRow.device.connect();
+        }
+      }
+    }
   }
 
-  // right = warmer = lower temperature
-  SliderRow {
-    readonly property int range: NightLight.coldest - NightLight.warmest
+  Column {
+    width: parent.width
+    spacing: 8
 
-    visible: NightLight.available
-    icon: "moon"
-    iconColor: NightLight.active ? Colors.primary : Colors.surfaceText
-    clickable: true
-    value: NightLight.active ? (NightLight.coldest - NightLight.temperature) / range : 0
-    label: NightLight.active ? `${NightLight.temperature}K` : "Off"
-    onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
-    onIconClicked: NightLight.toggle()
+    Row {
+      id: toggles
+
+      readonly property int count: (root.hasWifi ? 1 : 0) + (root.adapter ? 1 : 0)
+      readonly property real buttonWidth: (width - spacing * (count - 1)) / count
+
+      visible: count > 0
+      width: parent.width
+      spacing: 4
+
+      ToggleButton {
+        visible: root.hasWifi
+        width: toggles.buttonWidth
+        // the bar's icon could be ethernet
+        icon: !Networking.wifiEnabled ? "wifi-slash" : root.networkIcon === "network" ? "wifi-high" : root.networkIcon
+        text: "Wi-Fi"
+        checked: Networking.wifiEnabled
+        onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+      }
+
+      ToggleButton {
+        visible: root.adapter !== null
+        width: toggles.buttonWidth
+        icon: root.bluetoothIcon
+        text: "Bluetooth"
+        checked: root.adapter?.enabled ?? false
+        onClicked: root.adapter.enabled = !root.adapter.enabled
+      }
+    }
+
+    Repeater {
+      model: root.adapter?.enabled ? root.pairedDevices : []
+
+      BluetoothRow {
+        required property BluetoothDevice modelData
+        device: modelData
+      }
+    }
+
+    SliderRow {
+      visible: Brightness.available
+      icon: "sun"
+      value: Brightness.value
+      label: `${Math.round(value * 100)}%`
+      onMoved: newValue => Brightness.set(newValue)
+    }
+
+    // right = warmer = lower temperature
+    SliderRow {
+      readonly property int range: NightLight.coldest - NightLight.warmest
+
+      visible: NightLight.available
+      icon: "moon"
+      iconColor: NightLight.active ? Colors.primary : Colors.surfaceText
+      clickable: true
+      value: NightLight.active ? (NightLight.coldest - NightLight.temperature) / range : 0
+      label: NightLight.active ? `${NightLight.temperature}K` : "Off"
+      onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
+      onIconClicked: NightLight.toggle()
+    }
   }
 }

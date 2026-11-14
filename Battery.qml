@@ -16,7 +16,7 @@ Item {
   readonly property string time: {
     const minutes = Math.round((charging ? battery.timeToFull : battery.timeToEmpty) / 60);
 
-    if (minutes <= 0) {
+    if (minutes <= 0 || (pluggedIn && !charging)) {
       return "";
     }
 

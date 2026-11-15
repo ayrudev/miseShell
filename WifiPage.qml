@@ -134,48 +134,16 @@ Column {
     onExited: savedReader.running = true
   }
 
-  Item {
-    width: parent.width
-    height: 28
-
-    IconButton {
-      id: backButton
-
-      width: 28
-      height: 28
-      icon: "caret-left"
-      onClicked: {
-        if (root.askPassword) {
-          root.askPassword = false;
-          root.error = "";
-        } else {
-          root.back();
-        }
+  PageHeader {
+    title: root.askPassword ? root.target?.name ?? "" : "Wi-Fi"
+    error: root.error
+    onBack: {
+      if (root.askPassword) {
+        root.askPassword = false;
+        root.error = "";
+      } else {
+        root.back();
       }
-    }
-
-    StyledText {
-      anchors {
-        left: backButton.right
-        leftMargin: 10
-        right: errorText.left
-        rightMargin: 8
-        verticalCenter: parent.verticalCenter
-      }
-      text: root.askPassword ? root.target?.name ?? "" : "Wi-Fi"
-      textFormat: Text.PlainText
-      elide: Text.ElideRight
-    }
-
-    StyledText {
-      id: errorText
-
-      anchors {
-        right: parent.right
-        verticalCenter: parent.verticalCenter
-      }
-      text: root.error
-      color: Colors.error
     }
   }
 

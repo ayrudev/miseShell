@@ -18,16 +18,16 @@ BarPanel {
     .filter(device => device.paired)
     .sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
 
-  property bool showWifi: false // the list of networks, instead of the settings
+  property string page: "" // "wifi" or "bluetooth", or empty for the settings
 
   // don't change this while open, it ends the focus grab and closes the panel
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-  panelWidth: 300
+  panelWidth: 344
   atRight: true
   onOpenChanged: {
     if (open) {
-      showWifi = false;
+      page = "";
       NightLight.refresh();
     }
   }
@@ -150,7 +150,7 @@ BarPanel {
   }
 
   Column {
-    visible: !root.showWifi
+    visible: root.page === ""
     width: parent.width
     spacing: 8
 
@@ -186,17 +186,33 @@ BarPanel {
           bottomLeftRadius: 2
           icon: "caret-right"
           selected: Networking.wifiEnabled
-          onClicked: root.showWifi = true
+          onClicked: root.page = "wifi"
         }
       }
 
-      ToggleButton {
+      Row {
         visible: root.adapter !== null
-        width: toggles.buttonWidth
-        icon: root.bluetoothIcon
-        text: "Bluetooth"
-        checked: root.adapter?.enabled ?? false
-        onClicked: root.adapter.enabled = !root.adapter.enabled
+        spacing: 2
+
+        ToggleButton {
+          width: toggles.buttonWidth - 28
+          topRightRadius: 2
+          bottomRightRadius: 2
+          icon: root.bluetoothIcon
+          text: "Bluetooth"
+          checked: root.adapter?.enabled ?? false
+          onClicked: root.adapter.enabled = !root.adapter.enabled
+        }
+
+        IconButton {
+          width: 26
+          height: 40
+          topLeftRadius: 2
+          bottomLeftRadius: 2
+          icon: "caret-right"
+          selected: root.adapter?.enabled ?? false
+          onClicked: root.page = "bluetooth"
+        }
       }
     }
 
@@ -233,11 +249,16 @@ BarPanel {
   }
 
   WifiPage {
-    id: wifiPage
-
-    visible: root.showWifi
+    visible: root.page === "wifi"
     width: parent.width
-    active: root.open && root.showWifi
-    onBack: root.showWifi = false
+    active: root.open && visible
+    onBack: root.page = ""
+  }
+
+  BluetoothPage {
+    visible: root.page === "bluetooth"
+    width: parent.width
+    active: root.open && visible
+    onBack: root.page = ""
   }
 }

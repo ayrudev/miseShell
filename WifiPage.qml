@@ -15,6 +15,7 @@ Column {
     .sort((a, b) => b.connected - a.connected || b.known - a.known || bars(b) - bars(a) || a.name.localeCompare(b.name))
 
   property WifiNetwork target: null // the one we last tried to connect to
+  property bool askPassword: false
   property string error: ""
 
   signal back
@@ -22,6 +23,7 @@ Column {
   spacing: 8
 
   onActiveChanged: {
+    askPassword = false;
     error = "";
   }
 
@@ -42,17 +44,47 @@ Column {
     if (network.known || network.security === WifiSecurityType.Open || network.security === WifiSecurityType.Owe) {
       network.connect();
     } else if ([WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(network.security)) {
-      error = "Needs a password";
+      askPassword = true;
     } else {
       error = "Not supported"; // such as company networks with a username
+    }
+  }
+
+  function submitPassword() {
+    if (passwordInput.text.length < 8) {
+      error = "Too short"; // Wi-Fi passwords have at least 8 characters
+      return;
+    }
+
+    error = "";
+    target?.connectWithPsk(passwordInput.text);
+  }
+
+  onAskPasswordChanged: {
+    passwordInput.text = "";
+
+    if (askPassword) {
+      passwordInput.forceActiveFocus();
     }
   }
 
   Connections {
     target: root.active ? root.target : null
 
+    function onConnectedChanged() {
+      if (root.target.connected) {
+        root.askPassword = false;
+      }
+    }
+
+    // could be a wrong saved password
     function onConnectionFailed(reason) {
-      root.error = reason === ConnectionFailReason.NoSecrets ? "Wrong password" : "Couldn't connect";
+      if (reason === ConnectionFailReason.NoSecrets) {
+        root.askPassword = true;
+        root.error = "Wrong password";
+      } else {
+        root.error = "Couldn't connect";
+      }
     }
   }
 
@@ -74,7 +106,14 @@ Column {
       width: 28
       height: 28
       icon: "caret-left"
-      onClicked: root.back()
+      onClicked: {
+        if (root.askPassword) {
+          root.askPassword = false;
+          root.error = "";
+        } else {
+          root.back();
+        }
+      }
     }
 
     StyledText {
@@ -85,7 +124,7 @@ Column {
         rightMargin: 8
         verticalCenter: parent.verticalCenter
       }
-      text: "Wi-Fi"
+      text: root.askPassword ? root.target?.name ?? "" : "Wi-Fi"
       textFormat: Text.PlainText
       elide: Text.ElideRight
     }
@@ -102,7 +141,79 @@ Column {
     }
   }
 
+  Item {
+    visible: root.askPassword
+    width: parent.width
+    height: 72
+
+    Rectangle {
+      id: passwordBox
+
+      width: parent.width
+      height: 32
+      radius: 5
+      color: Qt.alpha(Colors.surfaceText, 0.1)
+
+      TextInput {
+        id: passwordInput
+
+        anchors {
+          top: parent.top
+          bottom: parent.bottom
+          left: parent.left
+          leftMargin: 10
+          right: parent.right
+          rightMargin: 10
+        }
+        verticalAlignment: TextInput.AlignVCenter
+        clip: true
+        echoMode: TextInput.Password
+        color: Colors.surfaceText
+        font: placeholder.font
+        onAccepted: root.submitPassword()
+        Keys.onEscapePressed: root.askPassword = false
+      }
+
+      StyledText {
+        id: placeholder
+
+        anchors {
+          left: parent.left
+          leftMargin: 10
+          verticalCenter: parent.verticalCenter
+        }
+        visible: passwordInput.text === ""
+        text: "Password"
+        color: Qt.alpha(Colors.surfaceText, 0.5)
+      }
+    }
+
+    Rectangle {
+      anchors {
+        top: passwordBox.bottom
+        topMargin: 8
+      }
+      width: parent.width
+      height: 32
+      radius: 5
+      color: Colors.primary
+
+      StyledText {
+        anchors.centerIn: parent
+        text: root.target?.state === ConnectionState.Connecting ? "Connecting..." : "Connect"
+        color: Colors.surface
+      }
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.submitPassword()
+      }
+    }
+  }
+
   ListView {
+    visible: !root.askPassword
     width: parent.width
     height: 224
     clip: true

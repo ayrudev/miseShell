@@ -1,5 +1,6 @@
 import Quickshell.Bluetooth
 import Quickshell.Networking
+import Quickshell.Wayland
 import QtQuick
 
 BarPanel {
@@ -18,6 +19,9 @@ BarPanel {
     .sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
 
   property bool showWifi: false // the list of networks, instead of the settings
+
+  // only grab the keyboard for the password
+  WlrLayershell.keyboardFocus: open && wifiPage.askPassword ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   panelWidth: 300
   atRight: true
@@ -229,6 +233,8 @@ BarPanel {
   }
 
   WifiPage {
+    id: wifiPage
+
     visible: root.showWifi
     width: parent.width
     active: root.open && root.showWifi

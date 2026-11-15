@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 import QtQuick
 
@@ -18,6 +19,10 @@ Column {
   property bool askPassword: false
   property string error: ""
 
+  property var saved: []
+  property bool showSaved: false
+  property string forgetting: "" // the id of the saved network waiting for a second click
+
   signal back
 
   spacing: 8
@@ -25,6 +30,15 @@ Column {
   onActiveChanged: {
     askPassword = false;
     error = "";
+    showSaved = false;
+  }
+
+  onShowSavedChanged: {
+    forgetting = "";
+
+    if (showSaved) {
+      savedReader.running = true;
+    }
   }
 
   function bars(network) {
@@ -94,6 +108,28 @@ Column {
     target: root.device
     property: "scannerEnabled"
     value: root.active
+  }
+
+  // quickshell only knows the ones in range, ask networkmanager
+  Process {
+    id: savedReader
+
+    command: ["nmcli", "-t", "-f", "UUID,TYPE,NAME", "connection", "show"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        // <id>:802-11-wireless:<name>, with \ before a :
+        root.saved = text.trim().split("\n")
+          .map(line => line.match(/^([^:]+):802-11-wireless:(.*)$/))
+          .filter(match => match !== null)
+          .map(match => ({ id: match[1], name: match[2].replace(/\\(.)/g, "$1") }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+      }
+    }
+  }
+
+  Process {
+    id: forgetter
+    onExited: savedReader.running = true
   }
 
   Item {
@@ -215,7 +251,7 @@ Column {
   ListView {
     visible: !root.askPassword
     width: parent.width
-    height: 224
+    height: 224 - (savedList.visible ? savedList.height + root.spacing : 0)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
@@ -296,6 +332,108 @@ Column {
       visible: root.networks.length === 0
       text: Networking.wifiEnabled ? "Searching..." : "Wi-Fi is off"
       color: Qt.alpha(Colors.surfaceText, 0.5)
+    }
+  }
+
+  Item {
+    visible: !root.askPassword
+    width: parent.width
+    height: 28
+
+    Icon {
+      id: savedArrow
+
+      anchors.verticalCenter: parent.verticalCenter
+      x: 6
+      name: root.showSaved ? "caret-down" : "caret-right"
+    }
+
+    StyledText {
+      anchors {
+        left: savedArrow.right
+        leftMargin: 10
+        verticalCenter: parent.verticalCenter
+      }
+      text: "Saved Networks"
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      onClicked: root.showSaved = !root.showSaved
+    }
+  }
+
+  ListView {
+    id: savedList
+
+    visible: !root.askPassword && root.showSaved
+    width: parent.width
+    height: root.showSaved ? Math.min(4, count) * 28 : 0 // scrolls when there are more
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    model: root.saved
+
+    delegate: Item {
+      id: savedRow
+
+      required property var modelData
+      readonly property bool asking: root.forgetting === modelData.id
+
+      width: ListView.view.width
+      height: 28
+
+      StyledText {
+        anchors {
+          left: parent.left
+          leftMargin: 32
+          right: forgetItem.left
+          rightMargin: 8
+          verticalCenter: parent.verticalCenter
+        }
+        text: savedRow.modelData.name
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+      }
+
+      Item {
+        id: forgetItem
+
+        anchors {
+          right: parent.right
+          rightMargin: 6
+        }
+        width: savedRow.asking ? forgetText.width : 16
+        height: parent.height
+
+        Icon {
+          anchors.centerIn: parent
+          visible: !savedRow.asking
+          name: "trash"
+          opacity: 0.5
+        }
+
+        StyledText {
+          id: forgetText
+
+          anchors.verticalCenter: parent.verticalCenter
+          visible: savedRow.asking
+          text: "Forget?"
+          color: Colors.error
+        }
+
+        MouseArea {
+          anchors.fill: parent
+          cursorShape: Qt.PointingHandCursor
+          onClicked: {
+            if (savedRow.asking) {
+              forgetter.exec(["nmcli", "connection", "delete", "uuid", savedRow.modelData.id]);
+            } else {
+              root.forgetting = savedRow.modelData.id;
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -17,6 +17,7 @@ Column {
 
   property WifiNetwork target: null // the one we last tried to connect to
   property bool askPassword: false
+  property bool showPassword: false
   property string error: ""
 
   property var saved: []
@@ -76,6 +77,7 @@ Column {
 
   onAskPasswordChanged: {
     passwordInput.text = "";
+    showPassword = false;
 
     if (askPassword) {
       passwordInput.forceActiveFocus();
@@ -198,12 +200,11 @@ Column {
           bottom: parent.bottom
           left: parent.left
           leftMargin: 10
-          right: parent.right
-          rightMargin: 10
+          right: eyeButton.left
         }
         verticalAlignment: TextInput.AlignVCenter
         clip: true
-        echoMode: TextInput.Password
+        echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
         color: Colors.surfaceText
         font: placeholder.font
         onAccepted: root.submitPassword()
@@ -221,6 +222,22 @@ Column {
         visible: passwordInput.text === ""
         text: "Password"
         color: Qt.alpha(Colors.surfaceText, 0.5)
+      }
+
+      MouseArea {
+        id: eyeButton
+
+        anchors.right: parent.right
+        width: 36
+        height: parent.height
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.showPassword = !root.showPassword
+
+        Icon {
+          anchors.centerIn: parent
+          name: root.showPassword ? "eye-slash" : "eye"
+          opacity: 0.7
+        }
       }
     }
 

@@ -9,12 +9,21 @@ Item {
 
   readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // null without Bluetooth
 
+  // scanning uses battery and can mess with the sound
+  property bool scan: false
+  readonly property bool scanning: active && scan && (adapter?.enabled ?? false)
+
   // copy it first, sort() changes the list
   readonly property var paired: [...Bluetooth.devices.values]
     .filter(device => device.paired)
     .sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
 
-  property BluetoothDevice target: null // the one being connected
+  // too many without a name
+  readonly property var unpaired: [...Bluetooth.devices.values]
+    .filter(device => !device.paired && device.deviceName !== "")
+    .sort((a, b) => a.name.localeCompare(b.name))
+
+  property BluetoothDevice target: null // the one being paired or connected
   property string error: ""
 
   signal back
@@ -23,6 +32,13 @@ Item {
 
   onActiveChanged: {
     error = "";
+    scan = false;
+  }
+
+  onScanningChanged: {
+    if (adapter?.enabled) {
+      adapter.discovering = scanning;
+    }
   }
 
   function select(device) {
@@ -35,7 +51,12 @@ Item {
     }
 
     target = device;
-    device.connect();
+
+    if (device.paired) {
+      device.connect();
+    } else {
+      device.pair();
+    }
   }
 
   function iconFor(device) {
@@ -56,6 +77,20 @@ Item {
   Connections {
     target: root.target
 
+    function onPairedChanged() {
+      if (root.target.paired) {
+        root.error = "";
+        root.target.trusted = true; // lets it reconnect by itself later
+        root.target.connect();
+      }
+    }
+
+    function onPairingChanged() {
+      if (!root.target.pairing && !root.target.paired) {
+        root.error = "Couldn't pair";
+      }
+    }
+
     function onConnectedChanged() {
       if (root.target.connected) {
         root.target = null;
@@ -63,7 +98,7 @@ Item {
     }
 
     function onStateChanged() {
-      if (root.target.state === BluetoothDeviceState.Disconnected) {
+      if (root.target.paired && root.target.state === BluetoothDeviceState.Disconnected) {
         root.error = "Couldn't connect";
       }
     }
@@ -91,14 +126,14 @@ Item {
 
       // ScriptModel keeps the ones that didn't change
       model: ScriptModel {
-        values: root.adapter?.enabled ? root.paired : []
+        values: root.adapter?.enabled ? [...root.paired, ...(root.scanning ? root.unpaired : [])] : []
       }
 
       delegate: Item {
         id: deviceRow
 
         required property BluetoothDevice modelData // null for a moment when it disappears
-        readonly property bool busy: modelData !== null && (modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
+        readonly property bool busy: modelData !== null && (modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
         readonly property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
 
         width: ListView.view.width
@@ -160,8 +195,45 @@ Item {
       StyledText {
         anchors.centerIn: parent
         visible: list.count === 0
-        text: !root.adapter?.enabled ? "Bluetooth is off" : "No paired devices"
+        text: !root.adapter?.enabled ? "Bluetooth is off" : root.scanning ? "Searching..." : "No paired devices"
         color: Qt.alpha(Colors.surfaceText, 0.5)
+      }
+    }
+
+    Item {
+      visible: root.adapter?.enabled ?? false
+      width: parent.width
+      height: 28
+
+      Icon {
+        id: computerIcon
+
+        anchors.verticalCenter: parent.verticalCenter
+        x: 6
+        name: "laptop"
+      }
+
+      StyledText {
+        anchors {
+          left: computerIcon.right
+          leftMargin: 10
+          right: scanButton.left
+          rightMargin: 8
+          verticalCenter: parent.verticalCenter
+        }
+        text: root.adapter?.name ?? ""
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+      }
+
+      TextButton {
+        id: scanButton
+
+        anchors.right: parent.right
+        width: 100 // fixed, so it doesn't resize with the text
+        text: root.scanning ? "Scanning" : "Scan"
+        selected: root.scanning
+        onClicked: root.scan = !root.scan
       }
     }
   }

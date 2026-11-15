@@ -21,8 +21,6 @@ Column {
   property string error: ""
 
   property var saved: []
-  property bool showSaved: false
-  property string forgetting: "" // the id of the saved network waiting for a second click
 
   signal back
 
@@ -31,15 +29,7 @@ Column {
   onActiveChanged: {
     askPassword = false;
     error = "";
-    showSaved = false;
-  }
-
-  onShowSavedChanged: {
-    forgetting = "";
-
-    if (showSaved) {
-      savedReader.running = true;
-    }
+    savedList.open = false;
   }
 
   function bars(network) {
@@ -236,7 +226,7 @@ Column {
   ListView {
     visible: !root.askPassword
     width: parent.width
-    height: 224 - (savedList.visible ? savedList.height + root.spacing : 0)
+    height: 224 - savedList.listHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
@@ -320,105 +310,17 @@ Column {
     }
   }
 
-  Item {
-    visible: !root.askPassword
-    width: parent.width
-    height: 28
-
-    Icon {
-      id: savedArrow
-
-      anchors.verticalCenter: parent.verticalCenter
-      x: 6
-      name: root.showSaved ? "caret-down" : "caret-right"
-    }
-
-    StyledText {
-      anchors {
-        left: savedArrow.right
-        leftMargin: 10
-        verticalCenter: parent.verticalCenter
-      }
-      text: "Saved Networks"
-    }
-
-    MouseArea {
-      anchors.fill: parent
-      cursorShape: Qt.PointingHandCursor
-      onClicked: root.showSaved = !root.showSaved
-    }
-  }
-
-  ListView {
+  SavedList {
     id: savedList
 
-    visible: !root.askPassword && root.showSaved
-    width: parent.width
-    height: root.showSaved ? Math.min(4, count) * 28 : 0 // scrolls when there are more
-    clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    model: root.saved
-
-    delegate: Item {
-      id: savedRow
-
-      required property var modelData
-      readonly property bool asking: root.forgetting === modelData.id
-
-      width: ListView.view.width
-      height: 28
-
-      StyledText {
-        anchors {
-          left: parent.left
-          leftMargin: 32
-          right: forgetItem.left
-          rightMargin: 8
-          verticalCenter: parent.verticalCenter
-        }
-        text: savedRow.modelData.name
-        textFormat: Text.PlainText
-        elide: Text.ElideRight
-      }
-
-      Item {
-        id: forgetItem
-
-        anchors {
-          right: parent.right
-          rightMargin: 6
-        }
-        width: savedRow.asking ? forgetText.width : 16
-        height: parent.height
-
-        Icon {
-          anchors.centerIn: parent
-          visible: !savedRow.asking
-          name: "trash"
-          opacity: 0.5
-        }
-
-        StyledText {
-          id: forgetText
-
-          anchors.verticalCenter: parent.verticalCenter
-          visible: savedRow.asking
-          text: "Forget?"
-          color: Colors.error
-        }
-
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: {
-            if (savedRow.asking) {
-              forgetter.exec(["nmcli", "connection", "delete", "uuid", savedRow.modelData.id]);
-            } else {
-              root.forgetting = savedRow.modelData.id;
-            }
-          }
-        }
+    visible: !root.askPassword
+    title: "Saved Networks"
+    entries: root.saved
+    onOpenChanged: {
+      if (open) {
+        savedReader.running = true;
       }
     }
+    onForget: id => forgetter.exec(["nmcli", "connection", "delete", "uuid", id])
   }
 }

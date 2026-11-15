@@ -42,7 +42,7 @@ Column {
   }
 
   function bars(network) {
-    return Math.max(1, Math.ceil(network.signalStrength * 3));
+    return Math.max(1, Math.ceil((network?.signalStrength ?? 0) * 3));
   }
 
   function select(network) {
@@ -263,10 +263,10 @@ Column {
     delegate: Item {
       id: networkRow
 
-      required property WifiNetwork modelData
-      readonly property bool busy: modelData.stateChanging
-      readonly property bool needsPassword: !modelData.known && modelData.security !== WifiSecurityType.Open && modelData.security !== WifiSecurityType.Owe
-      readonly property color textColor: modelData.connected ? Colors.primary : Colors.surfaceText
+      required property WifiNetwork modelData // null for a moment when it goes out of range
+      readonly property bool busy: modelData?.stateChanging ?? false
+      readonly property bool needsPassword: modelData !== null && !modelData.known && modelData.security !== WifiSecurityType.Open && modelData.security !== WifiSecurityType.Owe
+      readonly property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
 
       width: ListView.view.width
       height: 28
@@ -288,7 +288,7 @@ Column {
           rightMargin: 8
           verticalCenter: parent.verticalCenter
         }
-        text: networkRow.modelData.name
+        text: networkRow.modelData?.name ?? ""
         textFormat: Text.PlainText // anyone can name a network anything
         elide: Text.ElideRight
         color: networkRow.textColor

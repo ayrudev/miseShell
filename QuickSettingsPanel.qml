@@ -20,8 +20,8 @@ BarPanel {
 
   property bool showWifi: false // the list of networks, instead of the settings
 
-  // only grab the keyboard for the password
-  WlrLayershell.keyboardFocus: open && wifiPage.askPassword ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  // don't change this while open, it ends the focus grab and closes the panel
+  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 300
   atRight: true

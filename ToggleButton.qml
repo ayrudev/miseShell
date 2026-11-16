@@ -9,6 +9,7 @@ Rectangle {
   readonly property color contentColor: checked ? Colors.surface : Colors.surfaceText
 
   signal clicked
+  signal arrowClicked
 
   height: 40
   radius: 5
@@ -31,8 +32,8 @@ Rectangle {
     anchors {
       left: iconImage.right
       leftMargin: 10
-      right: parent.right
-      rightMargin: 8
+      right: arrow.left
+      rightMargin: 4
       verticalCenter: parent.verticalCenter
     }
     text: root.text
@@ -44,5 +45,31 @@ Rectangle {
     anchors.fill: parent
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
+  }
+
+  MouseArea {
+    id: arrow
+
+    anchors.right: parent.right
+    width: 30
+    height: parent.height
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    onClicked: root.arrowClicked()
+
+    Rectangle {
+      anchors.verticalCenter: parent.verticalCenter
+      width: 1
+      height: 18
+      color: Qt.alpha(root.contentColor, 0.3)
+    }
+
+    Icon {
+      anchors.centerIn: parent
+      name: "caret-right"
+      size: 14
+      color: root.contentColor
+      opacity: arrow.containsMouse ? 1 : 0.7
+    }
   }
 }

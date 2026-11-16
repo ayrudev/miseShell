@@ -164,55 +164,25 @@ BarPanel {
       width: parent.width
       spacing: 4
 
-      Row {
+      ToggleButton {
         visible: root.hasWifi
-        spacing: 2
-
-        ToggleButton {
-          width: toggles.buttonWidth - 28
-          topRightRadius: 2
-          bottomRightRadius: 2
-          // the bar's icon could be ethernet
-          icon: !Networking.wifiEnabled ? "wifi-slash" : root.networkIcon === "network" ? "wifi-high" : root.networkIcon
-          text: "Wi-Fi"
-          checked: Networking.wifiEnabled
-          onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
-        }
-
-        IconButton {
-          width: 26
-          height: 40
-          topLeftRadius: 2
-          bottomLeftRadius: 2
-          icon: "caret-right"
-          selected: Networking.wifiEnabled
-          onClicked: root.page = "wifi"
-        }
+        width: toggles.buttonWidth
+        // the bar's icon could be ethernet
+        icon: !Networking.wifiEnabled ? "wifi-slash" : root.networkIcon === "network" ? "wifi-high" : root.networkIcon
+        text: "Wi-Fi"
+        checked: Networking.wifiEnabled
+        onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+        onArrowClicked: root.page = "wifi"
       }
 
-      Row {
+      ToggleButton {
         visible: root.adapter !== null
-        spacing: 2
-
-        ToggleButton {
-          width: toggles.buttonWidth - 28
-          topRightRadius: 2
-          bottomRightRadius: 2
-          icon: root.bluetoothIcon
-          text: "Bluetooth"
-          checked: root.adapter?.enabled ?? false
-          onClicked: root.adapter.enabled = !root.adapter.enabled
-        }
-
-        IconButton {
-          width: 26
-          height: 40
-          topLeftRadius: 2
-          bottomLeftRadius: 2
-          icon: "caret-right"
-          selected: root.adapter?.enabled ?? false
-          onClicked: root.page = "bluetooth"
-        }
+        width: toggles.buttonWidth
+        icon: root.bluetoothIcon
+        text: "Bluetooth"
+        checked: root.adapter?.enabled ?? false
+        onClicked: root.adapter.enabled = !root.adapter.enabled
+        onArrowClicked: root.page = "bluetooth"
       }
     }
 

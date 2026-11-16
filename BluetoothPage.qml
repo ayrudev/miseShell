@@ -236,5 +236,27 @@ Item {
         onClicked: root.scan = !root.scan
       }
     }
+
+    Row {
+      id: switches
+
+      visible: root.adapter?.enabled ?? false
+      width: parent.width
+      spacing: 4
+
+      TextButton {
+        width: (switches.width - switches.spacing) / 2
+        text: "Discoverable"
+        selected: root.adapter?.discoverable ?? false
+        onClicked: root.adapter.discoverable = !root.adapter.discoverable
+      }
+
+      TextButton {
+        width: (switches.width - switches.spacing) / 2
+        text: "Pairable"
+        selected: root.adapter?.pairable ?? false
+        onClicked: root.adapter.pairable = !root.adapter.pairable
+      }
+    }
   }
 }

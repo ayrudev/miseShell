@@ -27,6 +27,7 @@ Item {
   property string error: ""
 
   property BluetoothDevice menuDevice: null // the one the menu is about
+  property BluetoothDevice renaming: null
 
   signal back
 
@@ -35,6 +36,7 @@ Item {
   onActiveChanged: {
     error = "";
     scan = false;
+    renaming = null;
     menu.close();
   }
 
@@ -46,6 +48,7 @@ Item {
 
   function openMenu(device, item, x, y) {
     menuDevice = device;
+    renaming = null;
     menu.openAt(item, x, y);
   }
 
@@ -143,6 +146,7 @@ Item {
         required property BluetoothDevice modelData // null for a moment when it disappears
         readonly property bool paired: modelData?.paired ?? false
         readonly property bool busy: modelData !== null && (modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
+        readonly property bool renaming: modelData !== null && root.renaming === modelData
         readonly property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
 
         width: ListView.view.width
@@ -167,6 +171,7 @@ Item {
             rightMargin: 8
             verticalCenter: parent.verticalCenter
           }
+          visible: !deviceRow.renaming
           text: deviceRow.modelData?.name ?? ""
           textFormat: Text.PlainText // devices choose their own names
           elide: Text.ElideRight
@@ -194,9 +199,34 @@ Item {
 
         MouseArea {
           anchors.fill: parent
-          enabled: !deviceRow.busy
+          enabled: !deviceRow.busy && !deviceRow.renaming
           cursorShape: Qt.PointingHandCursor
           onClicked: root.select(deviceRow.modelData)
+        }
+
+        TextInput {
+          id: nameInput
+
+          anchors.fill: nameText
+          visible: deviceRow.renaming
+          verticalAlignment: TextInput.AlignVCenter
+          clip: true
+          color: Colors.surfaceText
+          selectionColor: Colors.primary
+          selectedTextColor: Colors.surface
+          font: nameText.font
+          onVisibleChanged: {
+            if (visible) {
+              text = deviceRow.modelData.name;
+              selectAll();
+              forceActiveFocus();
+            }
+          }
+          onAccepted: {
+            deviceRow.modelData.name = text.trim(); // empty brings back its own name
+            root.renaming = null;
+          }
+          Keys.onEscapePressed: root.renaming = null
         }
 
         MouseArea {
@@ -295,6 +325,14 @@ Item {
       text: root.menuDevice?.connected ? "Disconnect" : "Connect"
       onClicked: {
         root.select(root.menuDevice);
+        menu.close();
+      }
+    }
+
+    MenuEntry {
+      text: "Rename"
+      onClicked: {
+        root.renaming = root.menuDevice;
         menu.close();
       }
     }

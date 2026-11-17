@@ -26,6 +26,8 @@ Item {
   property BluetoothDevice target: null // the one being paired or connected
   property string error: ""
 
+  property BluetoothDevice menuDevice: null // the one the menu is about
+
   signal back
 
   implicitHeight: column.height
@@ -33,12 +35,18 @@ Item {
   onActiveChanged: {
     error = "";
     scan = false;
+    menu.close();
   }
 
   onScanningChanged: {
     if (adapter?.enabled) {
       adapter.discovering = scanning;
     }
+  }
+
+  function openMenu(device, item, x, y) {
+    menuDevice = device;
+    menu.openAt(item, x, y);
   }
 
   function select(device) {
@@ -133,6 +141,7 @@ Item {
         id: deviceRow
 
         required property BluetoothDevice modelData // null for a moment when it disappears
+        readonly property bool paired: modelData?.paired ?? false
         readonly property bool busy: modelData !== null && (modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
         readonly property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
 
@@ -168,8 +177,7 @@ Item {
           id: stateText
 
           anchors {
-            right: parent.right
-            rightMargin: 6
+            right: moreButton.left
             verticalCenter: parent.verticalCenter
           }
           text: {
@@ -189,6 +197,23 @@ Item {
           enabled: !deviceRow.busy
           cursorShape: Qt.PointingHandCursor
           onClicked: root.select(deviceRow.modelData)
+        }
+
+        MouseArea {
+          id: moreButton
+
+          anchors.right: parent.right
+          visible: deviceRow.paired
+          width: visible ? 32 : 6
+          height: parent.height
+          cursorShape: Qt.PointingHandCursor
+          onClicked: root.openMenu(deviceRow.modelData, moreButton, width, height)
+
+          Icon {
+            anchors.centerIn: parent
+            name: "dots-three"
+            opacity: menu.visible && root.menuDevice === deviceRow.modelData ? 1 : 0.6
+          }
         }
       }
 
@@ -256,6 +281,44 @@ Item {
         text: "Pairable"
         selected: root.adapter?.pairable ?? false
         onClicked: root.adapter.pairable = !root.adapter.pairable
+      }
+    }
+  }
+
+  ContextMenu {
+    id: menu
+
+    anchors.fill: parent
+    onVisibleChanged: forgetEntry.asking = false
+
+    MenuEntry {
+      text: root.menuDevice?.connected ? "Disconnect" : "Connect"
+      onClicked: {
+        root.select(root.menuDevice);
+        menu.close();
+      }
+    }
+
+    MenuEntry {
+      text: "Auto-connect"
+      checked: root.menuDevice?.trusted ?? false
+      onClicked: root.menuDevice.trusted = !root.menuDevice.trusted
+    }
+
+    MenuEntry {
+      id: forgetEntry
+
+      property bool asking: false
+
+      text: asking ? "Forget?" : "Forget"
+      textColor: Colors.error
+      onClicked: {
+        if (asking) {
+          root.menuDevice.forget();
+          menu.close();
+        } else {
+          asking = true;
+        }
       }
     }
   }

@@ -201,7 +201,14 @@ Item {
           anchors.fill: parent
           enabled: !deviceRow.busy && !deviceRow.renaming
           cursorShape: Qt.PointingHandCursor
-          onClicked: root.select(deviceRow.modelData)
+          acceptedButtons: Qt.LeftButton | Qt.RightButton
+          onClicked: mouse => {
+            if (mouse.button === Qt.LeftButton) {
+              root.select(deviceRow.modelData);
+            } else if (deviceRow.paired) {
+              root.openMenu(deviceRow.modelData, deviceRow, mouse.x, mouse.y);
+            }
+          }
         }
 
         TextInput {

@@ -147,18 +147,27 @@ Item {
         readonly property bool paired: modelData?.paired ?? false
         readonly property bool busy: modelData !== null && (modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting)
         readonly property bool renaming: modelData !== null && root.renaming === modelData
-        readonly property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
+        property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
+
+        Behavior on textColor {
+          ColorAnimation {
+            duration: 300
+          }
+        }
 
         width: ListView.view.width
         height: 28
 
-        Icon {
+        ConnectionIcon {
           id: deviceIcon
 
           anchors.verticalCenter: parent.verticalCenter
           x: 6
           name: root.iconFor(deviceRow.modelData)
           color: deviceRow.textColor
+          connecting: deviceRow.busy && !disconnecting // pairing too
+          disconnecting: deviceRow.modelData?.state === BluetoothDeviceState.Disconnecting
+          connected: deviceRow.modelData?.connected ?? false
         }
 
         StyledText {
@@ -187,11 +196,6 @@ Item {
           }
           text: {
             const device = deviceRow.modelData;
-
-            if (deviceRow.busy) {
-              return "...";
-            }
-
             return device?.connected && device.batteryAvailable ? `${Math.round(device.battery * 100)}%` : "";
           }
           color: deviceRow.textColor

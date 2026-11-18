@@ -97,7 +97,13 @@ BarPanel {
     id: bluetoothRow
 
     required property BluetoothDevice device
-    readonly property color textColor: device.connected ? Colors.primary : Colors.surfaceText
+    property color textColor: device.connected ? Colors.primary : Colors.surfaceText
+
+    Behavior on textColor {
+      ColorAnimation {
+        duration: 300
+      }
+    }
 
     width: parent.width
     height: 28
@@ -126,14 +132,26 @@ BarPanel {
       }
       text: {
         const device = bluetoothRow.device;
-
-        if (device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting) {
-          return "...";
-        }
-
         return device.connected && device.batteryAvailable ? `${Math.round(device.battery * 100)}%` : "";
       }
       color: bluetoothRow.textColor
+      visible: !busyIcon.visible
+    }
+
+    ConnectionIcon {
+      id: busyIcon
+
+      anchors {
+        right: parent.right
+        rightMargin: 12
+        verticalCenter: parent.verticalCenter
+      }
+      visible: connecting || disconnecting
+      name: "bluetooth"
+      size: 14
+      color: Colors.primary
+      connecting: bluetoothRow.device.state === BluetoothDeviceState.Connecting
+      disconnecting: bluetoothRow.device.state === BluetoothDeviceState.Disconnecting
     }
 
     MouseArea {

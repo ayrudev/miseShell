@@ -42,6 +42,7 @@ Item {
       readonly property real spread: root.disconnecting ? 1 - step : step
 
       anchors.centerIn: parent
+      anchors.alignWhenCentered: false // rounding to whole pixels makes it vibrate
       visible: root.connecting || root.disconnecting
       width: root.size * (1 + 0.7 * spread)
       height: width

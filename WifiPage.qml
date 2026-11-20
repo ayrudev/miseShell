@@ -239,19 +239,27 @@ Column {
       id: networkRow
 
       required property WifiNetwork modelData // null for a moment when it goes out of range
-      readonly property bool busy: modelData?.stateChanging ?? false
       readonly property bool needsPassword: modelData !== null && !modelData.known && modelData.security !== WifiSecurityType.Open && modelData.security !== WifiSecurityType.Owe
-      readonly property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
+      property color textColor: modelData?.connected ? Colors.primary : Colors.surfaceText
+
+      Behavior on textColor {
+        ColorAnimation {
+          duration: 300
+        }
+      }
 
       width: ListView.view.width
       height: 28
 
-      Icon {
+      WifiIcon {
         id: signalIcon
 
         anchors.verticalCenter: parent.verticalCenter
         x: 6
-        name: ["wifi-low", "wifi-medium", "wifi-high"][root.bars(networkRow.modelData) - 1]
+        bars: root.bars(networkRow.modelData)
+        connecting: networkRow.modelData?.state === ConnectionState.Connecting
+        disconnecting: networkRow.modelData?.state === ConnectionState.Disconnecting
+        connected: networkRow.modelData?.connected ?? false
         color: networkRow.textColor
       }
 
@@ -259,7 +267,7 @@ Column {
         anchors {
           left: signalIcon.right
           leftMargin: 10
-          right: stateItem.left
+          right: lockIcon.left
           rightMargin: 8
           verticalCenter: parent.verticalCenter
         }
@@ -269,30 +277,18 @@ Column {
         color: networkRow.textColor
       }
 
-      Item {
-        id: stateItem
+      Icon {
+        id: lockIcon
 
         anchors {
           right: parent.right
           rightMargin: 6
           verticalCenter: parent.verticalCenter
         }
-        width: 24
-        height: 16
-
-        StyledText {
-          anchors.centerIn: parent
-          visible: networkRow.busy
-          text: "..."
-        }
-
-        Icon {
-          anchors.right: parent.right
-          visible: !networkRow.busy && networkRow.needsPassword
-          name: "lock"
-          size: 14
-          opacity: 0.5
-        }
+        visible: networkRow.needsPassword
+        name: "lock"
+        size: 14
+        opacity: 0.5
       }
 
       MouseArea {

@@ -63,23 +63,8 @@ Item {
     color: root.color
   }
 
-  SequentialAnimation {
+  Bounce {
     id: bounce
-
-    NumberAnimation {
-      target: icon
-      property: "scale"
-      to: 1.35
-      duration: 120
-      easing.type: Easing.OutQuad
-    }
-
-    NumberAnimation {
-      target: icon
-      property: "scale"
-      to: 1
-      duration: 350
-      easing.type: Easing.OutBack
-    }
+    target: icon
   }
 }

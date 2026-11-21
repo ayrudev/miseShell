@@ -54,6 +54,13 @@ PanelWindow {
     color: Colors.surface
     clip: true
 
+    Behavior on height {
+      NumberAnimation {
+        duration: 250
+        easing.type: Easing.OutCubic
+      }
+    }
+
     ListView {
       id: list
 
@@ -73,6 +80,55 @@ PanelWindow {
 
       delegate: NotificationCard {
         width: list.width
+      }
+
+      add: Transition {
+        NumberAnimation {
+          property: "x"
+          from: list.width
+          to: 0
+          duration: 250
+          easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+          property: "opacity"
+          from: 0
+          to: 1
+          duration: 250
+        }
+      }
+
+      remove: Transition {
+        NumberAnimation {
+          property: "x"
+          to: list.width
+          duration: 200
+          easing.type: Easing.InCubic
+        }
+        NumberAnimation {
+          property: "opacity"
+          to: 0
+          duration: 200
+        }
+      }
+
+      displaced: Transition {
+        NumberAnimation {
+          property: "y"
+          duration: 250
+          easing.type: Easing.OutCubic
+        }
+        // if it was still coming in
+        NumberAnimation {
+          property: "x"
+          to: 0
+          duration: 150
+        }
+        NumberAnimation {
+          property: "opacity"
+          to: 1
+          duration: 150
+        }
       }
     }
   }

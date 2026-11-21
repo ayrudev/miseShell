@@ -7,6 +7,9 @@ Rectangle {
 
   required property Notification modelData
   readonly property bool critical: modelData?.urgency === NotificationUrgency.Critical
+  readonly property var actions: modelData?.actions ?? []
+  // the action for clicking the notification itself
+  readonly property NotificationAction defaultAction: actions.find(action => action.identifier === "default") ?? null
   readonly property var app: DesktopEntries.heuristicLookup(modelData?.desktopEntry || modelData?.appName || "")
 
   implicitHeight: content.implicitHeight + 20
@@ -47,8 +50,15 @@ Rectangle {
 
   MouseArea {
     anchors.fill: parent
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
-    onClicked: root.modelData?.dismiss()
+    onClicked: mouse => {
+      if (mouse.button === Qt.LeftButton && root.defaultAction) {
+        root.defaultAction.invoke();
+      } else {
+        root.modelData?.dismiss();
+      }
+    }
   }
 
   // picture with the app icon as a badge, or just the icon
@@ -90,7 +100,7 @@ Rectangle {
     spacing: 4
 
     StyledText {
-      width: parent.width
+      width: parent.width - 20 // room for the close button
       visible: text !== ""
       text: root.app?.name || root.modelData?.appName || ""
       textFormat: Text.PlainText
@@ -117,6 +127,44 @@ Rectangle {
       wrapMode: Text.Wrap
       maximumLineCount: 3
       elide: Text.ElideRight
+    }
+
+    Flow {
+      width: parent.width
+      visible: buttons.count > 0
+      topPadding: 4
+      spacing: 6
+
+      Repeater {
+        id: buttons
+
+        model: root.actions.filter(action => action.identifier !== "default")
+
+        TextButton {
+          required property NotificationAction modelData
+
+          text: modelData?.text ?? ""
+          onClicked: modelData?.invoke()
+        }
+      }
+    }
+  }
+
+  Icon {
+    anchors {
+      top: parent.top
+      right: parent.right
+      margins: 8
+    }
+    visible: hover.hovered
+    name: "x-circle"
+    opacity: 0.6
+
+    MouseArea {
+      anchors.fill: parent
+      anchors.margins: -4
+      cursorShape: Qt.PointingHandCursor
+      onClicked: root.modelData?.dismiss()
     }
   }
 }

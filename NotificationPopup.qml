@@ -23,6 +23,7 @@ PanelWindow {
   NotificationServer {
     id: server
 
+    actionsSupported: true
     imageSupported: true
     onNotification: notification => notification.tracked = true // or it's dropped
   }

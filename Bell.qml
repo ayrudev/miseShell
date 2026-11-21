@@ -15,7 +15,7 @@ Item {
     id: icon
 
     anchors.centerIn: parent
-    name: "bell"
+    name: Notifications.doNotDisturb ? "bell-slash" : "bell"
   }
 
   Rectangle {
@@ -34,7 +34,13 @@ Item {
   }
 
   Tooltip {
-    text: root.count === 0 ? "No notifications" : root.count === 1 ? "1 notification" : `${root.count} notifications`
+    text: {
+      if (Notifications.doNotDisturb) {
+        return "Do not disturb";
+      }
+
+      return root.count === 0 ? "No notifications" : root.count === 1 ? "1 notification" : `${root.count} notifications`;
+    }
     hovered: mouseArea.containsMouse && !root.quiet
   }
 
@@ -43,7 +49,15 @@ Item {
 
     anchors.fill: parent
     hoverEnabled: true
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
-    onClicked: root.clicked()
+
+    onClicked: mouse => {
+      if (mouse.button === Qt.LeftButton) {
+        root.clicked();
+      } else {
+        Notifications.doNotDisturb = !Notifications.doNotDisturb;
+      }
+    }
   }
 }

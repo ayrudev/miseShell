@@ -9,6 +9,7 @@ Singleton {
 
   readonly property int maxKept: 50
 
+  property bool doNotDisturb: false
   property bool panelOpen: false // new ones show up in the panel instead of as a popup
   property bool unread: false // one went by without being opened or closed
 
@@ -32,6 +33,7 @@ Singleton {
 
   function show(notification) {
     const id = notification.id;
+    const critical = notification.urgency === NotificationUrgency.Critical;
     times = Object.assign({}, times, {
       [id]: new Date()
     });
@@ -40,7 +42,9 @@ Singleton {
       return;
     }
 
-    if (!popupIds.includes(id)) {
+    if (doNotDisturb && !critical) {
+      unread = true;
+    } else if (!popupIds.includes(id)) {
       popupIds = [...popupIds, id];
     }
   }

@@ -17,11 +17,22 @@ BarPanel {
       text: "Notifications"
     }
 
-    IconButton {
+    Row {
       anchors.right: parent.right
-      width: 40
-      icon: "trash"
-      onClicked: Notifications.clear()
+      spacing: 6
+
+      IconButton {
+        width: 40
+        icon: "bell-slash"
+        selected: Notifications.doNotDisturb
+        onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
+      }
+
+      IconButton {
+        width: 40
+        icon: "trash"
+        onClicked: Notifications.clear()
+      }
     }
   }
 

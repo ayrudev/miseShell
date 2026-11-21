@@ -17,7 +17,7 @@ Item {
     id: image
 
     anchors.fill: parent
-    source: `icons/${root.name}.svg`
+    source: root.name ? `icons/${root.name}.svg` : ""
     sourceSize: Qt.size(root.size * Screen.devicePixelRatio, root.size * Screen.devicePixelRatio) // sharp on scaled screens
     visible: false
   }

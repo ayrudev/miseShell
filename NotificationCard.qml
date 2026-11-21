@@ -6,6 +6,7 @@ Rectangle {
   id: root
 
   required property Notification modelData
+  property bool inPopup: false // false: in the panel, where it stays
   readonly property bool critical: modelData?.urgency === NotificationUrgency.Critical
   readonly property var actions: modelData?.actions ?? []
   // the action for clicking the notification itself
@@ -29,8 +30,8 @@ Rectangle {
     readonly property real timeout: root.modelData?.expireTimeout ?? -1 // -1: the app doesn't mind
 
     interval: timeout > 0 ? timeout : 5000
-    running: !hover.hovered && !root.critical && timeout !== 0
-    onTriggered: root.modelData?.expire()
+    running: root.inPopup && !hover.hovered && !root.critical && timeout !== 0
+    onTriggered: Notifications.hidePopup(root.modelData)
   }
 
   // apps can update one that's already showing
@@ -102,7 +103,17 @@ Rectangle {
     StyledText {
       width: parent.width - 20 // room for the close button
       visible: text !== ""
-      text: root.app?.name || root.modelData?.appName || ""
+      text: {
+        const app = root.app?.name || root.modelData?.appName || "";
+        const time = Notifications.times[root.modelData?.id];
+
+        if (root.inPopup || !time) {
+          return app;
+        }
+
+        const today = time.toDateString() === new Date().toDateString();
+        return `${Qt.formatDateTime(time, today ? "hh:mm" : "ddd hh:mm")}  ${app}`;
+      }
       textFormat: Text.PlainText
       color: Qt.alpha(Colors.surfaceText, 0.6)
       font.pixelSize: 12

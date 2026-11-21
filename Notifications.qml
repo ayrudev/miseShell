@@ -1,0 +1,97 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Services.Notifications
+import QtQuick
+
+Singleton {
+  id: root
+
+  readonly property int maxKept: 50
+
+  property bool panelOpen: false // new ones show up in the panel instead of as a popup
+  property bool unread: false // one went by without being opened or closed
+
+  readonly property var all: server.trackedNotifications.values // oldest first
+  readonly property var popups: all.filter(notification => popupIds.includes(notification.id))
+  property var popupIds: []
+  property var times: ({}) // when each one arrived, by id
+
+  onAllChanged: {
+    if (all.length === 0) {
+      unread = false;
+    }
+  }
+
+  onPanelOpenChanged: {
+    if (panelOpen) {
+      popupIds = [];
+      unread = false;
+    }
+  }
+
+  function show(notification) {
+    const id = notification.id;
+    times = Object.assign({}, times, {
+      [id]: new Date()
+    });
+
+    if (panelOpen) {
+      return;
+    }
+
+    if (!popupIds.includes(id)) {
+      popupIds = [...popupIds, id];
+    }
+  }
+
+  // keep it in the panel, unless it's transient
+  function hidePopup(notification) {
+    if (notification.transient) {
+      notification.expire();
+      return;
+    }
+
+    popupIds = popupIds.filter(id => id !== notification.id);
+    unread = true;
+  }
+
+  function forget(id) {
+    popupIds = popupIds.filter(other => other !== id);
+    const left = Object.assign({}, times);
+    delete left[id];
+    times = left;
+  }
+
+  function clear() {
+    // copy, the list changes while closing
+    [...all].forEach(notification => notification.dismiss());
+  }
+
+  NotificationServer {
+    id: server
+
+    actionsSupported: true
+    imageSupported: true
+    persistenceSupported: true
+
+    onNotification: notification => {
+      const id = notification.id;
+      notification.tracked = true; // or it's dropped
+      notification.closed.connect(() => root.forget(id));
+
+      // apps can update old ones
+      notification.summaryChanged.connect(() => root.show(notification));
+      notification.bodyChanged.connect(() => root.show(notification));
+
+      // the old ones come again after a reload
+      if (!notification.lastGeneration) {
+        root.show(notification);
+      }
+
+      if (root.all.length >= root.maxKept) {
+        root.all[0].dismiss();
+      }
+    }
+  }
+}

@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Services.Notifications
 import QtQuick
 
 PanelWindow {
@@ -18,14 +17,6 @@ PanelWindow {
   color: "transparent"
   mask: Region {
     item: panel
-  }
-
-  NotificationServer {
-    id: server
-
-    actionsSupported: true
-    imageSupported: true
-    onNotification: notification => notification.tracked = true // or it's dropped
   }
 
   FrameCorner {
@@ -75,11 +66,12 @@ PanelWindow {
       interactive: false
 
       model: ScriptModel {
-        values: server.trackedNotifications.values.slice(0, root.maxShown)
+        values: Notifications.popups.slice(0, root.maxShown)
       }
 
       delegate: NotificationCard {
         width: list.width
+        inPopup: true
       }
 
       add: Transition {

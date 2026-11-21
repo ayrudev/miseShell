@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Services.Notifications
+import Quickshell.Widgets
 import QtQuick
 
 Rectangle {
@@ -71,19 +72,33 @@ Rectangle {
     width: 36
     height: 36
 
-    Image {
-      id: image
-
+    ClippingRectangle {
       anchors.fill: parent
-      source: root.modelData?.image ?? ""
-      sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-      fillMode: Image.PreserveAspectFit
-      visible: status === Image.Ready
+      visible: image.status === Image.Ready
+      radius: width / 2
+      color: "transparent"
+
+      Image {
+        id: image
+
+        anchors.fill: parent
+        source: root.modelData?.image ?? ""
+        sourceSize.height: height * Screen.devicePixelRatio
+        fillMode: Image.PreserveAspectCrop
+      }
     }
 
     AppIcon {
-      anchors.fill: parent
-      visible: !image.visible
+      readonly property bool badge: image.status === Image.Ready
+
+      anchors {
+        right: parent.right
+        bottom: parent.bottom
+        margins: badge ? -4 : 0
+      }
+      width: badge ? 18 : parent.width
+      height: width
+      visible: !badge || source !== "" // no letter on top of a picture
       name: root.modelData?.appName || "?"
       icon: root.app?.icon || root.modelData?.appIcon || ""
     }

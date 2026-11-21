@@ -20,6 +20,15 @@ ShellRoot {
     mask: Region {} // empty region: clicks pass through
   }
 
+  component CornerButton: MouseArea {
+    anchors {
+      top: parent.top
+      right: parent.right
+    }
+    cursorShape: Qt.PointingHandCursor
+    onClicked: notificationPanel.open = !notificationPanel.open
+  }
+
   EdgeReservation {
     anchors.top: true
     exclusiveZone: root.frameThickness
@@ -54,9 +63,17 @@ ShellRoot {
     // cover the reserved space too
     exclusionMode: ExclusionMode.Ignore
 
-    // only the bar takes clicks
+    // clicks everywhere else go to the windows
     mask: Region {
       item: bar
+
+      Region {
+        item: cornerTop
+      }
+
+      Region {
+        item: cornerSide
+      }
     }
 
     // just a hollow rectangle with a huge border, most of it is off screen
@@ -74,6 +91,37 @@ ShellRoot {
 
       // radius is the outer corner, inner = radius - border.width
       radius: border.width + root.cornerRadius
+    }
+
+    CornerButton {
+      id: cornerTop
+      width: 100
+      height: root.frameThickness
+    }
+
+    CornerButton {
+      id: cornerSide
+      width: root.frameThickness
+      height: 100
+    }
+
+    Rectangle {
+      anchors {
+        top: parent.top
+        right: parent.right
+        margins: 2
+      }
+      width: 6 // it has to fit on the frame, or the popup's window covers it
+      height: 6
+      radius: 3
+      color: Colors.primary
+      opacity: Notifications.unread ? 1 : 0
+
+      Behavior on opacity {
+        NumberAnimation {
+          duration: 250
+        }
+      }
     }
 
     Item {
@@ -107,12 +155,6 @@ ShellRoot {
           verticalCenter: parent.verticalCenter
         }
         spacing: 10
-
-        Bell {
-          quiet: root.panelOpen
-          anchors.verticalCenter: parent.verticalCenter
-          onClicked: notificationPanel.open = !notificationPanel.open
-        }
 
         QuickSettings {
           id: quickSettings

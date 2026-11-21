@@ -10,6 +10,7 @@ PanelWindow {
   required property int cornerRadius
   required property int panelWidth
   property bool atRight: false // false: in the middle of the bar
+  property bool atTop: false // only together with atRight
 
   property bool open: false
 
@@ -25,7 +26,8 @@ PanelWindow {
   }
 
   anchors {
-    bottom: true
+    top: atTop
+    bottom: !atTop
     right: atRight
   }
   exclusiveZone: 0 // reserve no space, but stay inside the frame
@@ -48,18 +50,18 @@ PanelWindow {
 
   FrameCorner {
     visible: root.atRight
-    anchors {
-      right: parent.right
-      bottom: panel.top
-    }
+    anchors.right: parent.right
+    y: root.atTop ? panel.y + panel.height : panel.y - height
     radius: root.cornerRadius
+    rotation: root.atTop ? -90 : 0 // -90: fill the top right corner instead
   }
 
   // these stay in place and only sink in at the end
   FrameCorner {
     anchors.right: panel.left
-    y: Math.max(panel.y, root.height - height)
+    y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, root.height - height)
     radius: root.cornerRadius
+    rotation: root.atTop ? -90 : 0
   }
 
   FrameCorner {
@@ -74,11 +76,12 @@ PanelWindow {
     id: panel
 
     x: root.cornerRadius
-    y: root.height - height * root.progress
+    y: root.atTop ? height * (root.progress - 1) : root.height - height * root.progress
     width: root.panelWidth
     height: root.height - root.cornerRadius
-    topLeftRadius: root.cornerRadius
+    topLeftRadius: root.atTop ? 0 : root.cornerRadius
     topRightRadius: root.atRight ? 0 : root.cornerRadius
+    bottomLeftRadius: root.atTop ? root.cornerRadius : 0
     color: Colors.surface
 
     Column {

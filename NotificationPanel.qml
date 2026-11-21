@@ -6,6 +6,7 @@ BarPanel {
 
   panelWidth: 340
   atRight: true
+  atTop: true
   onOpenChanged: Notifications.panelOpen = open
 
   Item {

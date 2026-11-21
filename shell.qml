@@ -173,4 +173,8 @@ ShellRoot {
   }
 
   KeyboardOsd {}
+
+  NotificationPopup {
+    cornerRadius: root.cornerRadius
+  }
 }

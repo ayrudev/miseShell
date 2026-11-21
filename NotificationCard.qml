@@ -1,0 +1,122 @@
+import Quickshell
+import Quickshell.Services.Notifications
+import QtQuick
+
+Rectangle {
+  id: root
+
+  required property Notification modelData
+  readonly property bool critical: modelData?.urgency === NotificationUrgency.Critical
+  readonly property var app: DesktopEntries.heuristicLookup(modelData?.desktopEntry || modelData?.appName || "")
+
+  implicitHeight: content.implicitHeight + 20
+  radius: 8
+  color: Qt.alpha(Colors.surfaceText, 0.06)
+
+  // or the text is gone before it fades out
+  RetainableLock {
+    object: root.modelData
+    locked: true
+  }
+
+  // critical ones and timeout 0 stay
+  Timer {
+    id: timer
+
+    readonly property real timeout: root.modelData?.expireTimeout ?? -1 // -1: the app doesn't mind
+
+    interval: timeout > 0 ? timeout : 5000
+    running: !hover.hovered && !root.critical && timeout !== 0
+    onTriggered: root.modelData?.expire()
+  }
+
+  // apps can update one that's already showing
+  Connections {
+    target: root.modelData
+
+    function onBodyChanged() {
+      if (timer.running) {
+        timer.restart();
+      }
+    }
+  }
+
+  HoverHandler {
+    id: hover
+  }
+
+  MouseArea {
+    anchors.fill: parent
+    cursorShape: Qt.PointingHandCursor
+    onClicked: root.modelData?.dismiss()
+  }
+
+  // picture with the app icon as a badge, or just the icon
+  Item {
+    id: picture
+
+    x: 10
+    y: 10
+    width: 36
+    height: 36
+
+    Image {
+      id: image
+
+      anchors.fill: parent
+      source: root.modelData?.image ?? ""
+      sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
+      fillMode: Image.PreserveAspectFit
+      visible: status === Image.Ready
+    }
+
+    AppIcon {
+      anchors.fill: parent
+      visible: !image.visible
+      name: root.modelData?.appName || "?"
+      icon: root.app?.icon || root.modelData?.appIcon || ""
+    }
+  }
+
+  Column {
+    id: content
+
+    anchors {
+      top: parent.top
+      left: picture.right
+      right: parent.right
+      margins: 10
+    }
+    spacing: 4
+
+    StyledText {
+      width: parent.width
+      visible: text !== ""
+      text: root.app?.name || root.modelData?.appName || ""
+      textFormat: Text.PlainText
+      color: Qt.alpha(Colors.surfaceText, 0.6)
+      font.pixelSize: 12
+      elide: Text.ElideRight
+    }
+
+    StyledText {
+      width: parent.width
+      text: root.modelData?.summary ?? ""
+      textFormat: Text.PlainText
+      color: root.critical ? Colors.error : Colors.surfaceText
+      font.bold: true
+      elide: Text.ElideRight
+    }
+
+    StyledText {
+      width: parent.width
+      visible: text !== ""
+      text: root.modelData?.body ?? ""
+      textFormat: Text.PlainText // it can contain anything
+      font.pixelSize: 12
+      wrapMode: Text.Wrap
+      maximumLineCount: 3
+      elide: Text.ElideRight
+    }
+  }
+}

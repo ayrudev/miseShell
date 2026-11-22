@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import QtQuick
@@ -47,6 +48,45 @@ BarPanel {
       }
 
       root.target = -1;
+    }
+  }
+
+  Row {
+    visible: Media.players.length > 1
+    spacing: 6
+
+    Repeater {
+      model: ScriptModel {
+        values: Media.players
+      }
+
+      Rectangle {
+        id: playerButton
+
+        required property MprisPlayer modelData
+
+        width: 40
+        height: 32
+        radius: 5
+        color: modelData === root.player ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
+
+        AppIcon {
+          anchors.centerIn: parent
+          width: 20
+          height: 20
+          name: playerButton.modelData?.identity || "?"
+          icon: {
+            DesktopEntries.applications.values; // look again once the apps have loaded
+            return DesktopEntries.heuristicLookup(playerButton.modelData?.desktopEntry || playerButton.modelData?.identity || "")?.icon ?? "";
+          }
+        }
+
+        MouseArea {
+          anchors.fill: parent
+          cursorShape: Qt.PointingHandCursor
+          onClicked: Media.picked = playerButton.modelData
+        }
+      }
     }
   }
 

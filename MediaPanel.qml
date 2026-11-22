@@ -6,12 +6,47 @@ BarPanel {
   id: root
 
   readonly property MprisPlayer player: Media.player
+  readonly property real length: player?.lengthSupported ? player.length : 0
+  property real target: -1 // where you dragged the slider to, from 0 to 1
 
   panelWidth: 320
 
   onPlayerChanged: {
+    target = -1;
+
     if (!player) {
       open = false;
+    }
+  }
+
+  function formatTime(seconds) {
+    const whole = Math.floor(seconds);
+    const hours = Math.floor(whole / 3600);
+    const minutes = Math.floor(whole / 60) % 60;
+    const rest = String(whole % 60).padStart(2, "0");
+    return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
+  }
+
+  // players don't send position updates, so ask
+  Timer {
+    interval: 1000
+    running: root.open && (root.player?.isPlaying ?? false)
+    repeat: true
+    triggeredOnStart: true
+    onTriggered: root.player.positionChanged()
+  }
+
+  // only seek once it stops, or the sound stutters
+  Timer {
+    id: seekTimer
+
+    interval: 150
+    onTriggered: {
+      if (root.player?.canSeek) {
+        root.player.position = root.target * root.length;
+      }
+
+      root.target = -1;
     }
   }
 
@@ -72,6 +107,45 @@ BarPanel {
       color: Qt.alpha(Colors.surfaceText, 0.6)
       font.pixelSize: 12
       elide: Text.ElideRight
+    }
+  }
+
+  // live streams have no length
+  Item {
+    visible: root.length > 0
+    width: parent.width
+    height: 34
+
+    LevelSlider {
+      id: slider
+
+      width: parent.width
+      enabled: root.player?.canSeek ?? false
+      value: root.target >= 0 ? root.target : root.length > 0 ? (root.player?.position ?? 0) / root.length : 0
+      onMoved: newValue => {
+        root.target = newValue;
+        seekTimer.restart();
+      }
+    }
+
+    StyledText {
+      anchors {
+        left: parent.left
+        bottom: parent.bottom
+      }
+      text: root.formatTime(slider.value * root.length)
+      color: Qt.alpha(Colors.surfaceText, 0.6)
+      font.pixelSize: 12
+    }
+
+    StyledText {
+      anchors {
+        right: parent.right
+        bottom: parent.bottom
+      }
+      text: root.formatTime(root.length)
+      color: Qt.alpha(Colors.surfaceText, 0.6)
+      font.pixelSize: 12
     }
   }
 

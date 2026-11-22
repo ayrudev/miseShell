@@ -108,7 +108,7 @@ BarPanel {
       id: image
 
       anchors.fill: parent
-      source: root.player?.trackArtUrl ?? ""
+      source: Media.cover
       sourceSize.height: height * Screen.devicePixelRatio
       fillMode: Image.PreserveAspectCrop
       retainWhileLoading: true // don't flash between songs

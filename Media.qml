@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
 
@@ -11,6 +12,43 @@ Singleton {
   readonly property var players: Mpris.players.values.filter(player => player.dbusName !== "org.mpris.MediaPlayer2.playerctld")
   property MprisPlayer picked: null
   readonly property MprisPlayer player: players.includes(picked) ? picked : players.find(player => player.isPlaying) ?? players[0] ?? null
+
+  // keep the old cover until the new one is there
+  property string cover: ""
+  readonly property string coverUrl: player?.trackArtUrl ?? ""
+
+  onCoverUrlChanged: loadCover()
+
+  function loadCover() {
+    if (!coverUrl.startsWith("http")) {
+      cover = coverUrl; // browsers already save it to a file
+    } else if (!downloader.running) {
+      downloader.url = coverUrl;
+      downloader.running = true;
+    }
+  }
+
+  // Image can download it but sometimes hangs forever. also deletes covers older than a
+  // day
+  Process {
+    id: downloader
+
+    property string url: ""
+    readonly property string file: Quickshell.cachePath(`covers/${Qt.md5(url)}`)
+
+    command: ["sh", "-c", `
+      mkdir -p "$(dirname "$2")"
+      find "$(dirname "$2")" -type f -mtime +0 -delete
+      [ -f "$2" ] || { curl -sfL --max-time 10 -o "$2.part" "$1" && mv "$2.part" "$2"; }
+    `, "sh", url, file]
+    onExited: exitCode => {
+      if (url === root.coverUrl) {
+        root.cover = exitCode === 0 ? `file://${file}` : "";
+      } else {
+        root.loadCover(); // the song changed in the meantime
+      }
+    }
+  }
 
   Instantiator {
     model: ScriptModel {

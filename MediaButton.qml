@@ -26,7 +26,7 @@ Item {
       id: cover
 
       anchors.fill: parent
-      source: root.player?.trackArtUrl ?? ""
+      source: Media.cover
       sourceSize.width: 300
       fillMode: Image.PreserveAspectCrop
       retainWhileLoading: true // don't flash between songs

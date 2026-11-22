@@ -140,7 +140,7 @@ ShellRoot {
           leftMargin: root.frameThickness
           verticalCenter: parent.verticalCenter
         }
-        spacing: 14
+        spacing: 10
 
         Workspaces {
           anchors.verticalCenter: parent.verticalCenter
@@ -212,7 +212,7 @@ ShellRoot {
     id: mediaPanel
     bar: barWindow
     cornerRadius: root.cornerRadius
-    fromLeft: mediaButton.x - 16 // lines up the cover with the icon in the bar
+    fromLeft: mediaButton.x - 16 // lines up the cover with the button in the bar
   }
 
   NotificationPanel {

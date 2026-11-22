@@ -1,5 +1,7 @@
 import Quickshell.Services.Mpris
+import Quickshell.Widgets
 import QtQuick
+import QtQuick.Effects
 
 Item {
   id: root
@@ -11,13 +13,51 @@ Item {
   signal clicked
 
   visible: player !== null
-  implicitWidth: icon.width + 6 + title.width
+  implicitWidth: icon.width + 6 + title.width + 16
   implicitHeight: 22
+
+  ClippingRectangle {
+    anchors.fill: parent
+    radius: 5
+    color: Qt.alpha(Colors.surfaceText, 0.1) // when there is no cover
+
+    // the effect draws it
+    Image {
+      id: cover
+
+      anchors.fill: parent
+      source: root.player?.trackArtUrl ?? ""
+      sourceSize.width: 300
+      fillMode: Image.PreserveAspectCrop
+      retainWhileLoading: true // don't flash between songs
+      visible: false
+    }
+
+    MultiEffect {
+      anchors.fill: parent
+      visible: cover.status === Image.Ready || cover.status === Image.Loading
+      source: cover
+      autoPaddingEnabled: false // or the edges fade out
+      blurEnabled: true
+      blur: 1
+      blurMax: 24
+    }
+
+    Rectangle {
+      anchors.fill: parent
+      color: Qt.alpha(Colors.surface, 0.65)
+      visible: cover.status !== Image.Null
+    }
+  }
 
   Icon {
     id: icon
 
-    anchors.verticalCenter: parent.verticalCenter
+    anchors {
+      left: parent.left
+      leftMargin: 8
+      verticalCenter: parent.verticalCenter
+    }
     name: root.playing ? "music-notes" : "pause"
   }
 

@@ -67,6 +67,18 @@ Singleton {
     times = left;
   }
 
+  // one swipe = one notification. the next one moves up under your fingers
+  property alias swipeDone: swipeTimer.running
+
+  function endSwipe() {
+    swipeTimer.restart();
+  }
+
+  Timer {
+    id: swipeTimer
+    interval: 200
+  }
+
   function clear() {
     // copy, the list changes while closing
     [...all].forEach(notification => notification.dismiss());

@@ -14,6 +14,47 @@ Rectangle {
   readonly property NotificationAction defaultAction: actions.find(action => action.identifier === "default") ?? null
   readonly property var app: DesktopEntries.heuristicLookup(modelData?.desktopEntry || modelData?.appName || "")
 
+  property real swipe: 0 // how far it has been moved sideways
+  readonly property int swipeDistance: 100 // how far it takes to close it
+  property real leaving: 0 // the lists animate this to 1 when it's removed
+
+  function swipeBy(distance) {
+    if (Notifications.swipeDone) {
+      Notifications.endSwipe(); // still the same movement
+      return;
+    }
+
+    swipeBack.stop();
+    swipe += distance;
+    swipeEnd.restart();
+
+    if (Math.abs(swipe) >= swipeDistance) {
+      swipeEnd.stop();
+      Notifications.endSwipe();
+      modelData?.dismiss();
+    }
+  }
+
+  // no event for lifting your fingers, so wait until it stops
+  Timer {
+    id: swipeEnd
+    interval: 150
+    onTriggered: swipeBack.start()
+  }
+
+  NumberAnimation {
+    id: swipeBack
+    target: root
+    property: "swipe"
+    to: 0
+    duration: 200
+    easing.type: Easing.OutCubic
+  }
+
+  transform: Translate {
+    x: root.swipe + root.leaving * (root.swipe < 0 ? -root.width : root.width)
+  }
+
   implicitHeight: content.implicitHeight + 20
   radius: 8
   color: Qt.alpha(Colors.surfaceText, 0.06)
@@ -59,6 +100,16 @@ Rectangle {
         root.defaultAction.invoke();
       } else {
         root.modelData?.dismiss();
+      }
+    }
+
+    // sideways only, up and down scrolls the list
+    onWheel: wheel => {
+      const sideways = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);
+      wheel.accepted = sideways;
+
+      if (sideways) {
+        root.swipeBy(wheel.pixelDelta.x || wheel.angleDelta.x / 2);
       }
     }
   }

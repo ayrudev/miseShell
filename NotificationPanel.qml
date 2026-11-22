@@ -56,8 +56,8 @@ BarPanel {
 
     remove: Transition {
       NumberAnimation {
-        property: "x"
-        to: list.width
+        property: "leaving"
+        to: 1
         duration: 200
         easing.type: Easing.InCubic
       }

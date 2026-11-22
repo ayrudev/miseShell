@@ -16,7 +16,7 @@ Rectangle {
   x: {
     const centered = (parent.width - width) / 2;
     const itemX = shown || visible ? parent.mapToItem(null, 0, 0).x : 0; // null: in the window
-    return Math.min(centered, Window.width - screenMargin - width - itemX);
+    return Math.max(screenMargin - itemX, Math.min(centered, Window.width - screenMargin - width - itemX));
   }
   anchors {
     bottom: parent.top

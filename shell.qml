@@ -134,11 +134,21 @@ ShellRoot {
       }
       height: root.barHeight
 
-      Workspaces {
+      Row {
         anchors {
           left: parent.left
           leftMargin: root.frameThickness
           verticalCenter: parent.verticalCenter
+        }
+        spacing: 14
+
+        Workspaces {
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
+        MediaButton {
+          quiet: root.panelOpen
+          anchors.verticalCenter: parent.verticalCenter
         }
       }
 

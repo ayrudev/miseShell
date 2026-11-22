@@ -9,7 +9,9 @@ PanelWindow {
   required property var bar
   required property int cornerRadius
   required property int panelWidth
-  property bool atRight: false // false: in the middle of the bar
+  // default is bottom middle
+  property int fromLeft: -1 // distance from the left border
+  property bool atRight: false
   property bool atTop: false // only together with atRight
 
   property bool open: false
@@ -28,8 +30,10 @@ PanelWindow {
   anchors {
     top: atTop
     bottom: !atTop
+    left: fromLeft >= 0
     right: atRight
   }
+  margins.left: Math.max(0, fromLeft - cornerRadius)
   exclusiveZone: 0 // reserve no space, but stay inside the frame
 
   // room for the corners

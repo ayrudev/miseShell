@@ -10,7 +10,7 @@ ShellRoot {
   readonly property int frameThickness: 10
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
-  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || notificationPanel.open || quickSettingsPanel.open || volumePanel.open
+  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || mediaPanel.open || notificationPanel.open || quickSettingsPanel.open || volumePanel.open
 
   // only here to reserve space, so windows don't end up under the frame
   component EdgeReservation: PanelWindow {
@@ -147,8 +147,10 @@ ShellRoot {
         }
 
         MediaButton {
+          id: mediaButton
           quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter
+          onClicked: mediaPanel.open = !mediaPanel.open
         }
       }
 
@@ -204,6 +206,13 @@ ShellRoot {
     charging: battery.charging
     status: battery.status
     time: battery.time
+  }
+
+  MediaPanel {
+    id: mediaPanel
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+    fromLeft: mediaButton.x - 16 // lines up the cover with the icon in the bar
   }
 
   NotificationPanel {

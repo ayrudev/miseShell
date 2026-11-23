@@ -32,6 +32,18 @@ BarPanel {
     }
   }
 
+  // a device can ask while this is closed
+  Connections {
+    target: BluetoothAgent
+
+    function onRequestChanged() {
+      if (BluetoothAgent.request) {
+        root.open = true;
+        root.page = "bluetooth";
+      }
+    }
+  }
+
   component SliderRow: Item {
     id: sliderRow
 

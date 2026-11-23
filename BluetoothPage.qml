@@ -29,11 +29,21 @@ Item {
   property BluetoothDevice menuDevice: null // the one the menu is about
   property BluetoothDevice renaming: null
 
+  // not visible, the page would shrink
+  readonly property real contentOpacity: BluetoothAgent.request ? 0 : 1
+
   signal back
 
   implicitHeight: column.height
 
   onActiveChanged: {
+    BluetoothAgent.pageOpen = active;
+
+    // closing = no
+    if (!active && BluetoothAgent.request) {
+      BluetoothAgent.reject();
+    }
+
     error = "";
     scan = false;
     renaming = null;
@@ -115,6 +125,16 @@ Item {
     }
   }
 
+  PairingRequest {
+    visible: BluetoothAgent.request !== null
+    anchors {
+      top: parent.top
+      topMargin: 36
+      bottom: parent.bottom
+    }
+    width: parent.width
+  }
+
   Column {
     id: column
 
@@ -130,6 +150,8 @@ Item {
     ListView {
       id: list
 
+      opacity: root.contentOpacity
+      enabled: opacity > 0
       width: parent.width
       height: 180
       clip: true
@@ -268,6 +290,8 @@ Item {
 
     Item {
       visible: root.adapter?.enabled ?? false
+      opacity: root.contentOpacity
+      enabled: opacity > 0
       width: parent.width
       height: 28
 
@@ -307,6 +331,8 @@ Item {
       id: switches
 
       visible: root.adapter?.enabled ?? false
+      opacity: root.contentOpacity
+      enabled: opacity > 0
       width: parent.width
       spacing: 4
 

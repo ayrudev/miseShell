@@ -34,6 +34,11 @@ Row {
       radius: 5
       color: active ? Colors.primary : "transparent"
 
+      HoverBackground {
+        visible: !button.active
+        area: mouseArea
+      }
+
       StyledText {
         anchors.centerIn: parent
         text: button.modelData
@@ -54,7 +59,10 @@ Row {
       }
 
       MouseArea {
+        id: mouseArea
+
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = "${button.modelData}" })`)
       }

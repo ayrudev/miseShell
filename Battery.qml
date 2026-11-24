@@ -42,6 +42,10 @@ Item {
   implicitWidth: label.width
   implicitHeight: 22
 
+  HoverBackground {
+    area: mouseArea
+  }
+
   StyledText {
     id: label
 
@@ -71,7 +75,13 @@ Item {
   MouseArea {
     id: mouseArea
 
-    anchors.fill: parent
+    anchors {
+      fill: parent
+      leftMargin: -6
+      rightMargin: -6
+      topMargin: -2
+      bottomMargin: -2
+    }
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()

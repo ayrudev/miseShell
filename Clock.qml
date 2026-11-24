@@ -15,8 +15,22 @@ StyledText {
     precision: SystemClock.Minutes
   }
 
+  HoverBackground {
+    area: mouseArea
+    z: -1
+  }
+
   MouseArea {
-    anchors.fill: parent
+    id: mouseArea
+
+    anchors {
+      fill: parent
+      leftMargin: -6
+      rightMargin: -6
+      topMargin: -5
+      bottomMargin: -5
+    }
+    hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
   }

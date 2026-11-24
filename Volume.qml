@@ -26,6 +26,10 @@ Item {
   implicitWidth: 22
   implicitHeight: 22
 
+  HoverBackground {
+    area: mouseArea
+  }
+
   Icon {
     anchors.centerIn: parent
     name: root.icon
@@ -51,7 +55,13 @@ Item {
   MouseArea {
     id: mouseArea
 
-    anchors.fill: parent
+    anchors {
+      fill: parent
+      leftMargin: -6
+      rightMargin: -6
+      topMargin: -2
+      bottomMargin: -2
+    }
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor

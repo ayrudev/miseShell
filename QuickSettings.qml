@@ -2,7 +2,7 @@ import Quickshell.Bluetooth
 import Quickshell.Networking
 import QtQuick
 
-Rectangle {
+Item {
   id: root
 
   property bool quiet: false
@@ -70,15 +70,17 @@ Rectangle {
     return names.join(", ") || "No devices connected";
   }
 
-  readonly property bool overBluetooth: bluetoothItem.visible && (!networkItem.visible || mouseArea.mouseX > width / 2)
+  readonly property bool overBluetooth: bluetoothItem.visible && (!networkItem.visible || mouseArea.mouseX > mouseArea.width / 2)
 
   signal clicked
 
   visible: networkIcon !== "" || hasMenu
-  implicitWidth: icons.width + 16
+  implicitWidth: icons.width
   implicitHeight: 22
-  radius: 5
-  color: Qt.alpha(Colors.surfaceText, mouseArea.containsMouse ? 0.2 : 0.1)
+
+  HoverBackground {
+    area: mouseArea
+  }
 
   Row {
     id: icons
@@ -121,7 +123,13 @@ Rectangle {
   MouseArea {
     id: mouseArea
 
-    anchors.fill: parent
+    anchors {
+      fill: parent
+      leftMargin: -6
+      rightMargin: -6
+      topMargin: -2
+      bottomMargin: -2
+    }
     hoverEnabled: true
     cursorShape: root.hasMenu ? Qt.PointingHandCursor : Qt.ArrowCursor
     onClicked: {

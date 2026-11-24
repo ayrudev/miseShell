@@ -163,10 +163,10 @@ ShellRoot {
       Row {
         anchors {
           right: parent.right
-          rightMargin: root.frameThickness
+          rightMargin: root.frameThickness + 4
           verticalCenter: parent.verticalCenter
         }
-        spacing: 10
+        spacing: 16
 
         QuickSettings {
           id: quickSettings

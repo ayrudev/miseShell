@@ -3,6 +3,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
 import QtQuick
 
 Singleton {
@@ -12,6 +13,24 @@ Singleton {
   readonly property var players: Mpris.players.values.filter(player => player.dbusName !== "org.mpris.MediaPlayer2.playerctld")
   property MprisPlayer picked: null
   readonly property MprisPlayer player: players.includes(picked) ? picked : players.find(player => player.isPlaying) ?? players[0] ?? null
+
+  // firefox only shows one video as a player, but every tab has its own sound
+  readonly property var tabs: Pipewire.nodes.values.filter(node => node.type === PwNodeType.AudioOutStream && node.properties["application.name"] === "Firefox")
+  readonly property var otherTabs: tabs.filter(tab => !players.some(player => isFrom(tab, player)))
+
+  // "Title - YouTube"
+  function isFrom(tab, player) {
+    return player?.dbusName.includes(".firefox.") && player.trackTitle !== "" && tabName(tab).includes(player.trackTitle);
+  }
+
+  function tabName(tab) {
+    return tab?.properties["media.name"] ?? "";
+  }
+
+  // not updated without a tracker
+  PwObjectTracker {
+    objects: root.tabs
+  }
 
   // keep the old cover until the new one is there
   property string cover: ""

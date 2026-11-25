@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
 import Quickshell.Widgets
 import QtQuick
 
@@ -216,6 +217,58 @@ BarPanel {
       enabled: root.player?.canGoNext ?? false
       opacity: enabled ? 1 : 0.4
       onClicked: root.player.next()
+    }
+  }
+
+  // can only pause the one the browser shows, mute the others
+  StyledText {
+    visible: Media.otherTabs.length > 0
+    topPadding: 4
+    text: "Other tabs"
+    color: Qt.alpha(Colors.surfaceText, 0.6)
+    font.pixelSize: 12
+  }
+
+  Repeater {
+    model: ScriptModel {
+      values: Media.otherTabs
+    }
+
+    Item {
+      id: tabRow
+
+      required property PwNode modelData
+      readonly property PwNodeAudio audio: modelData?.ready ? modelData.audio : null
+
+      width: parent.width
+      height: 28
+
+      StyledText {
+        anchors {
+          left: parent.left
+          right: muteButton.left
+          rightMargin: 8
+          verticalCenter: parent.verticalCenter
+        }
+        text: Media.tabName(tabRow.modelData)
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        color: Qt.alpha(Colors.surfaceText, tabRow.audio?.muted ? 0.5 : 1)
+      }
+
+      IconButton {
+        id: muteButton
+
+        anchors.right: parent.right
+        width: 40
+        height: 28
+        icon: tabRow.audio?.muted ? "speaker-x" : "speaker-high"
+        onClicked: {
+          if (tabRow.audio) {
+            tabRow.audio.muted = !tabRow.audio.muted;
+          }
+        }
+      }
     }
   }
 }

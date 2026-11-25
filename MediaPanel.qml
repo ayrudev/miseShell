@@ -292,7 +292,7 @@ BarPanel {
         icon: tabRow.audio?.muted ? "speaker-x" : "speaker-high"
         onClicked: {
           if (tabRow.audio) {
-            tabRow.audio.muted = !tabRow.audio.muted;
+            Media.toggleMute(tabRow.modelData);
           }
         }
       }

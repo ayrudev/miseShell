@@ -32,6 +32,47 @@ Singleton {
     return tab ? tabName(tab) : [player?.identity, player?.trackTitle].filter(part => part).join(": ");
   }
 
+  property var mutedTabs: [] // the names of the ones you muted
+
+  function toggleMute(tab) {
+    const name = tabName(tab);
+    const muted = !tab.audio.muted;
+    mutedTabs = muted ? [...mutedTabs, name] : mutedTabs.filter(other => other !== name);
+    tab.audio.muted = muted;
+  }
+
+  // mute is remembered for the whole browser, so the next tab would start muted
+  Instantiator {
+    model: ScriptModel {
+      values: root.tabs
+    }
+
+    Scope {
+      required property PwNode modelData
+      readonly property bool muted: modelData?.ready && modelData.audio.muted
+
+      onMutedChanged: {
+        if (muted && newTimer.running && !startupTimer.running && !root.mutedTabs.includes(root.tabName(modelData))) {
+          Qt.callLater(() => modelData.audio.muted = false); // not while it's still changing
+        }
+      }
+
+      // it's muted a bit after it shows up
+      Timer {
+        id: newTimer
+        interval: 1000
+        running: true
+      }
+    }
+  }
+
+  // could be muted on purpose
+  Timer {
+    id: startupTimer
+    interval: 1000
+    running: true
+  }
+
   // not updated without a tracker
   PwObjectTracker {
     objects: root.tabs

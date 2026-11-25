@@ -5,6 +5,8 @@ Rectangle {
 
   required property string text
   required property bool hovered
+  property bool below: false
+  property int maxWidth: 0 // longer texts get more lines. 0: always one line
 
   property bool waited: false
   readonly property bool shown: hovered && waited
@@ -19,11 +21,13 @@ Rectangle {
     return Math.max(screenMargin - itemX, Math.min(centered, Window.width - screenMargin - width - itemX));
   }
   anchors {
-    bottom: parent.top
+    bottom: below ? undefined : parent.top
     bottomMargin: 14
+    top: below ? parent.bottom : undefined
+    topMargin: 8
   }
   width: label.width + 20
-  height: 28
+  height: label.height + 13
   radius: 8
   color: Colors.surface
   opacity: shown ? 1 : 0
@@ -46,7 +50,7 @@ Rectangle {
   // pointer, a rotated square
   Rectangle {
     x: root.parent.width / 2 - root.x - width / 2
-    y: parent.height - height / 2 - 1
+    y: root.below ? 1 - height / 2 : parent.height - height / 2 - 1
     width: 10
     height: 10
     radius: 2
@@ -58,6 +62,8 @@ Rectangle {
     id: label
 
     anchors.centerIn: parent
+    width: root.maxWidth > 0 ? Math.min(implicitWidth, root.maxWidth) : implicitWidth
+    wrapMode: Text.Wrap
     text: root.text
     textFormat: Text.PlainText // network and device names can contain anything
   }

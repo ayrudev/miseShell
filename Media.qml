@@ -27,6 +27,11 @@ Singleton {
     return tab?.properties["media.name"] ?? "";
   }
 
+  function describe(player) {
+    const tab = tabs.find(tab => isFrom(tab, player));
+    return tab ? tabName(tab) : [player?.identity, player?.trackTitle].filter(part => part).join(": ");
+  }
+
   // not updated without a tracker
   PwObjectTracker {
     objects: root.tabs

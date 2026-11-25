@@ -21,6 +21,11 @@ BarPanel {
     }
   }
 
+  component PanelTooltip: Tooltip {
+    maxWidth: 260
+    color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.2))
+  }
+
   function formatTime(seconds) {
     const whole = Math.floor(seconds);
     const hours = Math.floor(whole / 3600);
@@ -53,6 +58,7 @@ BarPanel {
   }
 
   Row {
+    z: 1 // the tooltip goes over the cover
     visible: Media.players.length > 1
     spacing: 6
 
@@ -82,8 +88,17 @@ BarPanel {
           }
         }
 
+        PanelTooltip {
+          below: true
+          text: Media.describe(playerButton.modelData)
+          hovered: playerArea.containsMouse
+        }
+
         MouseArea {
+          id: playerArea
+
           anchors.fill: parent
+          hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onClicked: Media.picked = playerButton.modelData
         }
@@ -253,7 +268,19 @@ BarPanel {
         text: Media.tabName(tabRow.modelData)
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        color: Qt.alpha(Colors.surfaceText, tabRow.audio?.muted ? 0.5 : 1)
+        color: Qt.alpha(Colors.surfaceText, tabRow.audio?.muted ? 0.5 : 1) // opacity would fade the tooltip too
+
+        PanelTooltip {
+          text: Media.tabName(tabRow.modelData)
+          hovered: tabArea.containsMouse
+        }
+
+        MouseArea {
+          id: tabArea
+
+          anchors.fill: parent
+          hoverEnabled: true
+        }
       }
 
       IconButton {

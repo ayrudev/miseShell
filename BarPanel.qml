@@ -47,9 +47,25 @@ PanelWindow {
   }
 
   HyprlandFocusGrab {
-    windows: [root, root.bar]
+    windows: barTimer.done ? [root, root.bar] : [root]
     active: root.open
     onCleared: root.open = false
+  }
+
+  // hyprland gives the keyboard to any window in the grab, so only add the bar later
+  Timer {
+    id: barTimer
+
+    property bool done: false
+
+    interval: 100
+    running: root.open
+    onTriggered: done = true
+    onRunningChanged: {
+      if (running) {
+        done = false;
+      }
+    }
   }
 
   FrameCorner {

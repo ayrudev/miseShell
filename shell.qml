@@ -10,7 +10,7 @@ ShellRoot {
   readonly property int frameThickness: 10
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
-  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || mediaPanel.open || notificationPanel.open || quickSettingsPanel.open || volumePanel.open
+  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || mediaPanel.open || notificationPanel.open || quickSettingsPanel.open || volumePanel.open || wallpaperPanel.open
 
   // only here to reserve space, so windows don't end up under the frame
   component EdgeReservation: PanelWindow {
@@ -227,10 +227,20 @@ ShellRoot {
     cornerRadius: root.cornerRadius
     networkIcon: quickSettings.networkIcon
     bluetoothIcon: quickSettings.bluetoothIcon
+    onWallpapersClicked: {
+      open = false;
+      wallpaperPanel.open = true;
+    }
   }
 
   VolumePanel {
     id: volumePanel
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+  }
+
+  WallpaperPanel {
+    id: wallpaperPanel
     bar: barWindow
     cornerRadius: root.cornerRadius
   }

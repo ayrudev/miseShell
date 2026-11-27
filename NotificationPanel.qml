@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 
 BarPanel {
@@ -8,6 +9,14 @@ BarPanel {
   atRight: true
   atTop: true
   onOpenChanged: Notifications.panelOpen = open
+
+  IpcHandler {
+    target: "notifications"
+
+    function toggle(): void {
+      root.open = !root.open;
+    }
+  }
 
   Item {
     width: parent.width

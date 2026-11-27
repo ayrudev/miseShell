@@ -40,6 +40,14 @@ BarPanel {
     }
   }
 
+  IpcHandler {
+    target: "wallpapers"
+
+    function toggle(): void {
+      root.open = !root.open;
+    }
+  }
+
   // takes a moment, so remember what was picked meanwhile
   Process {
     id: matugen

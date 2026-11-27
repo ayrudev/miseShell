@@ -1,4 +1,5 @@
 import Quickshell.Bluetooth
+import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Wayland
 import QtQuick
@@ -31,6 +32,31 @@ BarPanel {
     if (open) {
       page = "";
       NightLight.refresh();
+    }
+  }
+
+  function togglePage(name) {
+    if (open && page === name) {
+      open = false;
+    } else {
+      open = true; // this goes to the settings first
+      page = name;
+    }
+  }
+
+  IpcHandler {
+    target: "quickSettings"
+
+    function wifi(): void {
+      if (root.hasWifi) {
+        root.togglePage("wifi");
+      }
+    }
+
+    function bluetooth(): void {
+      if (root.adapter) {
+        root.togglePage("bluetooth");
+      }
     }
   }
 

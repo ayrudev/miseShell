@@ -12,7 +12,7 @@ PanelWindow {
   // default is bottom middle
   property int fromLeft: -1 // distance from the left border
   property bool atRight: false
-  property bool atTop: false // only together with atRight
+  property bool atTop: false
 
   property bool open: false
 
@@ -87,9 +87,10 @@ PanelWindow {
   FrameCorner {
     visible: !root.atRight
     anchors.left: panel.right
-    y: Math.max(panel.y, root.height - height)
+    y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, root.height - height)
     radius: root.cornerRadius
-    mirrored: true
+    mirrored: !root.atTop
+    rotation: root.atTop ? 180 : 0 // 180: fill the top left corner instead
   }
 
   Rectangle {
@@ -100,8 +101,9 @@ PanelWindow {
     width: root.panelWidth
     height: root.height - root.cornerRadius
     topLeftRadius: root.atTop ? 0 : root.cornerRadius
-    topRightRadius: root.atRight ? 0 : root.cornerRadius
+    topRightRadius: root.atTop || root.atRight ? 0 : root.cornerRadius
     bottomLeftRadius: root.atTop ? root.cornerRadius : 0
+    bottomRightRadius: root.atTop && !root.atRight ? root.cornerRadius : 0
     color: Colors.surface
 
     Column {

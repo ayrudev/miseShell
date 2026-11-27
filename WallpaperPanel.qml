@@ -18,6 +18,7 @@ BarPanel {
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 4 * grid.cellWidth + 32 - 8
+  atTop: true
   onOpenChanged: {
     if (open) {
       loaded = true;

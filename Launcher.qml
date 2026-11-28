@@ -22,10 +22,14 @@ BarPanel {
   onOpenChanged: {
     if (open) {
       input.text = "";
-      list.currentIndex = 0;
-      list.positionViewAtBeginning();
+      selectFirst();
       input.forceActiveFocus();
     }
+  }
+
+  function selectFirst() {
+    list.currentIndex = 0;
+    list.positionViewAtBeginning();
   }
 
   function normalize(text) {
@@ -110,10 +114,8 @@ BarPanel {
       selectionColor: Colors.primary
       selectedTextColor: Colors.surface
       font.family: "Fira Code"
-      onTextChanged: {
-        list.currentIndex = 0;
-        list.positionViewAtBeginning();
-      }
+      // callLater, the selection moves with its row when the list changes
+      onTextChanged: Qt.callLater(root.selectFirst)
       onAccepted: root.launch(root.results[list.currentIndex])
       Keys.onUpPressed: list.decrementCurrentIndex()
       Keys.onDownPressed: list.incrementCurrentIndex()

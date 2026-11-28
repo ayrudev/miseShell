@@ -10,7 +10,7 @@ ShellRoot {
   readonly property int frameThickness: 10
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
-  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || launcher.open || mediaPanel.open || notificationPanel.open || quickSettingsPanel.open || volumePanel.open || wallpaperPanel.open
+  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || launcher.open || mediaPanel.open || notificationPanel.open || powerMenu.open || quickSettingsPanel.open || volumePanel.open || wallpaperPanel.open
 
   // only here to reserve space, so windows don't end up under the frame
   component EdgeReservation: PanelWindow {
@@ -223,6 +223,12 @@ ShellRoot {
 
   NotificationPanel {
     id: notificationPanel
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+  }
+
+  PowerMenu {
+    id: powerMenu
     bar: barWindow
     cornerRadius: root.cornerRadius
   }

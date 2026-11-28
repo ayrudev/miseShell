@@ -6,8 +6,6 @@ import QtQuick
 BarPanel {
   id: root
 
-  // so "calendario" finds "Calendário"
-  readonly property string search: normalize(input.text.trim())
   readonly property var results: DesktopEntries.applications.values
     .map(app => ({ app: app, rank: rank(app), opened: usage.counts[app.id] ?? 0 }))
     .filter(result => result.rank < 4)
@@ -23,7 +21,7 @@ BarPanel {
     if (open) {
       input.text = "";
       selectFirst();
-      input.forceActiveFocus();
+      input.focusInput();
     }
   }
 
@@ -32,13 +30,10 @@ BarPanel {
     list.positionViewAtBeginning();
   }
 
-  function normalize(text) {
-    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  }
-
   // 0 is the best match, 4 is none
   function rank(app) {
-    const name = normalize(app.name);
+    const search = input.search;
+    const name = input.normalize(app.name);
 
     if (name.startsWith(search)) {
       return 0;
@@ -53,7 +48,7 @@ BarPanel {
     }
 
     // like "browser" for zen
-    return [app.genericName, ...app.keywords].some(text => normalize(text).startsWith(search)) ? 3 : 4;
+    return [app.genericName, ...app.keywords].some(text => input.normalize(text).startsWith(search)) ? 3 : 4;
   }
 
   function launch(app) {
@@ -98,52 +93,17 @@ BarPanel {
     }
   }
 
-  Rectangle {
+  SearchField {
+    id: input
+
     width: parent.width
-    height: 40
-    radius: 8
-    color: Qt.alpha(Colors.surfaceText, 0.1)
-
-    Icon {
-      id: searchIcon
-
-      anchors.verticalCenter: parent.verticalCenter
-      x: 12
-      name: "magnifying-glass"
-      opacity: 0.6
-    }
-
-    TextInput {
-      id: input
-
-      anchors {
-        top: parent.top
-        bottom: parent.bottom
-        left: searchIcon.right
-        leftMargin: 10
-        right: parent.right
-        rightMargin: 12
-      }
-      verticalAlignment: TextInput.AlignVCenter
-      clip: true
-      color: Colors.surfaceText
-      selectionColor: Colors.primary
-      selectedTextColor: Colors.surface
-      font.family: "Fira Code"
-      // callLater, the selection moves with its row when the list changes
-      onTextChanged: Qt.callLater(root.selectFirst)
-      onAccepted: root.launch(root.results[list.currentIndex])
-      Keys.onUpPressed: list.decrementCurrentIndex()
-      Keys.onDownPressed: list.incrementCurrentIndex()
-      Keys.onEscapePressed: root.open = false
-
-      StyledText {
-        anchors.verticalCenter: parent.verticalCenter
-        visible: input.text === ""
-        text: "Search apps"
-        opacity: 0.5
-      }
-    }
+    placeholder: "Search apps"
+    // callLater, the selection moves with its row when the list changes
+    onTextChanged: Qt.callLater(root.selectFirst)
+    onAccepted: root.launch(root.results[list.currentIndex])
+    onUp: list.decrementCurrentIndex()
+    onDown: list.incrementCurrentIndex()
+    onCancelled: root.open = false
   }
 
   ListView {

@@ -9,9 +9,9 @@ BarPanel {
   // so "calendario" finds "Calendário"
   readonly property string search: normalize(input.text.trim())
   readonly property var results: DesktopEntries.applications.values
-    .map(app => ({ app: app, rank: rank(app) }))
+    .map(app => ({ app: app, rank: rank(app), opened: usage.counts[app.id] ?? 0 }))
     .filter(result => result.rank < 4)
-    .sort((a, b) => a.rank - b.rank || a.app.name.localeCompare(b.app.name))
+    .sort((a, b) => a.rank - b.rank || b.opened - a.opened || a.app.name.localeCompare(b.app.name))
     .map(result => result.app)
 
   // Exclusive closes the panel right away
@@ -71,6 +71,10 @@ BarPanel {
       app.execute();
     }
 
+    usage.counts = Object.assign({}, usage.counts, {
+      [app.id]: (usage.counts[app.id] ?? 0) + 1
+    });
+    usageFile.writeAdapter();
     open = false;
   }
 
@@ -79,6 +83,18 @@ BarPanel {
 
     function toggle(): void {
       root.open = !root.open;
+    }
+  }
+
+  FileView {
+    id: usageFile
+
+    path: Quickshell.statePath("launcher.json")
+    printErrors: false // it doesn't exist until you open the first app
+
+    JsonAdapter {
+      id: usage
+      property var counts: ({})
     }
   }
 

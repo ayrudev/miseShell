@@ -250,24 +250,36 @@ BarPanel {
       }
     }
 
-    // touchpads send lots of small steps, so add them up
     MouseArea {
-      property real total: 0
+      id: scrollArea
+
+      readonly property int swipeDistance: 80 // for one picture, in pixels. Higher is slower
+      property real total: 0 // 1 is a whole picture
 
       anchors.fill: parent
       z: 2
       acceptedButtons: Qt.NoButton
       onWheel: wheel => {
-        const sideways = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);
-        total += sideways ? wheel.angleDelta.x : wheel.angleDelta.y;
+        // only touchpads have pixelDelta, a wheel notch is 120
+        const touchpad = wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0;
+        const delta = touchpad ? wheel.pixelDelta : wheel.angleDelta;
+        const longest = Math.abs(delta.x) > Math.abs(delta.y) ? delta.x : delta.y;
+        total += longest / (touchpad ? swipeDistance : 120);
+        pauseTimer.restart();
 
-        if (total >= 120) {
+        if (total >= 1) {
           total = 0;
           carousel.decrementCurrentIndex();
-        } else if (total <= -120) {
+        } else if (total <= -1) {
           total = 0;
           carousel.incrementCurrentIndex();
         }
+      }
+
+      Timer {
+        id: pauseTimer
+        interval: 200
+        onTriggered: scrollArea.total = 0
       }
     }
 

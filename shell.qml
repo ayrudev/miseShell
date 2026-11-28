@@ -239,10 +239,6 @@ ShellRoot {
     cornerRadius: root.cornerRadius
     networkIcon: quickSettings.networkIcon
     bluetoothIcon: quickSettings.bluetoothIcon
-    onWallpapersClicked: {
-      open = false;
-      wallpaperPanel.open = true;
-    }
   }
 
   VolumePanel {

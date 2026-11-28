@@ -19,8 +19,6 @@ BarPanel {
     .filter(device => device.paired)
     .sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
 
-  signal wallpapersClicked
-
   property string page: "" // "wifi" or "bluetooth", or empty for the settings
 
   // don't change this while open, it ends the focus grab and closes the panel
@@ -273,12 +271,6 @@ BarPanel {
       label: NightLight.active ? `${NightLight.temperature}K` : "Off"
       onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
       onIconClicked: NightLight.toggle()
-    }
-
-    TextButton {
-      width: parent.width
-      text: "Wallpapers"
-      onClicked: root.wallpapersClicked()
     }
   }
 

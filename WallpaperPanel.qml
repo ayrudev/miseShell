@@ -17,19 +17,20 @@ BarPanel {
 
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-  panelWidth: 4 * grid.cellWidth + 32 - 8
+  panelWidth: 1000
   atTop: true
   onOpenChanged: {
     if (open) {
       loaded = true;
       error = "";
       currentQuery.running = true;
-      grid.forceActiveFocus();
+      carousel.forceActiveFocus();
     }
   }
 
   function goToCurrent() {
-    grid.currentIndex = Math.max(0, files.indexOf(`file://${folder}/${current}`));
+    carousel.currentIndex = Math.max(0, files.indexOf(`file://${folder}/${current}`));
+    carousel.positionViewAtIndex(carousel.currentIndex, PathView.Center); // without the animation
   }
 
   function apply(name) {
@@ -115,16 +116,23 @@ BarPanel {
     }
   }
 
-  GridView {
-    id: grid
+  PathView {
+    id: carousel
 
-    width: parent.width + 8 // each cell has a gap of 8 on the right
-    height: 3 * cellHeight - 8
-    cellWidth: 168
-    cellHeight: 98
+    readonly property int pictureWidth: 320
+    readonly property int pictureHeight: 180
+    readonly property int step: 230 // less than a picture, so they overlap
+
+    width: parent.width
+    height: pictureHeight
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    keyNavigationEnabled: true
+    pathItemCount: 5
+    preferredHighlightBegin: 0.5
+    preferredHighlightEnd: 0.5
+    snapMode: PathView.SnapToItem
+    highlightMoveDuration: 250
+    Keys.onLeftPressed: decrementCurrentIndex()
+    Keys.onRightPressed: incrementCurrentIndex()
     Keys.onReturnPressed: root.apply(files.get(currentIndex, "fileName"))
     Keys.onEnterPressed: root.apply(files.get(currentIndex, "fileName"))
     Keys.onEscapePressed: root.open = false
@@ -143,6 +151,52 @@ BarPanel {
       }
     }
 
+    // small, big in the middle, small again. the line is longer than the panel
+    path: Path {
+      startX: (carousel.width - carousel.pathItemCount * carousel.step) / 2
+      startY: carousel.height / 2
+
+      PathAttribute {
+        name: "size"
+        value: 0.35
+      }
+
+      PathAttribute {
+        name: "brightness"
+        value: 0.1
+      }
+
+      PathLine {
+        x: carousel.width / 2
+        y: carousel.height / 2
+      }
+
+      PathAttribute {
+        name: "size"
+        value: 1
+      }
+
+      PathAttribute {
+        name: "brightness"
+        value: 1
+      }
+
+      PathLine {
+        x: (carousel.width + carousel.pathItemCount * carousel.step) / 2
+        y: carousel.height / 2
+      }
+
+      PathAttribute {
+        name: "size"
+        value: 0.35
+      }
+
+      PathAttribute {
+        name: "brightness"
+        value: 0.1
+      }
+    }
+
     delegate: Item {
       id: cell
 
@@ -151,13 +205,15 @@ BarPanel {
       required property url fileUrl
       readonly property bool selected: root.current === `${root.mode}/${fileName}`
 
-      width: 160
-      height: 90
+      width: carousel.pictureWidth
+      height: carousel.pictureHeight
+      scale: PathView.size ?? 1
+      z: scale
 
       ClippingRectangle {
         anchors.fill: parent
-        radius: 8
-        color: Qt.alpha(Colors.surfaceText, 0.1) // while it loads
+        radius: 12
+        color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.1)) // while it loads
 
         Image {
           anchors.fill: parent
@@ -166,33 +222,58 @@ BarPanel {
           fillMode: Image.PreserveAspectCrop
           asynchronous: true
         }
+
+        // not opacity, you'd see the ones behind
+        Rectangle {
+          anchors.fill: parent
+          color: Colors.surface
+          opacity: 1 - (cell.PathView.brightness ?? 1)
+        }
       }
 
-      // on top or the picture covers it
       Rectangle {
         anchors.fill: parent
-        radius: 8
+        visible: cell.selected
+        radius: 12
         color: "transparent"
-        border.width: cell.selected ? 3 : cell.GridView.isCurrentItem || mouseArea.containsMouse ? 2 : 0
-        border.color: cell.selected ? Colors.primary : Colors.surfaceText
+        border.width: 4
+        border.color: Colors.primary
       }
 
       MouseArea {
-        id: mouseArea
-
         anchors.fill: parent
-        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
-          grid.currentIndex = cell.index;
+          carousel.currentIndex = cell.index;
           root.apply(cell.fileName);
+        }
+      }
+    }
+
+    // touchpads send lots of small steps, so add them up
+    MouseArea {
+      property real total: 0
+
+      anchors.fill: parent
+      z: 2
+      acceptedButtons: Qt.NoButton
+      onWheel: wheel => {
+        const sideways = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);
+        total += sideways ? wheel.angleDelta.x : wheel.angleDelta.y;
+
+        if (total >= 120) {
+          total = 0;
+          carousel.decrementCurrentIndex();
+        } else if (total <= -120) {
+          total = 0;
+          carousel.incrementCurrentIndex();
         }
       }
     }
 
     StyledText {
       anchors.centerIn: parent
-      visible: grid.count === 0
+      visible: carousel.count === 0
       text: `No pictures in ${root.folder}/${root.mode}`
       color: Qt.alpha(Colors.surfaceText, 0.6)
       font.pixelSize: 12

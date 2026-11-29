@@ -3,6 +3,11 @@
 
 import Quickshell
 import QtQuick
+import qs.bar
+import qs.panels
+import qs.popups
+import qs.quicksettings
+import qs.services
 
 ShellRoot {
   id: root

@@ -15,7 +15,7 @@ BarPanel {
   // Exclusive closes the panel right away
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-  panelWidth: 420
+  panelWidth: 520
   atTop: true
   onOpenChanged: {
     if (open) {
@@ -134,9 +134,9 @@ BarPanel {
         id: appIcon
 
         anchors.verticalCenter: parent.verticalCenter
-        x: 8
-        width: 24
-        height: 24
+        x: 10
+        width: 28
+        height: 28
         name: appRow.modelData?.name ?? ""
         icon: appRow.modelData?.icon ?? ""
       }
@@ -146,7 +146,7 @@ BarPanel {
           left: appIcon.right
           leftMargin: 12
           right: parent.right
-          rightMargin: 8
+          rightMargin: 12
           verticalCenter: parent.verticalCenter
         }
         text: appRow.modelData?.name ?? ""

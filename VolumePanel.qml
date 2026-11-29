@@ -25,12 +25,6 @@ BarPanel {
     objects: root.nodes
   }
 
-  // zen says it's firefox, so go by the program ("zen-bin" -> "zen")
-  function findApp(node) {
-    const program = (node.properties["application.process.binary"] || node.name).replace(/-bin$/, "").toLowerCase();
-    return DesktopEntries.applications.values.find(app => app.id.toLowerCase() === program) ?? null;
-  }
-
   component Heading: StyledText {
     color: Qt.alpha(Colors.surfaceText, 0.6)
     font.pixelSize: 12
@@ -211,11 +205,11 @@ BarPanel {
 
       VolumeRow {
         required property PwNode modelData
-        readonly property DesktopEntry app: root.findApp(modelData)
+        readonly property DesktopEntry app: AudioApps.find(modelData)
 
         node: modelData
         isApp: true
-        name: app?.name || modelData.properties["application.name"] || modelData.description || modelData.name
+        name: AudioApps.name(modelData)
         icon: app?.icon ?? ""
         detail: modelData.properties["media.name"] ?? "" // for browsers, the tab's title
       }

@@ -168,6 +168,12 @@ ShellRoot {
         }
         spacing: 16
 
+        // first, so the rest doesn't move
+        Microphone {
+          quiet: root.panelOpen
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
         QuickSettings {
           id: quickSettings
           quiet: root.panelOpen

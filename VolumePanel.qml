@@ -11,8 +11,15 @@ BarPanel {
   readonly property list<PwNode> inputs: nodes.filter(node => node.type === PwNodeType.AudioSource)
   readonly property list<PwNode> apps: nodes.filter(node => node.type === PwNodeType.AudioOutStream)
 
+  property bool showInput: false // the microphones, instead of the speakers and apps
+
   panelWidth: 320
   atRight: true
+  onOpenChanged: {
+    if (open) {
+      showInput = false;
+    }
+  }
 
   PwObjectTracker {
     objects: root.nodes
@@ -149,67 +156,91 @@ BarPanel {
     }
   }
 
-  Heading {
-    text: "Apps"
+  Row {
+    width: parent.width
+    spacing: 4
+    bottomPadding: 4
+
+    TextButton {
+      width: (parent.width - parent.spacing) / 2
+      text: "Output"
+      selected: !root.showInput
+      onClicked: root.showInput = false
+    }
+
+    TextButton {
+      width: (parent.width - parent.spacing) / 2
+      text: "Input"
+      selected: root.showInput
+      onClicked: root.showInput = true
+    }
   }
 
-  StyledText {
-    visible: root.apps.length === 0
-    text: "Nothing is playing"
-  }
-
-  Repeater {
-    model: root.apps
+  Column {
+    visible: !root.showInput
+    width: parent.width
+    spacing: 8
 
     VolumeRow {
-      required property PwNode modelData
-      readonly property DesktopEntry app: root.findApp(modelData)
+      node: Pipewire.defaultAudioSink
+      name: "Volume"
+    }
 
-      node: modelData
-      isApp: true
-      name: app?.name || modelData.properties["application.name"] || modelData.description || modelData.name
-      icon: app?.icon ?? ""
-      detail: modelData.properties["media.name"] ?? "" // for browsers, the tab's title
+    Repeater {
+      model: root.outputs
+
+      DeviceButton {
+        required property PwNode modelData
+        node: modelData
+        selected: modelData === Pipewire.defaultAudioSink
+        onClicked: Pipewire.preferredDefaultAudioSink = modelData
+      }
+    }
+
+    Heading {
+      text: "Apps"
+    }
+
+    StyledText {
+      visible: root.apps.length === 0
+      text: "Nothing is playing"
+    }
+
+    Repeater {
+      model: root.apps
+
+      VolumeRow {
+        required property PwNode modelData
+        readonly property DesktopEntry app: root.findApp(modelData)
+
+        node: modelData
+        isApp: true
+        name: app?.name || modelData.properties["application.name"] || modelData.description || modelData.name
+        icon: app?.icon ?? ""
+        detail: modelData.properties["media.name"] ?? "" // for browsers, the tab's title
+      }
     }
   }
 
-  Heading {
-    text: "Output"
-  }
+  Column {
+    visible: root.showInput
+    width: parent.width
+    spacing: 8
 
-  VolumeRow {
-    node: Pipewire.defaultAudioSink
-    name: "Volume"
-  }
-
-  Repeater {
-    model: root.outputs
-
-    DeviceButton {
-      required property PwNode modelData
-      node: modelData
-      selected: modelData === Pipewire.defaultAudioSink
-      onClicked: Pipewire.preferredDefaultAudioSink = modelData
+    VolumeRow {
+      node: Pipewire.defaultAudioSource
+      name: "Volume"
     }
-  }
 
-  Heading {
-    text: "Input"
-  }
+    Repeater {
+      model: root.inputs
 
-  VolumeRow {
-    node: Pipewire.defaultAudioSource
-    name: "Volume"
-  }
-
-  Repeater {
-    model: root.inputs
-
-    DeviceButton {
-      required property PwNode modelData
-      node: modelData
-      selected: modelData === Pipewire.defaultAudioSource
-      onClicked: Pipewire.preferredDefaultAudioSource = modelData
+      DeviceButton {
+        required property PwNode modelData
+        node: modelData
+        selected: modelData === Pipewire.defaultAudioSource
+        onClicked: Pipewire.preferredDefaultAudioSource = modelData
+      }
     }
   }
 }

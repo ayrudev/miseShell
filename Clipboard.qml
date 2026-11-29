@@ -43,16 +43,17 @@ Singleton {
     remover.exec(["sh", "-c", 'cliphist wipe; rm -rf "$PICTURES"']);
   }
 
+  // setpriv kills them with the bar, or there'd be two more after every restart
   Process {
     id: textWatcher
-    command: ["sh", "-c", 'command -v cliphist > /dev/null && mkdir -p "$PICTURES" && exec wl-paste --type text --watch cliphist store']
+    command: ["sh", "-c", 'command -v cliphist > /dev/null && mkdir -p "$PICTURES" && exec setpriv --pdeathsig TERM wl-paste --type text --watch cliphist store']
     environment: root.environment
     running: true
   }
 
   Process {
     id: imageWatcher
-    command: ["sh", "-c", 'command -v cliphist > /dev/null && mkdir -p "$PICTURES" && exec wl-paste --type image --watch cliphist store']
+    command: ["sh", "-c", 'command -v cliphist > /dev/null && mkdir -p "$PICTURES" && exec setpriv --pdeathsig TERM wl-paste --type image --watch cliphist store']
     environment: root.environment
     running: true
   }

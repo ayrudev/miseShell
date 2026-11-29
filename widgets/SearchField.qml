@@ -52,6 +52,7 @@ Rectangle {
     selectionColor: Colors.primary
     selectedTextColor: Colors.surface
     font.family: "Fira Code"
+    font.pixelSize: 12
     onAccepted: root.accepted()
     Keys.onUpPressed: root.up()
     Keys.onDownPressed: root.down()

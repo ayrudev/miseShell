@@ -30,6 +30,7 @@ BarPanel {
     if (open) {
       page = "";
       NightLight.refresh();
+      Wallpaper.refresh();
     }
   }
 
@@ -226,6 +227,7 @@ BarPanel {
         // the bar's icon could be ethernet
         icon: !Networking.wifiEnabled ? "wifi-slash" : root.networkIcon === "network" ? "wifi-high" : root.networkIcon
         text: "Wi-Fi"
+        hasPage: true
         checked: Networking.wifiEnabled
         onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
         onArrowClicked: root.page = "wifi"
@@ -236,6 +238,7 @@ BarPanel {
         width: toggles.buttonWidth
         icon: root.bluetoothIcon
         text: "Bluetooth"
+        hasPage: true
         checked: root.adapter?.enabled ?? false
         onClicked: root.adapter.enabled = !root.adapter.enabled
         onArrowClicked: root.page = "bluetooth"
@@ -271,6 +274,15 @@ BarPanel {
       label: NightLight.active ? `${NightLight.temperature}K` : "Off"
       onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
       onIconClicked: NightLight.toggle()
+    }
+
+    ToggleButton {
+      visible: Wallpaper.current !== ""
+      width: parent.width
+      icon: "circle-half"
+      text: "Dark mode"
+      checked: Wallpaper.dark
+      onClicked: Wallpaper.setDark(!Wallpaper.dark)
     }
   }
 

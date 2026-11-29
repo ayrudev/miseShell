@@ -8,12 +8,8 @@ import Qt.labs.folderlistmodel
 BarPanel {
   id: root
 
-  readonly property string folder: `${Quickshell.env("HOME")}/Pictures/wallpapers`
-
-  property string mode: "dark"
-  property string current: "" // like "dark/01.png"
+  property string mode: "dark" // the folder it shows
   property bool loaded: false // don't load any pictures before the first time
-  property string error: ""
 
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -22,24 +18,14 @@ BarPanel {
   onOpenChanged: {
     if (open) {
       loaded = true;
-      error = "";
-      currentQuery.running = true;
+      Wallpaper.refresh();
       carousel.forceActiveFocus();
     }
   }
 
   function goToCurrent() {
-    carousel.currentIndex = Math.max(0, files.indexOf(`file://${folder}/${current}`));
+    carousel.currentIndex = Math.max(0, files.indexOf(`file://${Wallpaper.folder}/${Wallpaper.current}`));
     carousel.positionViewAtIndex(carousel.currentIndex, PathView.Center); // without the animation
-  }
-
-  function apply(name) {
-    current = `${mode}/${name}`;
-    error = "";
-
-    if (!matugen.running) {
-      matugen.running = true;
-    }
   }
 
   IpcHandler {
@@ -50,39 +36,12 @@ BarPanel {
     }
   }
 
-  // takes a moment, so remember what was picked meanwhile
-  Process {
-    id: matugen
+  Connections {
+    target: Wallpaper
 
-    property string applied: ""
-
-    command: ["matugen", "image", "--mode", root.current.split("/")[0], "--prefer", "saturation", `${root.folder}/${root.current}`]
-    onStarted: applied = root.current
-    onExited: exitCode => {
-      if (applied !== root.current) {
-        running = true;
-      } else if (exitCode !== 0) {
-        root.error = "Couldn't set it";
-        currentQuery.running = true; // mark the old one again
-      }
-    }
-  }
-
-  Process {
-    id: currentQuery
-
-    command: ["awww", "query"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        // just folder/name, the path can be a symlink
-        const match = text.match(/image: .*\/((dark|light)\/[^\/\n]+)/);
-
-        if (match && !matugen.running) {
-          root.current = match[1];
-          root.mode = match[2];
-          root.goToCurrent();
-        }
-      }
+    function onRefreshed() {
+      root.mode = Wallpaper.current.split("/")[0];
+      root.goToCurrent();
     }
   }
 
@@ -92,8 +51,8 @@ BarPanel {
 
     StyledText {
       anchors.verticalCenter: parent.verticalCenter
-      text: root.error || "Wallpapers"
-      color: root.error ? Colors.error : Colors.surfaceText
+      text: Wallpaper.failed ? "Couldn't set it" : "Wallpapers"
+      color: Wallpaper.failed ? Colors.error : Colors.surfaceText
     }
 
     Row {
@@ -133,15 +92,15 @@ BarPanel {
     highlightMoveDuration: 250
     Keys.onLeftPressed: decrementCurrentIndex()
     Keys.onRightPressed: incrementCurrentIndex()
-    Keys.onReturnPressed: root.apply(files.get(currentIndex, "fileName"))
-    Keys.onEnterPressed: root.apply(files.get(currentIndex, "fileName"))
+    Keys.onReturnPressed: Wallpaper.set(`${root.mode}/${files.get(currentIndex, "fileName")}`)
+    Keys.onEnterPressed: Wallpaper.set(`${root.mode}/${files.get(currentIndex, "fileName")}`)
     Keys.onEscapePressed: root.open = false
     Keys.onTabPressed: root.mode = root.mode === "dark" ? "light" : "dark"
 
     model: FolderListModel {
       id: files
 
-      folder: `file://${root.folder}/${root.mode}`
+      folder: `file://${Wallpaper.folder}/${root.mode}`
       nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
       showDirs: false
       onStatusChanged: {
@@ -203,7 +162,7 @@ BarPanel {
       required property int index
       required property string fileName
       required property url fileUrl
-      readonly property bool selected: root.current === `${root.mode}/${fileName}`
+      readonly property bool selected: Wallpaper.current === `${root.mode}/${fileName}`
 
       width: carousel.pictureWidth
       height: carousel.pictureHeight
@@ -245,7 +204,7 @@ BarPanel {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
           carousel.currentIndex = cell.index;
-          root.apply(cell.fileName);
+          Wallpaper.set(`${root.mode}/${cell.fileName}`);
         }
       }
     }
@@ -286,7 +245,7 @@ BarPanel {
     StyledText {
       anchors.centerIn: parent
       visible: carousel.count === 0
-      text: `No pictures in ${root.folder}/${root.mode}`
+      text: `No pictures in ${Wallpaper.folder}/${root.mode}`
       color: Qt.alpha(Colors.surfaceText, 0.6)
       font.pixelSize: 12
     }

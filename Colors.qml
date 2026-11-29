@@ -14,6 +14,7 @@ Singleton {
   property color surfaceText: file.surfaceText
   property color primary: file.primary
   property color error: file.error
+  readonly property bool dark: Qt.color(file.surface).hslLightness < 0.5
 
   component Fade: ColorAnimation {
     duration: 500

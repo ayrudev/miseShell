@@ -6,6 +6,7 @@ Rectangle {
   required property string icon
   required property string text
   property bool checked: false
+  property bool hasPage: false
   readonly property color contentColor: checked ? Colors.surface : Colors.surfaceText
 
   signal clicked
@@ -32,7 +33,7 @@ Rectangle {
     anchors {
       left: iconImage.right
       leftMargin: 10
-      right: arrow.left
+      right: root.hasPage ? arrow.left : parent.right
       rightMargin: 4
       verticalCenter: parent.verticalCenter
     }
@@ -50,6 +51,7 @@ Rectangle {
   MouseArea {
     id: arrow
 
+    visible: root.hasPage
     anchors.right: parent.right
     width: 30
     height: parent.height

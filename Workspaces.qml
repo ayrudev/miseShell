@@ -1,70 +1,130 @@
-import QtQuick
+import Quickshell
 import Quickshell.Hyprland
+import QtQuick
 
-Row {
-  spacing: 4
+Item {
+  id: root
 
-  Repeater {
-    model: {
-      const ids = new Set([1, 2, 3, 4, 5]);
+  readonly property int buttonSize: 22
+  readonly property int spacing: 4
 
-      for (const workspace of Hyprland.workspaces.values) {
-        // special ones have negative ids
-        if (workspace.id > 0) {
-          ids.add(workspace.id);
-        }
+  readonly property var ids: {
+    const ids = new Set([1, 2, 3, 4, 5]);
+
+    for (const workspace of Hyprland.workspaces.values) {
+      // special ones have negative ids
+      if (workspace.id > 0) {
+        ids.add(workspace.id);
       }
-
-      return [...ids].sort((a, b) => a - b);
     }
 
-    Rectangle {
-      id: button
+    return [...ids].sort((a, b) => a - b);
+  }
+  readonly property int activeId: Hyprland.focusedWorkspace?.id ?? -1
 
-      required property int modelData
-      readonly property bool active: Hyprland.focusedWorkspace?.id === modelData
+  implicitWidth: row.width
+  implicitHeight: buttonSize
 
-      // null if it isn't open
-      readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => w.id === modelData) ?? null
-      readonly property bool occupied: workspace?.toplevels.values.length > 0
-      readonly property bool urgent: workspace?.urgent ?? false
+  // two points follow the workspace, one is slower, so it stretches
+  Rectangle {
+    id: highlight
 
-      width: 22
-      height: 22
-      radius: 5
-      color: active ? Colors.primary : "transparent"
+    readonly property int index: root.ids.indexOf(root.activeId)
+    readonly property int target: index * (root.buttonSize + root.spacing)
+    property real fast: target
+    property real slow: target
 
-      HoverBackground {
-        visible: !button.active
-        area: mouseArea
+    visible: index >= 0
+    x: Math.min(fast, slow)
+    width: Math.abs(fast - slow) + root.buttonSize
+    height: root.buttonSize
+    radius: 5
+    color: Colors.primary
+
+    Behavior on fast {
+      NumberAnimation {
+        duration: 150
+        easing.type: Easing.OutCubic
+      }
+    }
+
+    Behavior on slow {
+      NumberAnimation {
+        duration: 300
+        easing.type: Easing.OutCubic
+      }
+    }
+  }
+
+  Row {
+    id: row
+
+    spacing: root.spacing
+
+    Repeater {
+      // ScriptModel keeps the ones that didn't change
+      model: ScriptModel {
+        values: root.ids
       }
 
-      StyledText {
-        anchors.centerIn: parent
-        text: button.modelData
-        color: button.active ? Colors.surface : Colors.surfaceText
-      }
+      Item {
+        id: button
 
-      Rectangle {
-        anchors {
-          top: parent.top
-          horizontalCenter: parent.horizontalCenter
+        required property int modelData
+        readonly property bool active: root.activeId === modelData
+
+        // null if it isn't open
+        readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => w.id === modelData) ?? null
+        readonly property bool occupied: workspace?.toplevels.values.length > 0
+        readonly property bool urgent: workspace?.urgent ?? false
+
+        width: root.buttonSize
+        height: root.buttonSize
+
+        HoverBackground {
+          visible: !button.active
+          area: mouseArea
         }
-        width: 8
-        height: 2
-        radius: 1
-        visible: !button.active && (button.occupied || button.urgent)
-        // primary looks the same as error on pink wallpapers
-        color: button.urgent ? Colors.error : Colors.surfaceText
-      }
 
-      MouseArea {
-        id: mouseArea
+        StyledText {
+          anchors.centerIn: parent
+          text: button.modelData
+          color: button.active ? Colors.surface : Colors.surfaceText
 
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = "${button.modelData}" })`)
+          Behavior on color {
+            ColorAnimation {
+              duration: 150
+            }
+          }
+        }
+
+        Rectangle {
+          anchors {
+            top: parent.top
+            horizontalCenter: parent.horizontalCenter
+          }
+          width: 8
+          height: 2
+          radius: 1
+          opacity: !button.active && (button.occupied || button.urgent) ? 1 : 0
+          // primary looks the same as error on pink wallpapers
+          color: button.urgent ? Colors.error : Colors.surfaceText
+
+          Behavior on opacity {
+            NumberAnimation {
+              duration: 150
+            }
+          }
+        }
+
+        MouseArea {
+          id: mouseArea
+
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = "${button.modelData}" })`)
+        }
       }
     }
   }

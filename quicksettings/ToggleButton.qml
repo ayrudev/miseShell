@@ -7,6 +7,7 @@ Rectangle {
 
   required property string icon
   required property string text
+  property string detail: "" // smaller, below the text
   property bool checked: false
   property bool hasPage: false
   readonly property color contentColor: checked ? Colors.surface : Colors.surfaceText
@@ -31,7 +32,7 @@ Rectangle {
     color: root.contentColor
   }
 
-  StyledText {
+  Column {
     anchors {
       left: iconImage.right
       leftMargin: 10
@@ -39,9 +40,24 @@ Rectangle {
       rightMargin: 4
       verticalCenter: parent.verticalCenter
     }
-    text: root.text
-    elide: Text.ElideRight
-    color: root.contentColor
+
+    StyledText {
+      width: parent.width
+      text: root.text
+      elide: Text.ElideRight
+      color: root.contentColor
+    }
+
+    StyledText {
+      width: parent.width
+      visible: text !== ""
+      text: root.detail
+      textFormat: Text.PlainText // networks and devices choose their own names
+      elide: Text.ElideRight
+      font.pixelSize: 10
+      color: root.contentColor
+      opacity: 0.7
+    }
   }
 
   MouseArea {

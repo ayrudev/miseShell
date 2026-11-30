@@ -13,14 +13,19 @@ BarPanel {
   // same icons as the bar
   required property string networkIcon
   required property string bluetoothIcon
+  required property string wifiName // empty when not connected
 
   readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter // null without Bluetooth
   readonly property bool hasWifi: Networking.devices.values.some(device => device.type === DeviceType.Wifi)
 
-  // copy it first, sort() changes the list
-  readonly property var pairedDevices: [...Bluetooth.devices.values]
-    .filter(device => device.paired)
-    .sort((a, b) => b.connected - a.connected || a.name.localeCompare(b.name))
+  readonly property string bluetoothDetail: {
+    if (!adapter?.enabled) {
+      return "";
+    }
+
+    const connected = Bluetooth.devices.values.filter(device => device.connected);
+    return connected.length > 1 ? `${connected.length} devices` : connected[0]?.name ?? "Not connected";
+  }
 
   property string page: "" // "wifi" or "bluetooth", or empty for the settings
 
@@ -135,80 +140,6 @@ BarPanel {
     }
   }
 
-  component BluetoothRow: Item {
-    id: bluetoothRow
-
-    required property BluetoothDevice device
-    property color textColor: device.connected ? Colors.primary : Colors.surfaceText
-
-    Behavior on textColor {
-      ColorAnimation {
-        duration: 300
-      }
-    }
-
-    width: parent.width
-    height: 28
-
-    StyledText {
-      anchors {
-        left: parent.left
-        leftMargin: 8
-        right: statusText.left
-        rightMargin: 8
-        verticalCenter: parent.verticalCenter
-      }
-      text: bluetoothRow.device.name
-      textFormat: Text.PlainText // devices choose their own names
-      elide: Text.ElideRight
-      color: bluetoothRow.textColor
-    }
-
-    StyledText {
-      id: statusText
-
-      anchors {
-        right: parent.right
-        rightMargin: 8
-        verticalCenter: parent.verticalCenter
-      }
-      text: {
-        const device = bluetoothRow.device;
-        return device.connected && device.batteryAvailable ? `${Math.round(device.battery * 100)}%` : "";
-      }
-      color: bluetoothRow.textColor
-      visible: !busyIcon.visible
-    }
-
-    ConnectionIcon {
-      id: busyIcon
-
-      anchors {
-        right: parent.right
-        rightMargin: 12
-        verticalCenter: parent.verticalCenter
-      }
-      visible: connecting || disconnecting
-      name: "bluetooth"
-      size: 14
-      color: Colors.primary
-      connecting: bluetoothRow.device.state === BluetoothDeviceState.Connecting
-      disconnecting: bluetoothRow.device.state === BluetoothDeviceState.Disconnecting
-    }
-
-    MouseArea {
-      anchors.fill: parent
-      cursorShape: Qt.PointingHandCursor
-      onClicked: {
-        if (bluetoothRow.device.connected) {
-          bluetoothRow.device.disconnect();
-        } else {
-          bluetoothRow.device.connect();
-        }
-      }
-    }
-  }
-
   Column {
     visible: root.page === ""
     width: parent.width
@@ -230,6 +161,7 @@ BarPanel {
         // the bar's icon could be ethernet
         icon: !Networking.wifiEnabled ? "wifi-slash" : root.networkIcon === "network" ? "wifi-high" : root.networkIcon
         text: "Wi-Fi"
+        detail: Networking.wifiEnabled ? root.wifiName || "Not connected" : ""
         hasPage: true
         checked: Networking.wifiEnabled
         onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
@@ -241,19 +173,11 @@ BarPanel {
         width: toggles.buttonWidth
         icon: root.bluetoothIcon
         text: "Bluetooth"
+        detail: root.bluetoothDetail
         hasPage: true
         checked: root.adapter?.enabled ?? false
         onClicked: root.adapter.enabled = !root.adapter.enabled
         onArrowClicked: root.page = "bluetooth"
-      }
-    }
-
-    Repeater {
-      model: root.adapter?.enabled ? root.pairedDevices : []
-
-      BluetoothRow {
-        required property BluetoothDevice modelData
-        device: modelData
       }
     }
 

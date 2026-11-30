@@ -256,6 +256,7 @@ ShellRoot {
     cornerRadius: root.cornerRadius
     networkIcon: quickSettings.networkIcon
     bluetoothIcon: quickSettings.bluetoothIcon
+    wifiName: quickSettings.wifi?.name ?? ""
   }
 
   VolumePanel {

@@ -203,6 +203,8 @@ ShellRoot {
     }
   }
 
+  LowBattery {}
+
   CalendarPanel {
     id: calendarPanel
     bar: barWindow

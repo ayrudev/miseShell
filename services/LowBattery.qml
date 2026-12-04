@@ -25,7 +25,7 @@ Scope {
     warned = step;
     const urgent = step === 2;
     sender.exec(["notify-send", "--print-id", `--replace-id=${notificationId}`, "--app-name=Battery",
-      `--icon=${urgent ? "battery-empty" : "battery-low"}`, `--urgency=${urgent ? "critical" : "normal"}`,
+      `--app-icon=${urgent ? "battery-empty" : "battery-low"}`, `--urgency=${urgent ? "critical" : "normal"}`,
       urgent ? "Battery almost empty" : "Battery low",
       `${Math.round(battery.percentage * 100)}% left. Plug in the charger.`]);
   }

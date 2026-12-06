@@ -99,6 +99,7 @@ Singleton {
       // apps can update old ones
       notification.summaryChanged.connect(() => root.show(notification));
       notification.bodyChanged.connect(() => root.show(notification));
+      notification.urgencyChanged.connect(() => root.show(notification)); // it can get urgent
 
       // the old ones come again after a reload
       if (!notification.lastGeneration) {

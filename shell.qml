@@ -173,7 +173,12 @@ ShellRoot {
         }
         spacing: 16
 
-        // first, so the rest doesn't move
+        // first, so the rest doesn't move when they show up
+        DoNotDisturb {
+          quiet: root.panelOpen
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
         Microphone {
           quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter

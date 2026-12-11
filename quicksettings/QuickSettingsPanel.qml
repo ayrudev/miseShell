@@ -203,13 +203,31 @@ BarPanel {
       onIconClicked: NightLight.toggle()
     }
 
-    ToggleButton {
-      visible: Wallpaper.current !== ""
+    Row {
+      id: modes
+
+      readonly property bool hasDarkMode: Wallpaper.current !== ""
+      readonly property real buttonWidth: hasDarkMode ? (width - spacing) / 2 : width
+
       width: parent.width
-      icon: "circle-half"
-      text: "Dark mode"
-      checked: Wallpaper.dark
-      onClicked: Wallpaper.setDark(!Wallpaper.dark)
+      spacing: 4
+
+      ToggleButton {
+        visible: modes.hasDarkMode
+        width: modes.buttonWidth
+        icon: "circle-half"
+        text: "Dark mode"
+        checked: Wallpaper.dark
+        onClicked: Wallpaper.setDark(!Wallpaper.dark)
+      }
+
+      ToggleButton {
+        width: modes.buttonWidth
+        icon: "minus-circle"
+        text: "Do not disturb"
+        checked: Notifications.doNotDisturb
+        onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
+      }
     }
   }
 

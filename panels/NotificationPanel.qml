@@ -35,7 +35,7 @@ BarPanel {
 
       IconButton {
         width: 40
-        icon: "bell-slash"
+        icon: "minus-circle"
         selected: Notifications.doNotDisturb
         onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
       }

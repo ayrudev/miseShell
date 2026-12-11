@@ -119,8 +119,9 @@ Rectangle {
   Item {
     id: picture
 
-    anchors.verticalCenter: parent.verticalCenter
     x: 10
+    // centered, but not too low on tall cards
+    y: Math.min((parent.height - height) / 2, 18)
     width: 36
     height: 36
 

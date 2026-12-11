@@ -56,7 +56,7 @@ Rectangle {
     x: root.swipe + root.leaving * (root.swipe < 0 ? -root.width : root.width)
   }
 
-  implicitHeight: content.implicitHeight + 20
+  implicitHeight: Math.max(content.implicitHeight, picture.height) + 20
   radius: 8
   color: Qt.alpha(Colors.surfaceText, 0.06)
 
@@ -119,8 +119,8 @@ Rectangle {
   Item {
     id: picture
 
+    anchors.verticalCenter: parent.verticalCenter
     x: 10
-    y: 10
     width: 36
     height: 36
 

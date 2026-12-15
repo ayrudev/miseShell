@@ -136,9 +136,9 @@ ShellRoot {
     Tray {
       id: tray
       anchors {
-        top: parent.top
-        topMargin: root.frameThickness
-        horizontalCenter: parent.horizontalCenter
+        right: parent.right
+        rightMargin: root.frameThickness
+        bottom: bar.top
       }
       cornerRadius: root.cornerRadius
       frameThickness: root.frameThickness

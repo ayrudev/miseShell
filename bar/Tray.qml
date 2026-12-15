@@ -51,12 +51,12 @@ Item {
     id: hoverArea
 
     anchors {
-      top: parent.top
-      topMargin: -root.frameThickness
-      horizontalCenter: parent.horizontalCenter
+      right: parent.right
+      rightMargin: -root.frameThickness
+      bottom: parent.bottom
     }
-    width: root.shown ? Math.max(panel.width, 80) : 0
-    height: root.shown ? root.frameThickness + Math.max(panel.height, 10) : 0
+    width: root.shown ? root.frameThickness + Math.max(panel.width, 80) : 0
+    height: root.shown ? Math.max(panel.height, 10) : 0
 
     HoverHandler {
       id: hover
@@ -73,19 +73,17 @@ Item {
   FrameCorner {
     anchors {
       right: panel.left
-      top: parent.top
+      bottom: parent.bottom
     }
     radius: panel.radius
-    rotation: -90 // fill the top right corner
   }
 
   FrameCorner {
     anchors {
-      left: panel.right
-      top: parent.top
+      right: parent.right
+      bottom: panel.top
     }
     radius: panel.radius
-    rotation: 180 // fill the top left corner
   }
 
   Rectangle {
@@ -94,14 +92,15 @@ Item {
     readonly property Item page: root.menus.length > 0 ? menuPages : icons
 
     anchors {
-      top: parent.top
-      horizontalCenter: parent.horizontalCenter
+      right: parent.right
+      bottom: parent.bottom
     }
     width: root.open ? page.width + 24 : 48
     height: root.open ? page.height + 16 : root.shown ? 6 : 0
     radius: Math.min(root.cornerRadius, height / 2)
-    topLeftRadius: 0
     topRightRadius: 0
+    bottomLeftRadius: 0
+    bottomRightRadius: 0
     color: Colors.surface
     clip: true
 
@@ -138,8 +137,8 @@ Item {
       id: icons
 
       anchors {
-        bottom: parent.bottom // slides out together with the panel
-        bottomMargin: 8
+        top: parent.top // slides out together with the panel
+        topMargin: 8
         horizontalCenter: parent.horizontalCenter
       }
       spacing: 4
@@ -202,8 +201,8 @@ Item {
       readonly property Item current: pages.count > 0 ? pages.itemAt(pages.count - 1) : null
 
       anchors {
-        bottom: parent.bottom
-        bottomMargin: 8
+        top: parent.top
+        topMargin: 8
         horizontalCenter: parent.horizontalCenter
       }
       width: 200
@@ -230,13 +229,6 @@ Item {
           QsMenuOpener {
             id: opener
             menu: menuPage.modelData
-          }
-
-          // first, or a double right click clicks something in the app
-          MenuEntry {
-            text: "Back"
-            icon: "caret-left"
-            onClicked: root.menus = root.menus.slice(0, -1)
           }
 
           Repeater {
@@ -274,6 +266,13 @@ Item {
                 }
               }
             }
+          }
+
+          // last, or a double right click hits "Quit"
+          MenuEntry {
+            text: "Back"
+            icon: "caret-left"
+            onClicked: root.menus = root.menus.slice(0, -1)
           }
         }
       }

@@ -79,6 +79,10 @@ ShellRoot {
       Region {
         item: cornerSide
       }
+
+      Region {
+        item: tray.hoverArea
+      }
     }
 
     // just a hollow rectangle with a huge border, most of it is off screen
@@ -127,6 +131,18 @@ ShellRoot {
           duration: 250
         }
       }
+    }
+
+    Tray {
+      id: tray
+      anchors {
+        top: parent.top
+        topMargin: root.frameThickness
+        horizontalCenter: parent.horizontalCenter
+      }
+      cornerRadius: root.cornerRadius
+      frameThickness: root.frameThickness
+      quiet: root.panelOpen
     }
 
     Item {

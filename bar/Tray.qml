@@ -35,28 +35,36 @@ Item {
     }
   }
 
+  // biggest size since it opened, so the mouse isn't outside when a smaller menu opens
+  property real reachedWidth: 0
+  property real reachedHeight: 0
+
   onOpenChanged: {
     if (!open) {
       menus = [];
+      reachedWidth = 0;
+      reachedHeight = 0;
     }
   }
   onItemsChanged: menus = [] // the menu's app may be gone
 
   Timer {
     id: closeTimer
-    interval: 300
+    interval: 500
   }
 
   Item {
     id: hoverArea
+
+    readonly property int extra: 16 // around the tab, so it's easier to hit
 
     anchors {
       right: parent.right
       rightMargin: -root.frameThickness
       bottom: parent.bottom
     }
-    width: root.shown ? root.frameThickness + Math.max(panel.width, 80) : 0
-    height: root.shown ? Math.max(panel.height, 10) : 0
+    width: root.shown ? root.frameThickness + Math.max(panel.width, root.reachedWidth) + extra : 0
+    height: root.shown ? Math.max(panel.height, root.reachedHeight + (root.open ? extra : 0), extra) : 0
 
     HoverHandler {
       id: hover
@@ -68,211 +76,227 @@ Item {
         }
       }
     }
-  }
 
-  FrameCorner {
-    anchors {
-      right: panel.left
-      bottom: parent.bottom
-    }
-    radius: panel.radius
-  }
+    // has to be in here, mouse areas block the hover of things behind them
 
-  FrameCorner {
-    anchors {
-      right: parent.right
-      bottom: panel.top
-    }
-    radius: panel.radius
-  }
-
-  Rectangle {
-    id: panel
-
-    readonly property Item page: root.menus.length > 0 ? menuPages : icons
-
-    anchors {
-      right: parent.right
-      bottom: parent.bottom
-    }
-    width: root.open ? page.width + 24 : 48
-    height: root.open ? page.height + 16 : root.shown ? 6 : 0
-    radius: Math.min(root.cornerRadius, height / 2)
-    topRightRadius: 0
-    bottomLeftRadius: 0
-    bottomRightRadius: 0
-    color: Colors.surface
-    clip: true
-
-    Behavior on width {
-      NumberAnimation {
-        duration: 200
-        easing.type: Easing.OutCubic
+    FrameCorner {
+      anchors {
+        right: panel.left
+        bottom: parent.bottom
       }
+      radius: panel.radius
     }
 
-    Behavior on height {
-      NumberAnimation {
-        duration: 200
-        easing.type: Easing.OutCubic
+    FrameCorner {
+      anchors {
+        right: panel.right
+        bottom: panel.top
       }
+      radius: panel.radius
     }
 
     Rectangle {
-      anchors.centerIn: parent
-      width: 24
-      height: 2
-      radius: 1
-      color: Colors.surfaceText
-      opacity: root.open ? 0 : 0.5
+      id: panel
 
-      Behavior on opacity {
-        NumberAnimation {
-          duration: 100
+      readonly property Item page: root.menus.length > 0 ? menuPages : icons
+
+      onWidthChanged: {
+        if (root.open) {
+          root.reachedWidth = Math.max(root.reachedWidth, width);
         }
       }
-    }
-
-    Row {
-      id: icons
+      onHeightChanged: {
+        if (root.open) {
+          root.reachedHeight = Math.max(root.reachedHeight, height);
+        }
+      }
 
       anchors {
-        top: parent.top // slides out together with the panel
-        topMargin: 8
-        horizontalCenter: parent.horizontalCenter
+        right: parent.right
+        rightMargin: root.frameThickness
+        bottom: parent.bottom
       }
-      spacing: 4
-      visible: panel.page === this
-      opacity: root.open ? 1 : 0
+      width: root.open ? page.width + 24 : 48
+      height: root.open ? page.height + 16 : root.shown ? 6 : 0
+      radius: Math.min(root.cornerRadius, height / 2)
+      topRightRadius: 0
+      bottomLeftRadius: 0
+      bottomRightRadius: 0
+      color: Colors.surface
+      clip: true
 
-      Behavior on opacity {
+      Behavior on width {
         NumberAnimation {
-          duration: 150
+          duration: 200
+          easing.type: Easing.OutCubic
         }
       }
 
-      Repeater {
-        model: SystemTray.items
+      Behavior on height {
+        NumberAnimation {
+          duration: 200
+          easing.type: Easing.OutCubic
+        }
+      }
 
-        Item {
-          id: app
+      Rectangle {
+        anchors.centerIn: parent
+        width: 24
+        height: 2
+        radius: 1
+        color: Colors.surfaceText
+        opacity: root.open ? 0 : 0.5
 
-          required property SystemTrayItem modelData
-
-          width: 30
-          height: 30
-
-          Rectangle {
-            anchors.fill: parent
-            radius: 5
-            color: Qt.alpha(Colors.surfaceText, mouseArea.containsMouse ? 0.12 : 0)
+        Behavior on opacity {
+          NumberAnimation {
+            duration: 100
           }
+        }
+      }
 
-          IconImage {
-            anchors.centerIn: parent
-            implicitSize: 20
-            source: app.modelData.icon
+      Row {
+        id: icons
+
+        anchors {
+          right: parent.right // stays in place while the panel grows
+          rightMargin: 12
+          bottom: parent.bottom
+          bottomMargin: 8
+        }
+        spacing: 4
+        visible: panel.page === this
+        opacity: root.open ? 1 : 0
+
+        Behavior on opacity {
+          NumberAnimation {
+            duration: 150
           }
+        }
 
-          MouseArea {
-            id: mouseArea
+        Repeater {
+          model: SystemTray.items
 
-            anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            cursorShape: Qt.PointingHandCursor
-            onClicked: mouse => {
-              if (mouse.button === Qt.LeftButton) {
-                root.click(app.modelData);
-              } else if (mouse.button === Qt.RightButton) {
-                root.openMenu(app.modelData);
-              } else {
-                app.modelData.secondaryActivate();
-              }
+          Item {
+            id: app
+
+            required property SystemTrayItem modelData
+
+            width: 30
+            height: 30
+
+            Rectangle {
+              anchors.fill: parent
+              radius: 5
+              color: Qt.alpha(Colors.surfaceText, mouseArea.containsMouse ? 0.12 : 0)
             }
-          }
-        }
-      }
-    }
 
-    Item {
-      id: menuPages
+            IconImage {
+              anchors.centerIn: parent
+              implicitSize: 20
+              source: app.modelData.icon
+            }
 
-      readonly property Item current: pages.count > 0 ? pages.itemAt(pages.count - 1) : null
+            MouseArea {
+              id: mouseArea
 
-      anchors {
-        top: parent.top
-        topMargin: 8
-        horizontalCenter: parent.horizontalCenter
-      }
-      width: 200
-      height: current?.height ?? 0
-      visible: panel.page === this
-
-      Repeater {
-        id: pages
-
-        // ScriptModel keeps the ones that didn't change
-        model: ScriptModel {
-          values: root.menus
-        }
-
-        Column {
-          id: menuPage
-
-          required property var modelData
-          required property int index
-
-          width: menuPages.width
-          visible: menuPages.current === this
-
-          QsMenuOpener {
-            id: opener
-            menu: menuPage.modelData
-          }
-
-          Repeater {
-            model: opener.children
-
-            Item {
-              id: entry
-
-              required property QsMenuEntry modelData
-
-              width: menuPage.width
-              height: modelData.isSeparator ? 9 : 28
-
-              Rectangle {
-                visible: entry.modelData.isSeparator
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
-                height: 1
-                color: Qt.alpha(Colors.surfaceText, 0.2)
-              }
-
-              MenuEntry {
-                visible: !entry.modelData.isSeparator
-                enabled: entry.modelData.enabled
-                text: entry.modelData.text
-                checked: entry.modelData.checkState === Qt.Checked
-                hasMore: entry.modelData.hasChildren
-                onClicked: {
-                  if (entry.modelData.hasChildren) {
-                    root.menus = [...root.menus, entry.modelData];
-                  } else {
-                    entry.modelData.triggered();
-                    root.menus = [];
-                  }
+              anchors.fill: parent
+              hoverEnabled: true
+              acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+              cursorShape: Qt.PointingHandCursor
+              onClicked: mouse => {
+                if (mouse.button === Qt.LeftButton) {
+                  root.click(app.modelData);
+                } else if (mouse.button === Qt.RightButton) {
+                  root.openMenu(app.modelData);
+                } else {
+                  app.modelData.secondaryActivate();
                 }
               }
             }
           }
+        }
+      }
 
-          // last, or a double right click hits "Quit"
-          MenuEntry {
-            text: "Back"
-            icon: "caret-left"
-            onClicked: root.menus = root.menus.slice(0, -1)
+      Item {
+        id: menuPages
+
+        readonly property Item current: pages.count > 0 ? pages.itemAt(pages.count - 1) : null
+
+        anchors {
+          right: parent.right
+          rightMargin: 12
+          bottom: parent.bottom
+          bottomMargin: 8
+        }
+        width: 200
+        height: current?.height ?? 0
+        visible: panel.page === this
+
+        Repeater {
+          id: pages
+
+          // ScriptModel keeps the ones that didn't change
+          model: ScriptModel {
+            values: root.menus
+          }
+
+          Column {
+            id: menuPage
+
+            required property var modelData
+            required property int index
+
+            width: menuPages.width
+            visible: menuPages.current === this
+
+            QsMenuOpener {
+              id: opener
+              menu: menuPage.modelData
+            }
+
+            Repeater {
+              model: opener.children
+
+              Item {
+                id: entry
+
+                required property QsMenuEntry modelData
+
+                width: menuPage.width
+                height: modelData.isSeparator ? 9 : 28
+
+                Rectangle {
+                  visible: entry.modelData.isSeparator
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: parent.width
+                  height: 1
+                  color: Qt.alpha(Colors.surfaceText, 0.2)
+                }
+
+                MenuEntry {
+                  visible: !entry.modelData.isSeparator
+                  enabled: entry.modelData.enabled
+                  text: entry.modelData.text
+                  checked: entry.modelData.checkState === Qt.Checked
+                  hasMore: entry.modelData.hasChildren
+                  onClicked: {
+                    if (entry.modelData.hasChildren) {
+                      root.menus = [...root.menus, entry.modelData];
+                    } else {
+                      entry.modelData.triggered();
+                      root.menus = [];
+                    }
+                  }
+                }
+              }
+            }
+
+            // last, or a double right click hits "Quit"
+            MenuEntry {
+              text: "Back"
+              icon: "caret-left"
+              onClicked: root.menus = root.menus.slice(0, -1)
+            }
           }
         }
       }

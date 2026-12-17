@@ -10,7 +10,7 @@ BarPanel {
   id: root
 
   readonly property var actions: [
-    { name: "Lock", icon: "lock", command: "pidof hyprlock || hyprlock" },
+    { name: "Lock", icon: "lock", command: "quickshell ipc call lock lock" },
     // hypridle locks first
     { name: "Sleep", icon: "moon", command: "systemctl suspend-then-hibernate" },
     { name: "Log out", icon: "sign-out", confirm: true, command: "command -v hyprshutdown && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'" },

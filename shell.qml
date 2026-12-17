@@ -4,6 +4,7 @@
 import Quickshell
 import QtQuick
 import qs.bar
+import qs.lock
 import qs.panels
 import qs.popups
 import qs.quicksettings
@@ -15,7 +16,8 @@ ShellRoot {
   readonly property int frameThickness: 10
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
-  readonly property bool panelOpen: calendarPanel.open || batteryPanel.open || clipboardPanel.open || launcher.open || mediaPanel.open || notificationPanel.open || powerMenu.open || quickSettingsPanel.open || volumePanel.open || wallpaperPanel.open
+  readonly property var panels: [calendarPanel, batteryPanel, clipboardPanel, launcher, mediaPanel, notificationPanel, powerMenu, quickSettingsPanel, volumePanel, wallpaperPanel]
+  readonly property bool panelOpen: panels.some(panel => panel.open)
 
   // only here to reserve space, so windows don't end up under the frame
   component EdgeReservation: PanelWindow {
@@ -308,5 +310,13 @@ ShellRoot {
 
   NotificationPopup {
     cornerRadius: root.cornerRadius
+  }
+
+  LockScreen {
+    frameThickness: root.frameThickness
+    barHeight: root.barHeight
+    cornerRadius: root.cornerRadius
+    battery: battery
+    onStarted: root.panels.forEach(panel => panel.open = false)
   }
 }

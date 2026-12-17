@@ -52,7 +52,7 @@ Rectangle {
     anchors.fill: parent
     z: -1
     radius: root.radius
-    strength: 0.3
+    strength: 0.2
   }
 
   // pointer, a rotated square

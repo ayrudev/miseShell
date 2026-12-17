@@ -6,7 +6,7 @@ Item {
 
   required property real radius // of the thing's corners
   property bool inner: false
-  property real strength: 0.5 // how dark it is at the edge
+  property real strength: 0.3 // how dark it is at the edge
 
   readonly property int size: 16 // more than the corner radius wouldn't fit inside
 

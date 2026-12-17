@@ -24,6 +24,8 @@ Item {
   }
   readonly property int activeId: Hyprland.focusedWorkspace?.id ?? -1
 
+  signal overviewRequested()
+
   implicitWidth: row.width
   implicitHeight: buttonSize
 
@@ -124,8 +126,15 @@ Item {
 
           anchors.fill: parent
           hoverEnabled: true
+          acceptedButtons: Qt.LeftButton | Qt.RightButton
           cursorShape: Qt.PointingHandCursor
-          onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = "${button.modelData}" })`)
+          onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+              root.overviewRequested();
+            } else {
+              Hyprland.dispatch(`hl.dsp.focus({ workspace = "${button.modelData}" })`);
+            }
+          }
         }
       }
     }

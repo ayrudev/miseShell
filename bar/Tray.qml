@@ -211,10 +211,21 @@ Item {
               color: Qt.alpha(Colors.surfaceText, mouseArea.containsMouse ? 0.12 : 0)
             }
 
+            // papirus-dark icons are white, so try papirus-light first in light mode
             IconImage {
+              // "image://icon/name?path=..."
+              readonly property string name: app.modelData.icon.match(/^image:\/\/icon\/([^?]+)/)?.[1] ?? ""
+              readonly property string lightIcon: Colors.dark || name === "" ? "" : `file:///usr/share/icons/Papirus-Light/22x22/panel/${name}.svg`
+              property string missing: "" // the one that turned out not to exist
+
               anchors.centerIn: parent
               implicitSize: 20
-              source: app.modelData.icon
+              source: lightIcon !== "" && lightIcon !== missing ? lightIcon : app.modelData.icon
+              onStatusChanged: {
+                if (status === Image.Error && source == lightIcon) {
+                  missing = lightIcon;
+                }
+              }
             }
 
             MouseArea {

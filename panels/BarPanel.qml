@@ -120,6 +120,12 @@ PanelWindow {
     bottomRightRadius: root.atTop && !root.atRight ? root.cornerRadius : 0
     color: Colors.surface
 
+    SharpEdges {
+      atTop: root.atTop
+      atBottom: !root.atTop
+      atRight: root.atRight
+    }
+
     Column {
       id: column
 

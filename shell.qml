@@ -88,6 +88,17 @@ ShellRoot {
       }
     }
 
+    // has to be below the frame or you see its edge
+    Shadow {
+      anchors {
+        fill: parent
+        margins: root.frameThickness
+        bottomMargin: root.barHeight
+      }
+      inner: true
+      radius: root.cornerRadius
+    }
+
     // just a hollow rectangle with a huge border, most of it is off screen
     Rectangle {
       anchors {
@@ -103,16 +114,6 @@ ShellRoot {
 
       // radius is the outer corner, inner = radius - border.width
       radius: border.width + root.cornerRadius
-    }
-
-    Shadow {
-      anchors {
-        fill: parent
-        margins: root.frameThickness
-        bottomMargin: root.barHeight
-      }
-      inner: true
-      radius: root.cornerRadius
     }
 
     CornerButton {

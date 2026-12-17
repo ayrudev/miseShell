@@ -160,6 +160,11 @@ Item {
         }
       }
 
+      SharpEdges {
+        atBottom: true
+        atRight: true
+      }
+
       Rectangle {
         anchors.centerIn: parent
         width: 24

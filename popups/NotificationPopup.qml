@@ -65,6 +65,11 @@ PanelWindow {
       }
     }
 
+    SharpEdges {
+      atTop: true
+      atRight: true
+    }
+
     ListView {
       id: list
 

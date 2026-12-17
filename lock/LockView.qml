@@ -51,6 +51,12 @@ Item {
     }
   }
 
+  Shadow {
+    anchors.fill: opening
+    inner: true
+    radius: root.lock.cornerRadius
+  }
+
   // hollow rectangle like in shell.qml, ClippingRectangle was too slow in 4k
   Rectangle {
     anchors {
@@ -61,12 +67,6 @@ Item {
     border.width: Math.max(root.sideWidth, root.bottomWidth) // enough to reach the edges of the screen
     border.color: Colors.surface
     radius: border.width + root.lock.cornerRadius
-  }
-
-  Shadow {
-    anchors.fill: opening
-    inner: true
-    radius: root.lock.cornerRadius
   }
 
   Loader {

@@ -73,6 +73,10 @@ BarPanel {
     }
   }
 
+  function moveWindow(toplevel, key) {
+    Hyprland.dispatch(`hl.dsp.window.move({ window = "address:0x${toplevel.address}", workspace = "${key}", follow = false })`);
+  }
+
   function move(step) {
     current = Math.max(0, Math.min(keys.length - 1, current + step));
   }
@@ -96,139 +100,213 @@ BarPanel {
     }
   }
 
-  Grid {
-    id: grid
+  Item {
+    width: grid.width
+    height: grid.height
 
-    columns: root.columns
-    spacing: root.spacing
-    Keys.onLeftPressed: root.move(-1)
-    Keys.onRightPressed: root.move(1)
-    Keys.onUpPressed: root.move(-root.columns)
-    Keys.onDownPressed: root.move(root.columns)
-    Keys.onReturnPressed: root.goTo(root.keys[root.current])
-    Keys.onEnterPressed: root.goTo(root.keys[root.current])
-    Keys.onEscapePressed: root.open = false
-    Keys.onPressed: event => {
-      if (event.text >= "1" && event.text <= "9") {
-        root.goTo(event.text);
-      }
-    }
+    Grid {
+      id: grid
 
-    Repeater {
-      // ScriptModel keeps the ones that didn't change
-      model: ScriptModel {
-        values: root.keys
+      columns: root.columns
+      spacing: root.spacing
+      Keys.onLeftPressed: root.move(-1)
+      Keys.onRightPressed: root.move(1)
+      Keys.onUpPressed: root.move(-root.columns)
+      Keys.onDownPressed: root.move(root.columns)
+      Keys.onReturnPressed: root.goTo(root.keys[root.current])
+      Keys.onEnterPressed: root.goTo(root.keys[root.current])
+      Keys.onEscapePressed: root.open = false
+      Keys.onPressed: event => {
+        if (event.text >= "1" && event.text <= "9") {
+          root.goTo(event.text);
+        }
       }
 
-      Column {
-        id: cell
+      Repeater {
+        // ScriptModel keeps the ones that didn't change
+        model: ScriptModel {
+          values: root.keys
+        }
 
-        required property int index
-        required property string modelData
-        readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => root.keyOf(w) === modelData) ?? null
-        readonly property HyprlandMonitor monitor: workspace?.monitor ?? Hyprland.focusedMonitor
-        readonly property bool focused: workspace !== null && workspace === Hyprland.focusedWorkspace
-        // window positions are logical pixels, monitor size isn't
-        readonly property real screenWidth: (monitor?.width ?? 1920) / (monitor?.scale ?? 1)
-        readonly property real screenHeight: (monitor?.height ?? 1080) / (monitor?.scale ?? 1)
-        readonly property real ratio: root.cellWidth / screenWidth
+        Column {
+          id: cell
 
-        spacing: 6
+          required property int index
+          required property string modelData
+          readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => root.keyOf(w) === modelData) ?? null
+          readonly property HyprlandMonitor monitor: workspace?.monitor ?? Hyprland.focusedMonitor
+          readonly property bool focused: workspace !== null && workspace === Hyprland.focusedWorkspace
+          // window positions are logical pixels, monitor size isn't
+          readonly property real screenWidth: (monitor?.width ?? 1920) / (monitor?.scale ?? 1)
+          readonly property real screenHeight: (monitor?.height ?? 1080) / (monitor?.scale ?? 1)
+          readonly property real ratio: root.cellWidth / screenWidth
 
-        ClippingRectangle {
-          width: root.cellWidth
-          height: Math.round(cell.screenHeight * cell.ratio)
-          radius: 8
-          color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.08))
+          spacing: 6
 
-          MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPositionChanged: root.current = cell.index
-            onClicked: root.goTo(cell.modelData)
-          }
+          ClippingRectangle {
+            width: root.cellWidth
+            height: Math.round(cell.screenHeight * cell.ratio)
+            radius: 8
+            color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.08))
 
-          Repeater {
-            model: cell.workspace?.toplevels ?? null
+            MouseArea {
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onPositionChanged: root.current = cell.index
+              onClicked: root.goTo(cell.modelData)
+            }
 
-            Rectangle {
-              id: window
+            Item {
+              id: windows
 
-              required property HyprlandToplevel modelData
-              readonly property var info: modelData.lastIpcObject // empty until refresh() is done
-              readonly property var app: DesktopEntries.heuristicLookup(info.class ?? "")
+              anchors.fill: parent
 
-              visible: info.at !== undefined
-              x: ((info.at?.[0] ?? 0) - (cell.monitor?.x ?? 0)) * cell.ratio
-              y: ((info.at?.[1] ?? 0) - (cell.monitor?.y ?? 0)) * cell.ratio
-              // last used floating window on top
-              z: info.fullscreen ? 2000 : info.floating ? 1000 - info.focusHistoryID : 0
-              width: (info.size?.[0] ?? 0) * cell.ratio
-              height: (info.size?.[1] ?? 0) * cell.ratio
-              radius: 4
-              color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.2)) // until there's a picture
+              Repeater {
+                model: cell.workspace?.toplevels ?? null
 
-              // no live preview, too many windows
-              ScreencopyView {
-                anchors.fill: parent
-                captureSource: root.open || root.progress > 0 ? window.modelData.wayland : null
-              }
+                Rectangle {
+                  id: window
 
-              Rectangle {
-                anchors.centerIn: parent
-                width: Math.min(44, parent.width * 0.7, parent.height * 0.7)
-                height: width
-                radius: 10
-                color: Qt.alpha(Colors.surface, 0.85)
+                  required property HyprlandToplevel modelData
+                  readonly property var info: modelData.lastIpcObject // empty until refresh() is done
+                  readonly property var app: DesktopEntries.heuristicLookup(info.class ?? "")
 
-                AppIcon {
-                  anchors.centerIn: parent
-                  width: parent.width * 0.7
-                  height: width
-                  name: window.app?.name ?? window.info.class ?? ""
-                  icon: window.app?.icon ?? ""
+                  property bool dragged: false
+                  property point dragPosition
+
+                  parent: dragged ? dragLayer : windows
+                  visible: info.at !== undefined
+                  x: dragged ? dragPosition.x : ((info.at?.[0] ?? 0) - (cell.monitor?.x ?? 0)) * cell.ratio
+                  y: dragged ? dragPosition.y : ((info.at?.[1] ?? 0) - (cell.monitor?.y ?? 0)) * cell.ratio
+                  // last used floating window on top
+                  z: info.fullscreen ? 2000 : info.floating ? 1000 - info.focusHistoryID : 0
+                  width: (info.size?.[0] ?? 0) * cell.ratio
+                  height: (info.size?.[1] ?? 0) * cell.ratio
+                  radius: 4
+                  color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.2)) // until there's a picture
+
+                  // no live preview, too many windows
+                  ScreencopyView {
+                    id: picture
+
+                    anchors.fill: parent
+                    captureSource: root.open || root.progress > 0 ? window.modelData.wayland : null
+                  }
+
+                  // new picture when the size changes, but give the app time to redraw
+                  Timer {
+                    id: retakeTimer
+                    interval: 250
+                    onTriggered: {
+                      if (root.open) {
+                        picture.captureFrame();
+                      }
+                    }
+                  }
+
+                  onWidthChanged: retakeTimer.restart()
+                  onHeightChanged: retakeTimer.restart()
+
+                  Rectangle {
+                    anchors.centerIn: parent
+                    width: Math.min(44, parent.width * 0.7, parent.height * 0.7)
+                    height: width
+                    radius: 10
+                    color: Qt.alpha(Colors.surface, 0.85)
+
+                    AppIcon {
+                      anchors.centerIn: parent
+                      width: parent.width * 0.7
+                      height: width
+                      name: window.app?.name ?? window.info.class ?? ""
+                      icon: window.app?.icon ?? ""
+                    }
+                  }
+
+                  Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.width: windowArea.containsMouse ? 2 : 1
+                    border.color: windowArea.containsMouse ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.2)
+                  }
+
+                  MouseArea {
+                    id: windowArea
+
+                    property point start
+                    property var target: null
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: window.dragged ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                    onPressed: mouse => start = Qt.point(mouse.x, mouse.y)
+                    onPositionChanged: mouse => {
+                      if (!pressed) {
+                        root.current = cell.index;
+                        return;
+                      }
+
+                      // still a click
+                      if (!window.dragged && Math.hypot(mouse.x - start.x, mouse.y - start.y) < 8) {
+                        return;
+                      }
+
+                      const position = mapToItem(dragLayer, mouse.x, mouse.y);
+                      window.dragPosition = Qt.point(position.x - start.x, position.y - start.y);
+                      window.dragged = true;
+                      target = grid.childAt(position.x, position.y);
+                      root.current = (target ?? cell).index;
+                    }
+                    onReleased: {
+                      if (!window.dragged) {
+                        root.goToWindow(window.modelData);
+                      } else if (target && target !== cell) {
+                        root.moveWindow(window.modelData, target.modelData);
+                        returnTimer.start();
+                      } else {
+                        window.dragged = false;
+                      }
+                    }
+                    onCanceled: window.dragged = false
+
+                    // wait for hyprland to move it, or go back
+                    Timer {
+                      id: returnTimer
+                      interval: 500
+                      onTriggered: window.dragged = false
+                    }
+                  }
                 }
               }
+            }
 
-              Rectangle {
-                anchors.fill: parent
-                radius: parent.radius
-                color: "transparent"
-                border.width: windowArea.containsMouse ? 2 : 1
-                border.color: windowArea.containsMouse ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.2)
-              }
-
-              MouseArea {
-                id: windowArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPositionChanged: root.current = cell.index
-                onClicked: root.goToWindow(window.modelData)
-              }
+            Rectangle {
+              anchors.fill: parent
+              z: 3000
+              visible: root.current === cell.index
+              radius: 8
+              color: "transparent"
+              border.width: 2
+              border.color: Colors.primary
             }
           }
 
-          Rectangle {
-            anchors.fill: parent
-            z: 3000
-            visible: root.current === cell.index
-            radius: 8
-            color: "transparent"
-            border.width: 2
-            border.color: Colors.primary
+          StyledText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: cell.modelData.replace("special:", "")
+            color: cell.focused ? Colors.primary : Colors.surfaceText
+            font.bold: cell.focused
           }
         }
-
-        StyledText {
-          anchors.horizontalCenter: parent.horizontalCenter
-          text: cell.modelData.replace("special:", "")
-          color: cell.focused ? Colors.primary : Colors.surfaceText
-          font.bold: cell.focused
-        }
       }
+    }
+
+    // or the workspace cuts it off
+    Item {
+      id: dragLayer
+      anchors.fill: parent
     }
   }
 }

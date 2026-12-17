@@ -60,6 +60,7 @@ Item {
     active: root.interactive
     focus: true
     sourceComponent: LockDrawers {
+      focus: true
       lock: root.lock
       progress: root.shrink
       hasSides: root.sideWidth > 40

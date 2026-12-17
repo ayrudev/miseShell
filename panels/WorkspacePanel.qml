@@ -190,8 +190,10 @@ BarPanel {
                   ScreencopyView {
                     id: picture
 
+                    property bool startOver: false
+
                     anchors.fill: parent
-                    captureSource: root.open || root.progress > 0 ? window.modelData.wayland : null
+                    captureSource: !startOver && (root.open || root.progress > 0) ? window.modelData.wayland : null
                   }
 
                   // new picture when the size changes, but give the app time to redraw
@@ -199,8 +201,17 @@ BarPanel {
                     id: retakeTimer
                     interval: 250
                     onTriggered: {
-                      if (root.open) {
+                      if (!root.open) {
+                        return;
+                      }
+
+                      if (picture.hasContent) {
                         picture.captureFrame();
+                      } else {
+                        // fails while hyprland is still moving it, needs the source
+                        // again
+                        picture.startOver = true;
+                        picture.startOver = false;
                       }
                     }
                   }

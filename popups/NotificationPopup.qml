@@ -21,6 +21,17 @@ PanelWindow {
     item: panel
   }
 
+  // goes past the frame so there are no corners on that side
+  Shadow {
+    anchors {
+      fill: panel
+      topMargin: -root.cornerRadius
+      rightMargin: -root.cornerRadius
+    }
+    radius: panel.bottomLeftRadius
+    opacity: Math.min(1, panel.height / size)
+  }
+
   FrameCorner {
     anchors.right: panel.left
     y: Math.min(0, panel.height - height)

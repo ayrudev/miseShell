@@ -79,6 +79,27 @@ Item {
 
     // has to be in here, mouse areas block the hover of things behind them
 
+    // or it falls on the bar too
+    Item {
+      anchors {
+        fill: panel
+        topMargin: -shadow.size
+        leftMargin: -shadow.size
+      }
+      clip: true
+
+      Shadow {
+        id: shadow
+
+        x: size
+        y: size
+        width: panel.width + root.cornerRadius
+        height: panel.height + root.cornerRadius
+        radius: panel.radius
+        opacity: Math.min(1, panel.height / size)
+      }
+    }
+
     FrameCorner {
       anchors {
         right: panel.left

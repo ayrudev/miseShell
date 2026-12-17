@@ -48,6 +48,13 @@ Rectangle {
     onTriggered: root.waited = true
   }
 
+  Shadow {
+    anchors.fill: parent
+    z: -1
+    radius: root.radius
+    strength: 0.3
+  }
+
   // pointer, a rotated square
   Rectangle {
     x: root.parent.width / 2 - root.x - width / 2

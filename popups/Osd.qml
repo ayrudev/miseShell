@@ -25,8 +25,8 @@ PanelWindow {
 
   anchors.bottom: true
   exclusiveZone: 0 // reserve no space, but stay above the bar
-  implicitWidth: 240
-  implicitHeight: 60 // the popup, plus a gap of 20 below it
+  implicitWidth: 240 + 2 * shadow.size
+  implicitHeight: 60 + shadow.size // the popup, a gap of 20 below it, and its shadow
   color: "transparent"
   mask: Region {}
   visible: open || progress > 0 // stays until the popup has slid back in
@@ -56,9 +56,19 @@ PanelWindow {
     onTriggered: root.open = false
   }
 
+  Shadow {
+    id: shadow
+    anchors.fill: popup
+    radius: popup.radius
+    opacity: root.progress
+  }
+
   Rectangle {
-    y: root.height * (1 - root.progress)
-    width: root.width
+    id: popup
+
+    x: shadow.size
+    y: shadow.size + 60 * (1 - root.progress)
+    width: 240
     height: 40
     radius: height / 2
     color: Colors.surface

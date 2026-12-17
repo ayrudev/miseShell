@@ -9,6 +9,7 @@ import qs.panels
 import qs.popups
 import qs.quicksettings
 import qs.services
+import qs.widgets
 
 ShellRoot {
   id: root
@@ -102,6 +103,16 @@ ShellRoot {
 
       // radius is the outer corner, inner = radius - border.width
       radius: border.width + root.cornerRadius
+    }
+
+    Shadow {
+      anchors {
+        fill: parent
+        margins: root.frameThickness
+        bottomMargin: root.barHeight
+      }
+      inner: true
+      radius: root.cornerRadius
     }
 
     CornerButton {

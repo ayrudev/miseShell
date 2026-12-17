@@ -70,6 +70,18 @@ PanelWindow {
     }
   }
 
+  // goes past the frame so there are no corners on that side
+  Shadow {
+    anchors {
+      fill: panel
+      topMargin: root.atTop ? -root.cornerRadius : 0
+      bottomMargin: root.atTop ? 0 : -root.cornerRadius
+      rightMargin: root.atRight ? -root.cornerRadius : 0
+    }
+    radius: root.cornerRadius
+    opacity: Math.min(1, root.progress * panel.height / size) // none while it's hidden
+  }
+
   FrameCorner {
     visible: root.atRight
     anchors.right: parent.right

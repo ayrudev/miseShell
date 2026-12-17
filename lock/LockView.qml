@@ -63,6 +63,12 @@ Item {
     radius: border.width + root.lock.cornerRadius
   }
 
+  Shadow {
+    anchors.fill: opening
+    inner: true
+    radius: root.lock.cornerRadius
+  }
+
   Loader {
     anchors.fill: parent
     active: root.interactive

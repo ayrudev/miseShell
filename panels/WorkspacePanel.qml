@@ -175,12 +175,20 @@ BarPanel {
                 captureSource: root.open || root.progress > 0 ? window.modelData.wayland : null
               }
 
-              AppIcon {
+              Rectangle {
                 anchors.centerIn: parent
-                width: Math.min(32, parent.width * 0.6, parent.height * 0.6)
+                width: Math.min(44, parent.width * 0.7, parent.height * 0.7)
                 height: width
-                name: window.app?.name ?? window.info.class ?? ""
-                icon: window.app?.icon ?? ""
+                radius: 10
+                color: Qt.alpha(Colors.surface, 0.85)
+
+                AppIcon {
+                  anchors.centerIn: parent
+                  width: parent.width * 0.7
+                  height: width
+                  name: window.app?.name ?? window.info.class ?? ""
+                  icon: window.app?.icon ?? ""
+                }
               }
 
               Rectangle {

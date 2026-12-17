@@ -22,6 +22,8 @@ Scope {
   readonly property bool checking: pam.active
   property string error: ""
 
+  Component.onCompleted: Wallpaper.refresh() // to know which one it is
+
   signal started
   signal failed
 

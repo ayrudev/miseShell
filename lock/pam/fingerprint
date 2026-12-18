@@ -1,0 +1,4 @@
+# Only the finger, waiting for it as long as the screen is locked. A wrong finger doesn't
+# count as a wrong password, which would block you after three.
+auth    required pam_fprintd.so max-tries=-1 timeout=-1
+account required pam_permit.so

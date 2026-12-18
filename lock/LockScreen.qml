@@ -20,12 +20,14 @@ Scope {
   property real shrink: 0 // 1: the wallpaper is small and the drawers are out
 
   readonly property bool checking: pam.active
+  readonly property bool fingerprintReady: fingerprint.active && fingerprint.ready
   property string error: ""
 
   Component.onCompleted: Wallpaper.refresh() // to know which one it is
 
   signal started
   signal failed
+  signal fingerprintFailed
 
   function lock() {
     if (persistent.locked) {
@@ -60,6 +62,13 @@ Scope {
     pam.password = "";
     error = text;
     failed();
+  }
+
+  function unlock() {
+    pam.password = "";
+    error = "";
+    animate(shrinkAnimation, 0);
+    unlockTimer.restart();
   }
 
   function animate(animation, to) {
@@ -151,12 +160,60 @@ Scope {
     }
     onCompleted: result => {
       if (result === PamResult.Success) {
-        password = "";
-        root.animate(shrinkAnimation, 0);
-        unlockTimer.restart();
+        root.unlock();
       } else {
         // like too many tries
         root.fail(lastError || "Wrong password");
+      }
+    }
+  }
+
+  // pam only does one thing at a time, so the finger gets its own
+  PamContext {
+    id: fingerprint
+
+    readonly property bool wanted: persistent.locked && session.secure && !unlockTimer.running
+    property bool ready: false // false: no reader, or no saved finger
+    property int failures: 0
+
+    configDirectory: Quickshell.shellPath("lock/pam")
+    config: "fingerprint"
+    onWantedChanged: {
+      failures = 0;
+
+      if (!wanted) {
+        abort();
+      }
+    }
+    onActiveChanged: ready = false
+    onPamMessage: {
+      ready = true;
+      failures = 0;
+
+      // wrong finger or moved too fast
+      if (messageIsError) {
+        root.error = message;
+        root.fingerprintFailed();
+      }
+    }
+    onCompleted: result => {
+      if (result === PamResult.Success && wanted) {
+        pam.abort();
+        root.unlock();
+      } else {
+        failures++;
+      }
+    }
+  }
+
+  // start again if it stops, like after sleep. wait longer every time in case there's no
+  // reader
+  Timer {
+    interval: Math.min(30000, 250 * 2 ** fingerprint.failures)
+    running: fingerprint.wanted && !fingerprint.active
+    onTriggered: {
+      if (!fingerprint.start()) {
+        fingerprint.failures++;
       }
     }
   }

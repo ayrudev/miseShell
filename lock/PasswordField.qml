@@ -17,6 +17,10 @@ FocusScope {
       input.clear();
       shake.restart();
     }
+
+    function onFingerprintFailed() {
+      shake.restart(); // and keep what you typed
+    }
   }
 
   Rectangle {
@@ -94,7 +98,7 @@ FocusScope {
       StyledText {
         anchors.verticalCenter: parent.verticalCenter
         visible: input.text === ""
-        text: root.lock.error || "Password"
+        text: root.lock.error || (root.lock.fingerprintReady ? "Password or fingerprint" : "Password")
         textFormat: Text.PlainText
         color: root.lock.error ? Colors.error : Qt.alpha(Colors.surfaceText, 0.5)
       }

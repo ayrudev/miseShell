@@ -187,11 +187,11 @@ Scope {
     }
     onActiveChanged: ready = false
     onPamMessage: {
-      ready = true;
-      failures = 0;
-
-      // wrong finger or moved too fast
-      if (messageIsError) {
+      if (!messageIsError) {
+        ready = true;
+        failures = 0;
+      } else if (ready) {
+        // wrong finger or moved too fast
         root.error = message;
         root.fingerprintFailed();
       }

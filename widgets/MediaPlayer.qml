@@ -167,12 +167,13 @@ Column {
   Item {
     visible: root.length > 0
     width: parent.width
-    height: 34
+    height: 46
 
-    LevelSlider {
+    WaveSlider {
       id: slider
 
       width: parent.width
+      playing: root.active && (root.player?.isPlaying ?? false)
       enabled: root.player?.canSeek ?? false
       value: root.target >= 0 ? root.target : root.length > 0 ? (root.player?.position ?? 0) / root.length : 0
       onMoved: newValue => {

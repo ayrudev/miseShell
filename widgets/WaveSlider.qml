@@ -41,7 +41,7 @@ Item {
     const points = [];
     // the line has round ends, they stick out by 2
     const start = 2;
-    const end = playedWidth;
+    const end = playedWidth - handle.gap - 2;
 
     if (end <= start) {
       return [];
@@ -88,8 +88,8 @@ Item {
   // what's left of the song
   Rectangle {
     anchors.verticalCenter: parent.verticalCenter
-    x: root.playedWidth
-    width: root.width - x
+    x: root.playedWidth + handle.gap
+    width: Math.max(0, root.width - x)
     height: 4
     radius: 2
     color: Qt.alpha(Colors.surfaceText, 0.2)
@@ -113,20 +113,12 @@ Item {
     }
   }
 
-  Rectangle {
+  SliderHandle {
+    id: handle
+
     x: root.playedWidth - width / 2
     anchors.verticalCenter: parent.verticalCenter
-    width: 5
-    height: mouseArea.containsMouse || mouseArea.pressed ? 24 : 18
-    radius: width / 2
-    color: Colors.primary
-
-    Behavior on height {
-      NumberAnimation {
-        duration: 120
-        easing.type: Easing.OutCubic
-      }
-    }
+    grabbed: mouseArea.containsMouse || mouseArea.pressed
   }
 
   MouseArea {

@@ -92,8 +92,8 @@ PanelWindow {
         rightMargin: 12
         verticalCenter: parent.verticalCenter
       }
-      height: 6
-      radius: 3
+      height: 4
+      radius: 2
       color: Qt.alpha(Colors.surfaceText, 0.2)
 
       Rectangle {

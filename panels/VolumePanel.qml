@@ -111,7 +111,8 @@ BarPanel {
     LevelSlider {
       width: parent.width
       value: volumeRow.audio?.volume ?? 0
-      barColor: volumeRow.muted ? Qt.alpha(Colors.surfaceText, 0.4) : Colors.primary
+      // not see-through, or the line shows behind the handle
+      barColor: volumeRow.muted ? Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.4)) : Colors.primary
       onMoved: newValue => {
         if (volumeRow.audio) {
           volumeRow.audio.volume = newValue;

@@ -17,38 +17,31 @@ Item {
   implicitHeight: 16 // taller than the bar, so it's easy to grab
 
   Rectangle {
-    anchors {
-      left: parent.left
-      right: parent.right
-      verticalCenter: parent.verticalCenter
-    }
-    height: 6
-    radius: 3
-    color: Qt.alpha(Colors.surfaceText, 0.2)
-
-    Rectangle {
-      width: parent.width * Math.min(1, root.value)
-      height: parent.height
-      radius: parent.radius
-      color: root.barColor
-    }
+    anchors.verticalCenter: parent.verticalCenter
+    width: Math.max(0, handle.middle - handle.gap)
+    height: 4
+    radius: 2
+    color: root.barColor
   }
 
   Rectangle {
-    x: root.width * Math.min(1, root.value) - width / 2
     anchors.verticalCenter: parent.verticalCenter
-    width: 14
-    height: 14
-    radius: width / 2
-    color: root.barColor
-    scale: mouseArea.containsMouse || mouseArea.pressed ? 1 : 0
+    x: handle.middle + handle.gap
+    width: Math.max(0, root.width - x)
+    height: 4
+    radius: 2
+    color: Qt.alpha(Colors.surfaceText, 0.2)
+  }
 
-    Behavior on scale {
-      NumberAnimation {
-        duration: 120
-        easing.type: Easing.OutCubic
-      }
-    }
+  SliderHandle {
+    id: handle
+
+    readonly property real middle: root.width * Math.min(1, root.value)
+
+    x: middle - width / 2
+    anchors.verticalCenter: parent.verticalCenter
+    color: root.barColor
+    grabbed: mouseArea.containsMouse || mouseArea.pressed
   }
 
   MouseArea {

@@ -20,11 +20,12 @@ PanelWindow {
   property point start
   property point mouse: Qt.point(-1, -1)
 
+  // rounded, because grim only takes whole numbers
   readonly property rect dragged: {
-    const left = snap(Math.max(0, Math.min(start.x, mouse.x)));
-    const top = snap(Math.max(0, Math.min(start.y, mouse.y)));
-    const right = snap(Math.min(width, Math.max(start.x, mouse.x)));
-    const bottom = snap(Math.min(height, Math.max(start.y, mouse.y)));
+    const left = Math.round(Math.max(0, Math.min(start.x, mouse.x)));
+    const top = Math.round(Math.max(0, Math.min(start.y, mouse.y)));
+    const right = Math.round(Math.min(width, Math.max(start.x, mouse.x)));
+    const bottom = Math.round(Math.min(height, Math.max(start.y, mouse.y)));
     return Qt.rect(left, top, right - left, bottom - top);
   }
 
@@ -81,11 +82,6 @@ PanelWindow {
       mouse = Qt.point(-1, -1);
       keys.forceActiveFocus();
     }
-  }
-
-  // to whole pixels of the screen, or the edges get blurry
-  function snap(value) {
-    return Math.round(value * scale) / scale;
   }
 
   ScreencopyView {

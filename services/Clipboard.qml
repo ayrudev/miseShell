@@ -38,6 +38,17 @@ Singleton {
     remover.exec(["sh", "-c", 'echo "$1" | cliphist delete; rm -f "$PICTURES/$1"', "sh", entry.id]);
   }
 
+  // only if it's still the newest one, or something copied after it would be gone
+  function removePicture(size) {
+    remover.exec(["sh", "-c", `
+      command -v cliphist > /dev/null || exec wl-copy --clear
+      newest=$(cliphist list | head -n 1)
+      case "$newest" in
+        *" png $1 ]]") printf '%s' "$newest" | cliphist delete && wl-copy --clear ;;
+      esac
+    `, "sh", size]);
+  }
+
   function clear() {
     entries = [];
     remover.exec(["sh", "-c", 'cliphist wipe; rm -rf "$PICTURES"']);

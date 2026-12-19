@@ -8,6 +8,7 @@ import qs.lock
 import qs.panels
 import qs.popups
 import qs.quicksettings
+import qs.screenshot
 import qs.services
 import qs.widgets
 
@@ -331,11 +332,19 @@ ShellRoot {
     cornerRadius: root.cornerRadius
   }
 
+  Screenshot {
+    id: screenshot
+    cornerRadius: root.cornerRadius
+  }
+
   LockScreen {
     frameThickness: root.frameThickness
     barHeight: root.barHeight
     cornerRadius: root.cornerRadius
     battery: battery
-    onStarted: root.panels.forEach(panel => panel.open = false)
+    onStarted: {
+      root.panels.forEach(panel => panel.open = false);
+      screenshot.cancel();
+    }
   }
 }

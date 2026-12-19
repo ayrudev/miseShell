@@ -8,6 +8,7 @@ Item {
 
   property bool atTop: false
   property bool atBottom: false
+  property bool atLeft: false
   property bool atRight: false
 
   anchors.fill: parent
@@ -24,6 +25,13 @@ Item {
     anchors.bottom: parent.bottom
     width: parent.width
     height: 1
+    color: Colors.surface
+  }
+
+  Rectangle {
+    visible: root.atLeft
+    width: 1
+    height: parent.height
     color: Colors.surface
   }
 

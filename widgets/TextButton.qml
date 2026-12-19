@@ -5,22 +5,35 @@ Rectangle {
   id: root
 
   required property string text
+  property string icon: ""
   property bool selected: false
   property color textColor: selected ? Colors.surface : Colors.surfaceText
 
   signal clicked
 
-  width: label.width + 16
+  width: content.width + 16
   height: 28
   radius: 5
   color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
 
-  StyledText {
-    id: label
+  Row {
+    id: content
 
     anchors.centerIn: parent
-    text: root.text
-    color: root.textColor
+    spacing: 6
+
+    Icon {
+      anchors.verticalCenter: parent.verticalCenter
+      visible: root.icon !== ""
+      name: root.icon
+      color: root.textColor
+    }
+
+    StyledText {
+      anchors.verticalCenter: parent.verticalCenter
+      text: root.text
+      color: root.textColor
+    }
   }
 
   MouseArea {

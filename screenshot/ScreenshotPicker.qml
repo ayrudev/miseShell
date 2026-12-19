@@ -14,7 +14,7 @@ PanelWindow {
   required property int cornerRadius
 
   readonly property bool choosing: stage === "choosing" && picture.hasContent
-  readonly property real scale: screen?.devicePixelRatio ?? 1
+  readonly property real scale: devicePixelRatio // the screen's one is rounded up
 
   property bool dragging: false
   property point start
@@ -104,6 +104,7 @@ PanelWindow {
       acceptedButtons: Qt.LeftButton | Qt.RightButton
       hoverEnabled: true
       cursorShape: Qt.CrossCursor
+      onEntered: root.mouse = Qt.point(mouseX, mouseY) // it may not move at all
       onPressed: event => {
         if (event.button === Qt.RightButton) {
           root.canceled();
@@ -111,6 +112,7 @@ PanelWindow {
         }
 
         root.start = Qt.point(event.x, event.y);
+        root.mouse = root.start;
       }
       onPositionChanged: event => {
         root.mouse = Qt.point(event.x, event.y);

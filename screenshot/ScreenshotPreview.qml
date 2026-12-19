@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import qs.services
 import qs.widgets
@@ -11,6 +12,7 @@ PanelWindow {
   property bool open: false
   property string path: "" // empty: it didn't work
   property bool saved: false
+  property string message: ""
 
   property real progress: open && backingWindowVisible && picture.status !== Image.Loading ? 1 : 0
   Behavior on progress {
@@ -38,18 +40,25 @@ PanelWindow {
   function show(newPath) {
     path = newPath;
     saved = false;
+    message = path ? "Copied" : "Couldn't take the screenshot";
     open = true;
   }
 
   function save() {
-    Quickshell.execDetached(["sh", "-c", 'mkdir -p ~/Pictures/screenshots && cp "$1" ~/Pictures/screenshots/', "sh", path]);
-    saved = true;
+    saver.exec(["sh", "-c", 'mkdir -p ~/Pictures/screenshots && cp "$1" ~/Pictures/screenshots/', "sh", path]);
   }
 
   function remove() {
-    Clipboard.removePicture(`${picture.size.width}x${picture.size.height}`);
-    Quickshell.execDetached(["rm", "-f", path]);
+    Clipboard.removePicture(`${picture.size.width}x${picture.size.height}`, path);
     open = false;
+  }
+
+  Process {
+    id: saver
+    onExited: exitCode => {
+      root.saved = exitCode === 0;
+      root.message = root.saved ? "Saved in Pictures/screenshots" : "Couldn't save it";
+    }
   }
 
   Timer {
@@ -134,7 +143,7 @@ PanelWindow {
       StyledText {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: !root.path ? "Couldn't take the screenshot" : root.saved ? "Saved in Pictures/screenshots" : "Copied"
+        text: root.message
       }
 
       Row {

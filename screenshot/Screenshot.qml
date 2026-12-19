@@ -66,6 +66,35 @@ Scope {
     grimTimer.start();
   }
 
+  // when the monitor is unplugged, its windows are gone but the stage would stay
+  Connections {
+    target: Quickshell
+
+    function onScreensChanged() {
+      if (root.stage === "idle" || Quickshell.screens.length === 0 || Quickshell.screens.includes(root.screen)) {
+        return;
+      }
+
+      if (root.stage === "editing") {
+        // open it again on another one, the drawings are still there
+        root.stage = "idle";
+        root.screen = Quickshell.screens[0];
+        reopenTimer.start();
+      } else {
+        root.stage = "idle";
+        countdownTimer.stop();
+        hideTimer.stop();
+        grimTimer.stop();
+      }
+    }
+  }
+
+  Timer {
+    id: reopenTimer
+    interval: 100
+    onTriggered: root.stage = "editing"
+  }
+
   IpcHandler {
     target: "screenshot"
 
@@ -173,8 +202,7 @@ Scope {
       result = null; // or it stays in memory
 
       if (saved) {
-        Quickshell.execDetached(["rm", "-f", editor.path]);
-        Clipboard.replacePicture(size, path);
+        Clipboard.replacePicture(size, editor.path, path);
       }
 
       preview.show(saved ? path : "");

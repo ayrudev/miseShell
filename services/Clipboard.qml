@@ -16,12 +16,16 @@ Singleton {
       PICTURES: `${folder}/pictures`
     })
 
-  // $1: size, like 800x600
+  // also deletes the file. $1: size, like 800x600, $2: path
   readonly property string removeScript: `
-    newest=$(cliphist list 2> /dev/null | head -n 1)
-    case "$newest" in
-      *" png $1 ]]") printf '%s' "$newest" | cliphist delete && wl-copy --clear ;;
-    esac`
+    for id in $(cliphist list 2> /dev/null | grep -F " png $1 ]]" | cut -f 1); do
+      if cliphist decode "$id" | cmp -s - "$2"; then
+        echo "$id" | cliphist delete
+        rm -f "$PICTURES/$id"
+      fi
+    done
+    wl-paste --type image/png 2> /dev/null | cmp -s - "$2" && wl-copy --clear
+    rm -f "$2"`
 
   property bool installed: true
   property var entries: [] // newest first: { id, text, picture }. The picture is a path or empty
@@ -45,14 +49,14 @@ Singleton {
     remover.exec(["sh", "-c", 'echo "$1" | cliphist delete; rm -f "$PICTURES/$1"', "sh", entry.id]);
   }
 
-  // only if it's still the newest one, or something copied after it would be gone
-  function removePicture(size) {
-    remover.exec(["sh", "-c", removeScript, "sh", size]);
+  // the exact same picture, wherever it is in the history
+  function removePicture(size, path) {
+    remover.exec(["sh", "-c", removeScript, "sh", size, path]);
   }
 
   // so the one without the edits isn't in the history either
-  function replacePicture(size, path) {
-    remover.exec(["sh", "-c", `${removeScript}; wl-copy --type image/png < "$2"`, "sh", size, path]);
+  function replacePicture(size, path, newPath) {
+    remover.exec(["sh", "-c", `${removeScript}; wl-copy --type image/png < "$3"`, "sh", size, path, newPath]);
   }
 
   function clear() {

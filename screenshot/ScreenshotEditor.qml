@@ -18,7 +18,7 @@ PanelWindow {
   property var marks: []
   property var current: null // the one being drawn
 
-  readonly property real scale: screen?.devicePixelRatio ?? 1
+  readonly property real scale: devicePixelRatio // the screen's one is rounded up
   readonly property size pictureSize: Qt.size(image.implicitWidth, image.implicitHeight)
   // small ones are shown up to twice as big
   readonly property real zoom: Math.min(2 / scale, (width - 80) / pictureSize.width, (height - toolbar.height - 80) / pictureSize.height)

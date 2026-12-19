@@ -2,13 +2,14 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
+import qs.services
 
 Scope {
   id: root
 
   required property int cornerRadius
 
-  // idle -> (waiting) -> choosing -> taking -> idle
+  // idle -> (waiting) -> choosing -> taking -> idle, and sometimes editing after that
   property string stage: "idle"
   property int countdown: 0
   property ShellScreen screen: null
@@ -43,8 +44,8 @@ Scope {
   }
 
   function cancel() {
-    // too late once grim is running
-    if (stage === "taking") {
+    // too late once grim is running, and don't lose the drawings
+    if (stage === "taking" || stage === "editing") {
       return;
     }
 
@@ -53,11 +54,14 @@ Scope {
     stage = "idle";
   }
 
+  function newPath() {
+    return `${folder}/${Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")}.png`;
+  }
+
   // area is in logical pixels, from the corner of the screen
   function take(area) {
     stage = "taking";
-    const name = Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
-    grim.path = `${folder}/${name}.png`;
+    grim.path = newPath();
     grim.area = `${screen.x + area.x},${screen.y + area.y} ${area.width}x${area.height}`;
     grimTimer.start();
   }
@@ -135,5 +139,45 @@ Scope {
     id: preview
     screen: root.screen
     cornerRadius: root.cornerRadius
+    onEdited: {
+      root.stage = "editing";
+      editor.edit(path);
+    }
+  }
+
+  ScreenshotEditor {
+    id: editor
+    screen: root.screen
+    open: root.stage === "editing"
+    cornerRadius: root.cornerRadius
+    onCanceled: root.stage = "idle"
+    onDone: (result, size) => {
+      root.stage = "idle";
+      saveTimer.result = result;
+      saveTimer.size = size;
+      saveTimer.start();
+    }
+  }
+
+  // saving a big one takes half a second, so let the editor close first
+  Timer {
+    id: saveTimer
+
+    property var result: null
+    property string size
+
+    interval: 50
+    onTriggered: {
+      const path = root.newPath();
+      const saved = result.saveToFile(path);
+      result = null; // or it stays in memory
+
+      if (saved) {
+        Quickshell.execDetached(["rm", "-f", editor.path]);
+        Clipboard.replacePicture(size, path);
+      }
+
+      preview.show(saved ? path : "");
+    }
   }
 }

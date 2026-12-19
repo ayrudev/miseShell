@@ -66,7 +66,7 @@ PanelWindow {
   }
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
-  visible: stage !== "idle"
+  visible: ["waiting", "choosing", "taking"].includes(stage)
 
   // menus close when they lose the keyboard, so only take it after the picture
   WlrLayershell.keyboardFocus: choosing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

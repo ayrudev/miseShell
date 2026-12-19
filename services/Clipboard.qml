@@ -16,6 +16,13 @@ Singleton {
       PICTURES: `${folder}/pictures`
     })
 
+  // $1: size, like 800x600
+  readonly property string removeScript: `
+    newest=$(cliphist list 2> /dev/null | head -n 1)
+    case "$newest" in
+      *" png $1 ]]") printf '%s' "$newest" | cliphist delete && wl-copy --clear ;;
+    esac`
+
   property bool installed: true
   property var entries: [] // newest first: { id, text, picture }. The picture is a path or empty
 
@@ -40,13 +47,12 @@ Singleton {
 
   // only if it's still the newest one, or something copied after it would be gone
   function removePicture(size) {
-    remover.exec(["sh", "-c", `
-      command -v cliphist > /dev/null || exec wl-copy --clear
-      newest=$(cliphist list | head -n 1)
-      case "$newest" in
-        *" png $1 ]]") printf '%s' "$newest" | cliphist delete && wl-copy --clear ;;
-      esac
-    `, "sh", size]);
+    remover.exec(["sh", "-c", removeScript, "sh", size]);
+  }
+
+  // so the one without the edits isn't in the history either
+  function replacePicture(size, path) {
+    remover.exec(["sh", "-c", `${removeScript}; wl-copy --type image/png < "$2"`, "sh", size, path]);
   }
 
   function clear() {

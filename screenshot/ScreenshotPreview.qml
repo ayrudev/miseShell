@@ -33,6 +33,8 @@ PanelWindow {
     item: panel
   }
 
+  signal edited
+
   function show(newPath) {
     path = newPath;
     saved = false;
@@ -144,6 +146,15 @@ PanelWindow {
           icon: "floppy-disk"
           text: "Save"
           onClicked: root.save()
+        }
+
+        TextButton {
+          icon: "pencil-simple"
+          text: "Edit"
+          onClicked: {
+            root.open = false;
+            root.edited();
+          }
         }
 
         TextButton {

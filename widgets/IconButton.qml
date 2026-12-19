@@ -22,7 +22,7 @@ Rectangle {
 
   MouseArea {
     anchors.fill: parent
-    cursorShape: Qt.PointingHandCursor
+    cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor // it keeps the hand while disabled
     onClicked: root.clicked()
   }
 }

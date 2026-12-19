@@ -228,7 +228,7 @@ Item {
         MouseArea {
           anchors.fill: parent
           enabled: !deviceRow.busy && !deviceRow.renaming
-          cursorShape: Qt.PointingHandCursor
+          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
           acceptedButtons: Qt.LeftButton | Qt.RightButton
           onClicked: mouse => {
             if (mouse.button === Qt.LeftButton) {

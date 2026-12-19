@@ -109,7 +109,7 @@ BarPanel {
       MouseArea {
         anchors.fill: parent
         anchors.margins: -4 // a bit bigger than the icon, so it's easy to hit
-        enabled: sliderRow.clickable
+        visible: sliderRow.clickable // with enabled it keeps the hand cursor
         cursorShape: Qt.PointingHandCursor
         onClicked: sliderRow.iconClicked()
       }

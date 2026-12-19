@@ -168,11 +168,20 @@ Scope {
     }
   }
 
+  // the reader turns itself off after scanning for about 3 minutes, so only scan when
+  // someone is there. any key or mouse movement starts it again
+  IdleMonitor {
+    id: idle
+    enabled: persistent.locked
+    timeout: 60
+    respectInhibitors: false // a playing video shouldn't keep it on
+  }
+
   // pam only does one thing at a time, so the finger gets its own
   PamContext {
     id: fingerprint
 
-    readonly property bool wanted: persistent.locked && session.secure && !unlockTimer.running
+    readonly property bool wanted: persistent.locked && session.secure && !unlockTimer.running && !idle.isIdle
     property bool ready: false // false: no reader, or no saved finger
     property int failures: 0
 
@@ -189,7 +198,6 @@ Scope {
     onPamMessage: {
       if (!messageIsError) {
         ready = true;
-        failures = 0;
       } else if (ready) {
         // wrong finger or moved too fast
         root.error = message;

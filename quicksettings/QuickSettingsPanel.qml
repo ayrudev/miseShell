@@ -51,6 +51,41 @@ BarPanel {
     }
   }
 
+  function toggleBluetooth() {
+    if (adapter.state === BluetoothAdapterState.Blocked) {
+      unblocker.running = true;
+    } else {
+      adapter.enabled = !adapter.enabled;
+    }
+  }
+
+  // quickshell can't turn it on while rfkill blocks it, like in airplane mode
+  Process {
+    id: unblocker
+
+    property bool waiting: false
+
+    command: ["rfkill", "unblock", "bluetooth"]
+    onStarted: waiting = true
+    onExited: exitCode => {
+      if (exitCode !== 0) {
+        waiting = false;
+      }
+    }
+  }
+
+  // it takes a moment until bluez notices
+  Connections {
+    target: root.adapter
+
+    function onStateChanged() {
+      if (unblocker.waiting && root.adapter.state !== BluetoothAdapterState.Blocked) {
+        unblocker.waiting = false;
+        root.adapter.enabled = true;
+      }
+    }
+  }
+
   IpcHandler {
     target: "quickSettings"
 
@@ -176,7 +211,7 @@ BarPanel {
         detail: root.bluetoothDetail
         hasPage: true
         checked: root.adapter?.enabled ?? false
-        onClicked: root.adapter.enabled = !root.adapter.enabled
+        onClicked: root.toggleBluetooth()
         onArrowClicked: root.page = "bluetooth"
       }
     }

@@ -283,7 +283,7 @@ ShellRoot {
     cornerRadius: root.cornerRadius
   }
 
-  PinentryPanel {
+  PasswordPanel {
     bar: barWindow
     cornerRadius: root.cornerRadius
   }
@@ -340,6 +340,12 @@ ShellRoot {
   Screenshot {
     id: screenshot
     cornerRadius: root.cornerRadius
+  }
+
+  Binding {
+    target: Polkit
+    property: "locked"
+    value: lockScreen.locked
   }
 
   Binding {

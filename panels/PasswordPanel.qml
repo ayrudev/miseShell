@@ -6,7 +6,10 @@ import qs.widgets
 BarPanel {
   id: root
 
-  readonly property var request: Pinentry.request
+  // Pinentry or Polkit. stays on one until it's done, or you'd type into the wrong one
+  property var service: Pinentry
+  readonly property var request: service.request
+  readonly property bool checking: service === Polkit && Polkit.checking
   readonly property bool typing: request?.type === "pin"
   readonly property bool repeating: typing && request.repeat !== undefined
   property var shown: ({}) // the last request, or it would be empty while it slides back in
@@ -15,7 +18,7 @@ BarPanel {
   panelWidth: 380
   atTop: true
   modal: true
-  open: request !== null
+  open: request !== null || checking
   WlrLayershell.layer: WlrLayer.Overlay // over fullscreen windows too
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
@@ -41,6 +44,33 @@ BarPanel {
     return (text ?? fallback).replace(/_(.)/, "$1");
   }
 
+  function pickService() {
+    const other = service === Pinentry ? Polkit : Pinentry;
+
+    if (!open && other.request) {
+      service = other;
+    }
+  }
+
+  onOpenChanged: Qt.callLater(pickService)
+  Component.onCompleted: pickService() // could be waiting already
+
+  Connections {
+    target: Pinentry
+
+    function onRequestChanged() {
+      Qt.callLater(root.pickService);
+    }
+  }
+
+  Connections {
+    target: Polkit
+
+    function onRequestChanged() {
+      Qt.callLater(root.pickService);
+    }
+  }
+
   function accept() {
     if (!request) {
       return;
@@ -54,15 +84,16 @@ BarPanel {
       return;
     }
 
-    Pinentry.answer({
+    error = "";
+    root.service.answer({
       answer: "ok",
       pin: pinField.text
     });
   }
 
   function cancel() {
-    if (request) {
-      Pinentry.answer({
+    if (open) {
+      root.service.answer({
         answer: "cancel"
       });
     }
@@ -73,6 +104,7 @@ BarPanel {
 
     property alias text: input.text
     property string placeholder
+    property bool echo: false // show what you type
 
     signal accepted
 
@@ -95,7 +127,8 @@ BarPanel {
         leftMargin: 12
         rightMargin: 12
       }
-      echoMode: TextInput.Password
+      echoMode: field.echo ? TextInput.Normal : TextInput.Password
+      readOnly: root.checking
       passwordCharacter: "●"
       passwordMaskDelay: 0
       verticalAlignment: TextInput.AlignVCenter
@@ -162,7 +195,7 @@ BarPanel {
 
         Icon {
           id: keyIcon
-          name: "key"
+          name: root.shown.icon ?? "key"
           size: 24
           color: Colors.primary
         }
@@ -205,7 +238,8 @@ BarPanel {
       Field {
         id: pinField
         visible: root.shown.type === "pin"
-        placeholder: root.label(root.shown.prompt, "PIN").replace(/:$/, "")
+        placeholder: root.checking ? "Checking..." : root.label(root.shown.prompt, "PIN").replace(/: *$/, "")
+        echo: root.shown.echo ?? false
         onAccepted: {
           if (root.repeating && repeatField.text === "") {
             repeatField.forceActiveFocus();
@@ -240,7 +274,7 @@ BarPanel {
         TextButton {
           visible: root.shown.type === "confirm" && root.shown.notOk !== undefined
           text: root.label(root.shown.notOk, "No")
-          onClicked: Pinentry.answer({
+          onClicked: root.service.answer({
             answer: "notOk"
           })
         }

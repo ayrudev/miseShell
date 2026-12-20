@@ -283,6 +283,11 @@ ShellRoot {
     cornerRadius: root.cornerRadius
   }
 
+  PinentryPanel {
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+  }
+
   PowerMenu {
     id: powerMenu
     bar: barWindow
@@ -337,7 +342,14 @@ ShellRoot {
     cornerRadius: root.cornerRadius
   }
 
+  Binding {
+    target: Pinentry
+    property: "locked"
+    value: lockScreen.locked
+  }
+
   LockScreen {
+    id: lockScreen
     frameThickness: root.frameThickness
     barHeight: root.barHeight
     cornerRadius: root.cornerRadius

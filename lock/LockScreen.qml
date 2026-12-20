@@ -19,6 +19,7 @@ Scope {
   property real cover: 0 // 1: the wallpaper covers the windows
   property real shrink: 0 // 1: the wallpaper is small and the drawers are out
 
+  readonly property bool locked: persistent.locked
   readonly property bool checking: pam.active
   readonly property bool fingerprintReady: fingerprint.active && fingerprint.ready
   property string error: ""

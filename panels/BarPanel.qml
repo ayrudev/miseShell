@@ -17,6 +17,7 @@ PanelWindow {
   property bool atTop: false
 
   property bool open: false
+  property bool modal: false // clicking somewhere else doesn't close it
 
   // children go in the column
   default property alias contents: column.data
@@ -50,7 +51,7 @@ PanelWindow {
 
   HyprlandFocusGrab {
     windows: barTimer.done ? [root, root.bar] : [root]
-    active: root.open
+    active: root.open && !root.modal
     onCleared: root.open = false
   }
 

@@ -264,6 +264,15 @@ BarPanel {
         onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
       }
     }
+
+    ToggleButton {
+      width: parent.width
+      icon: "localsend"
+      text: "LocalSend"
+      detail: LocalSend.error || (LocalSend.name ? `Visible as ${LocalSend.name}` : "")
+      checked: LocalSend.enabled
+      onClicked: LocalSend.enabled = !LocalSend.enabled
+    }
   }
 
   WifiPage {

@@ -211,6 +211,11 @@ ShellRoot {
           anchors.verticalCenter: parent.verticalCenter
         }
 
+        Camera {
+          quiet: root.panelOpen
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
         Microphone {
           quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter

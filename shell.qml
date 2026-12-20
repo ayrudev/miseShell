@@ -303,6 +303,11 @@ ShellRoot {
     wifiName: quickSettings.wifi?.name ?? ""
   }
 
+  TouchPanel {
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+  }
+
   VolumePanel {
     id: volumePanel
     bar: barWindow

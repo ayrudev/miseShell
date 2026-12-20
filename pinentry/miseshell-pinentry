@@ -1,7 +1,8 @@
 #!/usr/bin/python3 -IS
 # gpg-agent starts this when it needs a pin. miseShell shows the window, this only passes
 # things on. when the shell can't, it's the gnome one like before
-import json, os, pathlib, re, signal, socket, sys
+# with --watch-touch it tells the shell when the yubikey is waiting for a touch
+import ctypes, json, os, pathlib, re, select, signal, socket, subprocess, sys, time
 from urllib.parse import unquote
 
 FALLBACK = "/usr/bin/pinentry-gnome3"
@@ -53,9 +54,17 @@ def arguments(pid):
         return file.read().split("\0")[:-1]
 
 
-def parent(pid):
+def status(pid):
     with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as file:
-        return int(file.read().rpartition(")")[2].split()[1]) # the name before it can have spaces
+        return file.read().rpartition(")")[2].split() # the name before it can have spaces
+
+
+def parent(pid):
+    return int(status(pid)[1])
+
+
+def started(pid):
+    return int(status(pid)[19])
 
 
 # "commit" from: git -C folder -c name=value commit -m text
@@ -144,6 +153,102 @@ def reason(pid):
     return f"Asked by {name}"
 
 
+# the program that needs the key now, or at least the last one that was started
+def newest_reason():
+    found = []
+
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.path.basename(arguments(pid)[0]) in ("gpg", "gpg2", "ssh", "ssh-keygen"):
+                found.append((started(pid), int(pid)))
+        except (OSError, IndexError): # it's gone, or has no arguments
+            pass
+
+    try:
+        return reason(max(found)[1])
+    except (OSError, ValueError, IndexError):
+        return ""
+
+
+# the key never says that it's waiting. but it does one thing at a time, so if even a
+# simple question gets no answer, it's busy with a signature
+def wait_while_busy(agent_socket):
+    with socket.socket(socket.AF_UNIX) as agent:
+        agent.connect(agent_socket)
+        buffer = b""
+        busy = False
+
+        def read_line():
+            nonlocal buffer, busy
+
+            while b"\n" not in buffer:
+                if not busy and not select.select([agent], [], [], 0.2)[0]:
+                    busy = True
+                    print(json.dumps({"waiting": True, "reason": newest_reason()}), flush=True)
+
+                data = agent.recv(4096)
+
+                if not data:
+                    return b"ERR"
+
+                buffer += data
+
+            line, _, buffer = buffer.partition(b"\n")
+            return line
+
+        def ask(question):
+            agent.sendall(question + b"\n")
+
+            while not (line := read_line()).startswith((b"OK", b"ERR")):
+                pass
+
+            return line.startswith(b"OK")
+
+        read_line() # hello
+
+        # it would start scdaemon otherwise, and nobody else could use the key
+        if ask(b"GETINFO scd_running"):
+            ask(b"SCD SERIALNO")
+
+        if busy:
+            print(json.dumps({"waiting": False}), flush=True)
+
+        return busy
+
+
+def watch_touch():
+    home = pathlib.Path(os.environ.get("GNUPGHOME", "~/.gnupg")).expanduser()
+    keys = home / "private-keys-v1.d"
+
+    # "shadowed" ones are on a card
+    if not any("shadowed-private-key" in key.read_text(errors="replace") for key in keys.glob("*.key")):
+        return
+
+    agent_socket = subprocess.run(["gpgconf", "--list-dirs", "agent-socket"], capture_output=True, text=True).stdout.strip()
+    libc = ctypes.CDLL(None)
+    IN_OPEN = 0x20
+    opened = libc.inotify_init()
+    libc.inotify_add_watch(opened, os.fsencode(keys), IN_OPEN)
+    until = 0
+
+    # gpg-agent opens the key's file before it uses the key, the rest comes a bit later
+    while True:
+        ready = select.select([opened, sys.stdin], [], [], 0.3 if time.monotonic() < until else None)[0]
+
+        if sys.stdin in ready: # the shell is gone
+            return
+
+        if opened in ready:
+            os.read(opened, 65536)
+            until = time.monotonic() + 3
+
+        try:
+            if wait_while_busy(agent_socket):
+                until = time.monotonic() + 3 # there could be more
+        except OSError: # no gpg-agent
+            pass
+
+
 def main():
     signal.signal(signal.SIGINT, signal.SIG_DFL) # how gpg-agent stops it
     shell = connect()
@@ -200,4 +305,7 @@ def main():
             reply("OK") # OPTION and the ones that don't matter here
 
 
-main()
+if sys.argv[1:] == ["--watch-touch"]:
+    watch_touch()
+else:
+    main()

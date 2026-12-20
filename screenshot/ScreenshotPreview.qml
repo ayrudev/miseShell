@@ -11,6 +11,7 @@ PanelWindow {
 
   property bool open: false
   property string path: "" // empty: it didn't work
+  property string pickedColor: "" // when it's a color and not a picture
   property bool saved: false
   property string message: ""
 
@@ -39,8 +40,17 @@ PanelWindow {
 
   function show(newPath) {
     path = newPath;
+    pickedColor = "";
     saved = false;
     message = path ? "Copied" : "Couldn't take the screenshot";
+    open = true;
+  }
+
+  function showColor(newColor) {
+    path = "";
+    pickedColor = newColor;
+    saved = false;
+    message = newColor ? `Copied ${newColor}` : "Couldn't get the color";
     open = true;
   }
 
@@ -138,6 +148,16 @@ PanelWindow {
             size = sourceSize;
           }
         }
+      }
+
+      Rectangle {
+        visible: root.pickedColor !== ""
+        width: parent.width
+        height: 60
+        radius: 8
+        color: root.pickedColor || "transparent"
+        border.width: 1
+        border.color: Qt.alpha(Colors.surfaceText, 0.2)
       }
 
       StyledText {

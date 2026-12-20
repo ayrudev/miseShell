@@ -16,6 +16,7 @@ PanelWindow {
   readonly property bool choosing: stage === "choosing" && picture.hasContent
   readonly property real scale: devicePixelRatio // the screen's one is rounded up
 
+  property bool pickingColor: false
   property bool dragging: false
   property point start
   property point mouse: Qt.point(-1, -1)
@@ -51,12 +52,28 @@ PanelWindow {
     });
   }
   readonly property var hovered: windows.find(w => mouse.x >= w.x && mouse.x < w.x + w.width && mouse.y >= w.y && mouse.y < w.y + w.height) ?? null
-  readonly property rect selection: dragging ? dragged : hovered ?? Qt.rect(0, 0, 0, 0)
+  readonly property rect selection: dragging ? dragged : pickingColor ? Qt.rect(0, 0, 0, 0) : hovered ?? Qt.rect(0, 0, 0, 0)
   readonly property bool selected: selection.width > 0 && selection.height > 0
+  readonly property point pixel: Qt.point(Math.floor(mouse.x * scale), Math.floor(mouse.y * scale)) // under the mouse
 
   signal taken(rect area)
+  signal colorPicked(point pixel)
   signal postponed
   signal canceled
+
+  function takeScreen() {
+    taken(Qt.rect(0, 0, width, height));
+  }
+
+  function press(key) {
+    if (key === "s") {
+      takeScreen();
+    } else if (key === "c") {
+      pickingColor = !pickingColor;
+    } else if (key === "t") {
+      postponed();
+    }
+  }
 
   anchors {
     top: true
@@ -79,6 +96,7 @@ PanelWindow {
   onStageChanged: {
     if (stage === "choosing") {
       dragging = false;
+      pickingColor = false;
       mouse = Qt.point(-1, -1);
       keys.forceActiveFocus();
     }
@@ -96,8 +114,13 @@ PanelWindow {
     anchors.fill: parent
     visible: root.choosing
     Keys.onEscapePressed: root.canceled()
-    Keys.onReturnPressed: root.taken(Qt.rect(0, 0, root.width, root.height))
-    Keys.onEnterPressed: root.taken(Qt.rect(0, 0, root.width, root.height))
+    Keys.onReturnPressed: root.takeScreen()
+    Keys.onEnterPressed: root.takeScreen()
+    Keys.onPressed: event => {
+      if (root.choosing && !root.dragging && !event.isAutoRepeat) {
+        root.press(event.text.toLowerCase());
+      }
+    }
 
     MouseArea {
       anchors.fill: parent
@@ -118,12 +141,14 @@ PanelWindow {
         root.mouse = Qt.point(event.x, event.y);
 
         // less than that is still a click
-        if (pressed && Math.hypot(event.x - root.start.x, event.y - root.start.y) > 5) {
+        if (pressed && !root.pickingColor && Math.hypot(event.x - root.start.x, event.y - root.start.y) > 5) {
           root.dragging = true;
         }
       }
       onReleased: {
-        if (root.selected && root.stage === "choosing") {
+        if (root.pickingColor && root.stage === "choosing") {
+          root.colorPicked(root.pixel);
+        } else if (root.selected && root.stage === "choosing") {
           root.taken(root.selection);
         }
 
@@ -133,6 +158,7 @@ PanelWindow {
 
     // same trick as the frame in shell.qml, the hole is the selection
     Rectangle {
+      visible: !root.pickingColor
       x: root.selection.x - border.width
       y: root.selection.y - border.width
       width: root.selection.width + 2 * border.width
@@ -167,6 +193,50 @@ PanelWindow {
         id: sizeText
         anchors.centerIn: parent
         text: `${Math.round(root.selection.width * root.scale)} × ${Math.round(root.selection.height * root.scale)}`
+      }
+    }
+  }
+
+  // the pixels around the mouse, bigger
+  Rectangle {
+    readonly property int around: 5 // on each side of the middle one
+    readonly property int count: around * 2 + 1
+
+    visible: root.choosing && root.pickingColor && root.mouse.x >= 0
+    // on the other side when there's no room
+    x: root.mouse.x + 20 + width > root.width ? root.mouse.x - 20 - width : root.mouse.x + 20
+    y: root.mouse.y + 20 + height > root.height ? root.mouse.y - 20 - height : root.mouse.y + 20
+    width: count * 12 + 4
+    height: width
+    color: Colors.primary
+
+    ShaderEffectSource {
+      anchors {
+        fill: parent
+        margins: 2
+      }
+      sourceItem: parent.visible ? picture : null
+      sourceRect: Qt.rect((root.pixel.x - parent.around) / root.scale, (root.pixel.y - parent.around) / root.scale, parent.count / root.scale, parent.count / root.scale)
+      textureSize: Qt.size(parent.count, parent.count)
+      smooth: false
+    }
+
+    Rectangle {
+      anchors.centerIn: parent
+      width: 14
+      height: 14
+      color: "transparent"
+      border.width: 1
+      border.color: "white"
+
+      Rectangle {
+        anchors {
+          fill: parent
+          margins: -1
+        }
+        color: "transparent"
+        border.width: 1
+        border.color: "black"
       }
     }
   }
@@ -237,24 +307,35 @@ PanelWindow {
       StyledText {
         anchors.verticalCenter: parent.verticalCenter
         rightPadding: 8
-        text: "Drag an area or click a window"
+        text: root.pickingColor ? "Click a color to copy it" : "Drag an area or click a window"
       }
 
       TextButton {
         icon: "monitor"
         text: "Screen"
-        onClicked: root.taken(Qt.rect(0, 0, root.width, root.height))
+        shortcut: "S"
+        onClicked: root.takeScreen()
+      }
+
+      TextButton {
+        icon: "eyedropper"
+        text: "Color"
+        shortcut: "C"
+        selected: root.pickingColor
+        onClicked: root.pickingColor = !root.pickingColor
       }
 
       TextButton {
         icon: "timer"
         text: "3 s"
+        shortcut: "T"
         onClicked: root.postponed()
       }
 
       TextButton {
         icon: "x-circle"
         text: "Cancel"
+        shortcut: "Esc"
         onClicked: root.canceled()
       }
     }

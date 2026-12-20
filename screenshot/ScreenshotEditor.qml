@@ -15,13 +15,60 @@ PanelWindow {
   property string tool: "arrow"
   property color markColor: Colors.primary
   property int markSize: 4
+  readonly property var tools: [
+    {
+      tool: "arrow",
+      icon: "arrow-up-right",
+      name: "Arrow",
+      key: "A"
+    },
+    {
+      tool: "box",
+      icon: "rectangle-outline",
+      name: "Box",
+      key: "B"
+    },
+    {
+      tool: "pen",
+      icon: "pencil-simple",
+      name: "Pen",
+      key: "P"
+    },
+    {
+      tool: "text",
+      icon: "text-t",
+      name: "Text",
+      key: "T"
+    },
+    {
+      tool: "pixelate",
+      icon: "checkerboard",
+      name: "Pixelate",
+      key: "X"
+    },
+    {
+      tool: "cover",
+      icon: "rectangle",
+      name: "Solid box",
+      key: "S"
+    },
+    {
+      tool: "crop",
+      icon: "crop",
+      name: "Crop",
+      key: "C"
+    }
+  ]
+
   property var marks: []
   property var current: null // the one being drawn
 
   readonly property real scale: devicePixelRatio // the screen's one is rounded up
   readonly property size pictureSize: Qt.size(image.implicitWidth, image.implicitHeight)
+  // the last one counts, so undo brings the old one back
+  readonly property rect crop: marks.filter(mark => mark.tool === "crop").pop()?.area ?? Qt.rect(0, 0, pictureSize.width, pictureSize.height)
   // small ones are shown up to twice as big
-  readonly property real zoom: Math.min(2 / scale, (width - 80) / pictureSize.width, (height - toolbar.height - 80) / pictureSize.height)
+  readonly property real zoom: Math.min(2 / scale, (width - 80) / crop.width, (height - toolbar.height - 80) / crop.height)
 
   signal done(var result, string size)
   signal canceled
@@ -38,20 +85,61 @@ PanelWindow {
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   WlrLayershell.layer: WlrLayer.Overlay
 
+  function selectTool(newTool) {
+    input.accept();
+    tool = newTool;
+  }
+
+  // text is being typed when the input has the keyboard, so this doesn't get those
+  function press(key) {
+    const pressed = tools.find(tool => tool.key === key.toUpperCase());
+
+    if (pressed) {
+      selectTool(pressed.tool);
+    }
+  }
+
   function edit(newPath) {
     path = newPath;
     marks = [];
     current = null;
-    keys.forceActiveFocus();
+    input.stop();
+  }
+
+  function addMark(mark) {
+    marks = [...marks, mark];
+  }
+
+  // whole pixels, and not outside what's left of the picture
+  function addCrop(from, to) {
+    const left = Math.round(Math.max(crop.x, Math.min(from.x, to.x)));
+    const top = Math.round(Math.max(crop.y, Math.min(from.y, to.y)));
+    const right = Math.round(Math.min(crop.x + crop.width, Math.max(from.x, to.x)));
+    const bottom = Math.round(Math.min(crop.y + crop.height, Math.max(from.y, to.y)));
+
+    // smaller is probably a mistake
+    if (right - left >= 10 && bottom - top >= 10) {
+      addMark({
+        tool: "crop",
+        points: [from, to],
+        area: Qt.rect(left, top, right - left, bottom - top)
+      });
+    }
   }
 
   function undo() {
+    if (input.visible) {
+      input.stop();
+      return;
+    }
+
     marks = marks.slice(0, -1);
   }
 
   function finish() {
+    input.accept();
     // it multiplies the size by the scale of the screen
-    paper.grabToImage(result => root.done(result, `${pictureSize.width}x${pictureSize.height}`), Qt.size(pictureSize.width / scale, pictureSize.height / scale));
+    paper.grabToImage(result => root.done(result, `${pictureSize.width}x${pictureSize.height}`), Qt.size(crop.width / scale, crop.height / scale));
   }
 
   Rectangle {
@@ -65,74 +153,150 @@ PanelWindow {
     Keys.onPressed: event => {
       if (event.matches(StandardKey.Undo)) {
         root.undo();
+      } else {
+        root.press(event.text);
       }
     }
   }
 
-  // as big as the picture's pixels, then scaled to fit the screen
+  // as big as the pixels that are left, then scaled to fit the screen
   Item {
     id: paper
 
     x: (parent.width - width * scale) / 2
     y: (parent.height - toolbar.height - height * scale) / 2
-    width: root.pictureSize.width
-    height: root.pictureSize.height
+    width: root.crop.width
+    height: root.crop.height
     transformOrigin: Item.TopLeft
     scale: root.zoom
     clip: true
 
-    Image {
-      id: image
-      source: root.path ? `file://${root.path}` : ""
-      mipmap: true
-    }
+    Item {
+      x: -root.crop.x
+      y: -root.crop.y
+      width: root.pictureSize.width
+      height: root.pictureSize.height
 
-    Repeater {
-      // ScriptModel keeps the ones that didn't change
-      model: ScriptModel {
-        values: root.marks
+      Image {
+        id: image
+        source: root.path ? `file://${root.path}` : ""
+        mipmap: true
+      }
+
+      Repeater {
+        // ScriptModel keeps the ones that didn't change
+        model: ScriptModel {
+          values: root.marks
+        }
+
+        Mark {
+          required property var modelData
+          mark: modelData
+          visible: modelData.tool !== "crop"
+          picture: image
+        }
       }
 
       Mark {
-        required property var modelData
-        mark: modelData
+        mark: root.current
         picture: image
       }
-    }
 
-    Mark {
-      mark: root.current
-      picture: image
-    }
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: root.tool === "text" ? Qt.IBeamCursor : Qt.CrossCursor
+        onPressed: event => {
+          input.accept();
 
-    MouseArea {
-      anchors.fill: parent
-      cursorShape: Qt.CrossCursor
-      onPressed: event => {
-        root.current = {
-          tool: root.tool,
-          color: root.markColor,
-          size: root.markSize * root.scale,
-          points: [Qt.point(event.x, event.y)]
-        };
+          if (root.tool === "text") {
+            input.start(event.x, event.y);
+            return;
+          }
+
+          root.current = {
+            tool: root.tool,
+            color: root.markColor,
+            size: root.markSize * root.scale,
+            points: [Qt.point(event.x, event.y)]
+          };
+        }
+        onPositionChanged: event => {
+          if (!root.current) {
+            return;
+          }
+
+          const point = Qt.point(event.x, event.y);
+          const points = root.current.points;
+          // the others only need the first and the last
+          root.current = Object.assign({}, root.current, {
+            points: root.current.tool === "pen" ? [...points, point] : [points[0], point]
+          });
+        }
+        onReleased: {
+          const mark = root.current;
+
+          if (!mark) {
+            return;
+          }
+
+          if (mark.tool === "crop") {
+            root.addCrop(mark.points[0], mark.points[mark.points.length - 1]);
+          } else if (mark.points.length > 1 || mark.tool === "pen") {
+            // a dot is fine for the pen
+            root.addMark(mark);
+          }
+
+          root.current = null;
+        }
+        onCanceled: root.current = null
       }
-      onPositionChanged: event => {
-        const point = Qt.point(event.x, event.y);
-        const points = root.current.points;
-        // the others only need the first and the last
-        root.current = Object.assign({}, root.current, {
-          points: root.current.tool === "pen" ? [...points, point] : [points[0], point]
-        });
-      }
-      onReleased: {
-        // a dot is fine for the pen
-        if (root.current.points.length > 1 || root.current.tool === "pen") {
-          root.marks = [...root.marks, root.current];
+
+      TextInput {
+        id: input
+
+        function start(startX, startY) {
+          x = startX;
+          middle = startY;
+          visible = true;
+          forceActiveFocus();
         }
 
-        root.current = null;
+        function stop() {
+          visible = false;
+          text = "";
+          keys.forceActiveFocus();
+        }
+
+        function accept() {
+          if (visible && text.trim() !== "") {
+            root.addMark({
+              tool: "text",
+              color: root.markColor,
+              size: font.pixelSize,
+              points: [Qt.point(x, middle)],
+              text: text
+            });
+          }
+
+          stop();
+        }
+
+        property real middle
+
+        visible: false
+        y: middle - height / 2
+        color: root.markColor
+        font.family: "Fira Code"
+        font.pixelSize: (root.markSize * 4 + 8) * root.scale
+        font.bold: true
+        cursorDelegate: Rectangle {
+          width: 2 * root.scale
+          color: root.markColor
+          visible: input.cursorVisible
+        }
+        onAccepted: accept()
+        Keys.onEscapePressed: stop()
       }
-      onCanceled: root.current = null
     }
   }
 
@@ -182,41 +346,15 @@ PanelWindow {
         spacing: 6
 
         Repeater {
-          model: [
-            {
-              tool: "arrow",
-              icon: "arrow-up-right",
-              name: "Arrow"
-            },
-            {
-              tool: "box",
-              icon: "rectangle-outline",
-              name: "Box"
-            },
-            {
-              tool: "pen",
-              icon: "pencil-simple",
-              name: "Pen"
-            },
-            {
-              tool: "pixelate",
-              icon: "checkerboard",
-              name: "Pixelate"
-            },
-            {
-              tool: "cover",
-              icon: "rectangle",
-              name: "Solid box"
-            }
-          ]
+          model: root.tools
 
           IconButton {
             required property var modelData
             width: 36
             icon: modelData.icon
-            tooltip: modelData.name
+            tooltip: `${modelData.name} (${modelData.key})`
             selected: root.tool === modelData.tool
-            onClicked: root.tool = modelData.tool
+            onClicked: root.selectTool(modelData.tool)
           }
         }
       }

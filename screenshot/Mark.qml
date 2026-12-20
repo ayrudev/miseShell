@@ -1,11 +1,13 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.services
+import qs.widgets
 
 // one drawing on the picture. everything is in pixels of the picture
 Item {
   id: root
 
-  required property var mark // { tool, color, size, points }, or null
+  required property var mark // { tool, color, size, points, text }, or null
   required property Item picture
 
   readonly property string tool: mark?.tool ?? ""
@@ -97,6 +99,17 @@ Item {
     }
   }
 
+  StyledText {
+    visible: root.tool === "text"
+    x: root.from.x
+    y: root.from.y - height / 2
+    text: root.mark?.text ?? ""
+    textFormat: Text.PlainText
+    color: root.mark?.color ?? "transparent"
+    font.pixelSize: root.mark?.size ?? 1
+    font.bold: true
+  }
+
   Rectangle {
     visible: root.tool === "cover"
     x: root.box.x
@@ -117,5 +130,17 @@ Item {
     sourceRect: root.box
     textureSize: Qt.size(Math.max(1, Math.round(width / root.blockSize)), Math.max(1, Math.round(height / root.blockSize)))
     smooth: false
+  }
+
+  // darker around the part you're cropping. the hole is the box, like in the picker
+  Rectangle {
+    visible: root.tool === "crop"
+    x: root.box.x - border.width
+    y: root.box.y - border.width
+    width: root.box.width + 2 * border.width
+    height: root.box.height + 2 * border.width
+    color: "transparent"
+    border.width: Math.max(root.width, root.height)
+    border.color: Qt.alpha("black", 0.5)
   }
 }

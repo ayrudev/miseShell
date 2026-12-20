@@ -6,6 +6,7 @@ Rectangle {
 
   required property string text
   property string icon: ""
+  property string shortcut: "" // only shown, the window handles the key
   property bool selected: false
   property color textColor: selected ? Colors.surface : Colors.surfaceText
 
@@ -33,6 +34,14 @@ Rectangle {
       anchors.verticalCenter: parent.verticalCenter
       text: root.text
       color: root.textColor
+    }
+
+    StyledText {
+      anchors.verticalCenter: parent.verticalCenter
+      visible: root.shortcut !== ""
+      text: root.shortcut
+      color: root.textColor
+      opacity: 0.6
     }
   }
 

@@ -66,6 +66,16 @@ Scope {
     grimTimer.start();
   }
 
+  function takeColor(pixel) {
+    stage = "taking";
+    // a few more around it. they start at a whole pixel at any common scale, like 1.25
+    const x = Math.floor(pixel.x / picker.scale / 4) * 4;
+    const y = Math.floor(pixel.y / picker.scale / 4) * 4;
+    colorReader.area = `${screen.x + x},${screen.y + y} 4x4`;
+    colorReader.offset = Qt.point(pixel.x - Math.round(x * picker.scale), pixel.y - Math.round(y * picker.scale));
+    colorTimer.start();
+  }
+
   // when the monitor is unplugged, its windows are gone but the stage would stay
   Connections {
     target: Quickshell
@@ -85,6 +95,7 @@ Scope {
         countdownTimer.stop();
         hideTimer.stop();
         grimTimer.stop();
+        colorTimer.stop();
       }
     }
   }
@@ -154,12 +165,47 @@ Scope {
     }
   }
 
+  Timer {
+    id: colorTimer
+    interval: 60 // same
+    onTriggered: colorReader.running = true
+  }
+
+  // a ppm is three lines of text and then the colors
+  Process {
+    id: colorReader
+
+    property string area
+    property point offset
+
+    command: ["sh", "-c", `
+      grim -t ppm -g "$1" - | {
+        read -r type; read -r width height; read -r max
+        x=$(($2 < width ? $2 : width - 1)) y=$(($3 < height ? $3 : height - 1))
+        tail -c +$(((y * width + x) * 3 + 1)) | head -c 3 | od -An -tx1 | tr -d ' \\n'
+      }`, "sh", area, offset.x, offset.y]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const color = /^[0-9a-f]{6}$/.test(text) ? `#${text}` : "";
+        root.stage = "idle";
+
+        if (color) {
+          Quickshell.execDetached(["wl-copy", color]);
+        }
+
+        preview.showColor(color);
+      }
+    }
+  }
+
   ScreenshotPicker {
+    id: picker
     screen: root.screen
     stage: root.stage
     countdown: root.countdown
     cornerRadius: root.cornerRadius
     onTaken: area => root.take(area)
+    onColorPicked: pixel => root.takeColor(pixel)
     onPostponed: root.startLater()
     onCanceled: root.cancel()
   }

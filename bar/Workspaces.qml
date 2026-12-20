@@ -24,10 +24,24 @@ Item {
   }
   readonly property int activeId: Hyprland.focusedWorkspace?.id ?? -1
 
+  // the special workspace on top of it, empty if it's closed
+  readonly property string special: Hyprland.focusedMonitor?.lastIpcObject.specialWorkspace?.name ?? ""
+
   signal overviewRequested()
 
   implicitWidth: row.width
   implicitHeight: buttonSize
+
+  Connections {
+    target: Hyprland
+
+    // quickshell doesn't update this one by itself
+    function onRawEvent(event) {
+      if (event.name === "activespecial") {
+        Hyprland.refreshMonitors();
+      }
+    }
+  }
 
   // two points follow the workspace, one is slower, so it stretches
   Rectangle {
@@ -76,6 +90,7 @@ Item {
 
         required property int modelData
         readonly property bool active: root.activeId === modelData
+        readonly property bool covered: active && root.special !== ""
 
         // null if it isn't open
         readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => w.id === modelData) ?? null
@@ -94,9 +109,30 @@ Item {
           anchors.centerIn: parent
           text: button.modelData
           color: button.active ? Colors.surface : Colors.surfaceText
+          opacity: button.covered ? 0 : 1
 
           Behavior on color {
             ColorAnimation {
+              duration: 150
+            }
+          }
+
+          Behavior on opacity {
+            NumberAnimation {
+              duration: 150
+            }
+          }
+        }
+
+        Icon {
+          anchors.centerIn: parent
+          name: "star"
+          size: 14
+          color: Colors.surface
+          opacity: button.covered ? 1 : 0
+
+          Behavior on opacity {
+            NumberAnimation {
               duration: 150
             }
           }
@@ -131,6 +167,8 @@ Item {
           onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
               root.overviewRequested();
+            } else if (button.covered) {
+              Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${root.special.replace("special:", "")}")`);
             } else {
               Hyprland.dispatch(`hl.dsp.focus({ workspace = "${button.modelData}" })`);
             }

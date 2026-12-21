@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import pathlib
+import select
 import socket
 import ssl
 import subprocess
@@ -17,7 +18,7 @@ import threading
 import time
 
 import receive
-from common import PORT, clean, tell
+from common import PORT, clean, tell, wake_input
 from devices import Devices
 
 
@@ -76,19 +77,27 @@ def main():
     buffer = b""
 
     while True:
-        data = os.read(0, 65536)
-        if not data:  # the shell is gone
-            break
+        ready = select.select([0, wake_input], [], [], 0.2 if receive.session else None)[0]
 
-        *lines, buffer = (buffer + data).split(b"\n")
-        for message in map(json.loads, lines):
-            if message["type"] == "answer":
-                receive.answer(message)
+        if wake_input in ready:
+            os.read(wake_input, 1024)
+
+        if 0 in ready:
+            data = os.read(0, 65536)
+            if not data:  # the shell is gone
+                break
+
+            *lines, buffer = (buffer + data).split(b"\n")
+            for message in map(json.loads, lines):
+                if message["type"] == "answer":
+                    receive.answer(message, client_context)
+
+        receive.show_progress()
 
     running = threading.active_count()
     receive.stop()
 
-    # the threads need a moment to delete half files
+    # the threads need a moment to delete half files, and to tell the other side
     time.sleep(0.5 if running > 3 else 0)
 
 

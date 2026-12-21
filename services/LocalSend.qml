@@ -36,7 +36,8 @@ Singleton {
     });
   }
 
-  function decline() {
+  // declines it, or cancels it when it already started
+  function cancel() {
     answer(false);
     transfer = null;
   }
@@ -56,10 +57,15 @@ Singleton {
       error = message.message;
     } else if (message.type === "ask") {
       transfer = Object.assign(message, {
-        state: "ask"
+        state: "ask",
+        received: 0
       });
     } else if (message.id !== transfer?.id) {
       return; // you already closed it
+    } else if (message.type === "progress") {
+      update({
+        received: message.received
+      });
     } else if (message.type === "done") {
       update({
         state: "done",

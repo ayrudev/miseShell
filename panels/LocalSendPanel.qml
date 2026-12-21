@@ -9,6 +9,7 @@ BarPanel {
 
   readonly property var transfer: LocalSend.transfer
   property var shown: ({}) // the last one, or it would be empty while it slides back in
+  property bool hidden: false // it's still receiving
 
   readonly property string title: {
     const files = shown.count === 1 ? "a file" : `${shown.count} files`;
@@ -29,13 +30,20 @@ BarPanel {
   panelWidth: 380
   atTop: true
   modal: true
-  open: transfer !== null
+  open: transfer !== null && !hidden
   WlrLayershell.layer: WlrLayer.Overlay // over fullscreen windows too
 
   onTransferChanged: {
-    if (transfer) {
-      shown = transfer;
+    if (!transfer) {
+      hidden = false;
+      return;
     }
+
+    if (transfer.state !== "receiving") {
+      hidden = false;
+    }
+
+    shown = transfer;
   }
 
   function formatSize(bytes) {
@@ -113,8 +121,29 @@ BarPanel {
           }
 
           StyledText {
-            text: root.formatSize(root.shown.size ?? 0)
+            text: root.shown.state === "receiving" ? `${root.formatSize(root.shown.received)} of ${root.formatSize(root.shown.size)}` : root.formatSize(root.shown.size ?? 0)
             opacity: 0.7
+          }
+        }
+      }
+
+      Rectangle {
+        visible: root.shown.state === "receiving"
+        width: parent.width
+        height: 4
+        radius: 2
+        color: Qt.alpha(Colors.surfaceText, 0.1)
+
+        Rectangle {
+          width: parent.width * Math.min(1, root.shown.received / Math.max(1, root.shown.size))
+          height: parent.height
+          radius: 2
+          color: Colors.primary
+
+          Behavior on width {
+            NumberAnimation {
+              duration: 200
+            }
           }
         }
       }
@@ -126,7 +155,7 @@ BarPanel {
         TextButton {
           visible: root.shown.state === "ask"
           text: "Decline"
-          onClicked: LocalSend.decline()
+          onClicked: LocalSend.cancel()
         }
 
         TextButton {
@@ -134,6 +163,18 @@ BarPanel {
           text: "Accept"
           selected: true
           onClicked: LocalSend.accept()
+        }
+
+        TextButton {
+          visible: root.shown.state === "receiving"
+          text: "Cancel"
+          onClicked: LocalSend.cancel()
+        }
+
+        TextButton {
+          visible: root.shown.state === "receiving"
+          text: "Hide"
+          onClicked: root.hidden = true
         }
 
         TextButton {

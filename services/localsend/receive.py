@@ -12,10 +12,10 @@ import threading
 import time
 import urllib.parse
 
-from common import API, CHUNK, MAX_JSON, clean, tell
+from common import API, CHUNK, MAX_JSON, clean, post_later, tell, wake
 
 ASK_TIME = 60  # seconds to answer
-IDLE_TIME = 30  # until a silent connection is closed
+IDLE_TIME = 30  # until a silent sender counts as gone
 MAX_CONNECTIONS = 32
 
 lock = threading.Lock()  # for the session
@@ -63,15 +63,19 @@ def file_parts(name):
 
 
 class Session:
-    def __init__(self, address, files):
+    def __init__(self, address, info, files):
         self.id = secrets.token_hex(16)
         self.address = address
+        self.info = info
         self.files = files
         self.answered = threading.Event()
         self.accepted = False
         self.ended = False  # done or canceled
+        self.received = 0
+        self.shown = -1
         self.saved = []
         self.folders = {}  # the sender's name for a folder, and ours
+        self.last_active = time.monotonic()
 
     def count(self, state):
         return sum(file["state"] == state for file in self.files.values())
@@ -254,7 +258,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not files:
             raise ValueError("No files")
 
-        asked = Session(self.client_address[0], files)
+        asked = Session(self.client_address[0], {"port": info.get("port"), "protocol": info.get("protocol")}, files)
 
         with lock:
             if session:
@@ -267,6 +271,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.refuse(409, "Busy with something else")
             return
 
+        wake()
         tell(
             "ask",
             id=asked.id,
@@ -285,6 +290,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         end(asked, "cancel")
 
         with lock:
+            asked.last_active = time.monotonic()
             accepted = asked.accepted and not asked.ended
 
         if not accepted:
@@ -324,6 +330,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         with lock:
             file["state"] = "done" if status == 200 else "failed"
+            current.last_active = time.monotonic()
 
             if status == 200:
                 current.saved.append(path)
@@ -355,6 +362,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
                     output.write(data)
                     checksum.update(data)
+
+                    with lock:
+                        current.received += len(data)
+                        current.last_active = time.monotonic()
 
             if size != file["size"]:
                 raise ValueError("Smaller than it said")
@@ -403,16 +414,26 @@ class Server(http.server.ThreadingHTTPServer):
         pass  # someone hung up
 
 
-def answer(message):
+def answer(message, context):
     with lock:
-        if not session or session.id != message["id"]:
+        current = session
+        if not current or current.id != message["id"]:
             return
 
         if message["accept"]:
-            session.accepted = True
-            session.answered.set()
-        else:
-            end(session, "cancel")
+            current.accepted = True
+            current.last_active = time.monotonic()
+            current.answered.set()
+            return
+
+        started = current.accepted
+        end(current, "cancel")
+
+    if started:
+        # tell the sender, but don't wait for it
+        info = current.info
+        arguments = (current.address, info["port"], info["protocol"], f"/cancel?sessionId={current.id}", None, context)
+        post_later(*arguments)
 
 
 def stop():
@@ -420,3 +441,17 @@ def stop():
     with lock:
         if session:
             end(session, "cancel")
+
+
+def show_progress():
+    with lock:
+        if not session or not session.accepted:
+            return
+
+        if session.count("receiving") == 0 and time.monotonic() - session.last_active > IDLE_TIME:
+            for file in session.files.values():
+                file["state"] = "failed" if file["state"] == "waiting" else file["state"]
+            end_when_done(session)
+        elif session.received != session.shown:
+            session.shown = session.received
+            tell("progress", id=session.id, received=session.received)

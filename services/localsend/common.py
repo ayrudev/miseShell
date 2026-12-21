@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import os
 import threading
 import unicodedata
 
@@ -16,12 +17,18 @@ CHUNK = 256 * 1024
 BAD_ANSWER = (OSError, http.client.HTTPException, AttributeError, KeyError, TypeError, ValueError, RecursionError)
 
 print_lock = threading.Lock()
+wake_input, wake_output = os.pipe()
 
 
 def tell(kind, **values):
     """For LocalSend.qml, a line of JSON."""
     with print_lock:
         print(json.dumps({"type": kind, **values}), flush=True)
+
+
+def wake():
+    """The main loop waits until something happens, and shows the progress after this."""
+    os.write(wake_output, b"1")
 
 
 def clean(text, length=100):
@@ -42,3 +49,15 @@ def post(address, port, protocol, path, body, context, timeout=2):
         return connection.getresponse().read(MAX_JSON)
     finally:
         connection.close()
+
+
+def post_later(*arguments):
+    """Without waiting for it, or caring if it worked."""
+
+    def run():
+        try:
+            post(*arguments)
+        except (OSError, http.client.HTTPException, TypeError, ValueError):
+            pass
+
+    threading.Thread(target=run, daemon=True).start()

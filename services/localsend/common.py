@@ -11,6 +11,7 @@ PORT = 53317
 API = "/api/localsend/v2"
 
 MAX_JSON = 4 * 1024 * 1024
+MAX_TEXT = 16 * 1024  # longer texts are sent as a file
 CHUNK = 256 * 1024
 
 # what can go wrong with someone else's answer

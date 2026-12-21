@@ -12,7 +12,7 @@ import threading
 import time
 import urllib.parse
 
-from common import API, CHUNK, MAX_JSON, clean, post_later, tell, wake
+from common import API, CHUNK, MAX_JSON, MAX_TEXT, clean, post_later, tell, wake
 
 ASK_TIME = 60  # seconds to answer
 IDLE_TIME = 30  # until a silent sender counts as gone
@@ -150,8 +150,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def reply(self, status, body=None):
         data = b"" if body is None else json.dumps(body).encode()
         self.send_response(status)
-        self.send_header("Content-Length", str(len(data)))
 
+        if status != 204:
+            self.send_header("Content-Length", str(len(data)))
         if data:
             self.send_header("Content-Type", "application/json")
         if self.close_connection:
@@ -258,6 +259,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not files:
             raise ValueError("No files")
 
+        # a text comes as one file with all of it in the preview
+        first = next(iter(body["files"].values()))
+        text = first.get("preview") if str(first.get("fileType")).startswith("text") else None
+        is_text = len(files) == 1 and isinstance(text, str) and len(text.encode(errors="ignore")) <= MAX_TEXT
+
         asked = Session(self.client_address[0], {"port": info.get("port"), "protocol": info.get("protocol")}, files)
 
         with lock:
@@ -279,6 +285,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             names=["/".join(file_parts(file["name"])) for file in list(files.values())[:3]],
             count=len(files),
             size=sum(file["size"] for file in files.values()),
+            text=text if is_text else None,
         )
 
         deadline = time.monotonic() + ASK_TIME
@@ -293,8 +300,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             asked.last_active = time.monotonic()
             accepted = asked.accepted and not asked.ended
 
+            if accepted and is_text:
+                # nothing left to send
+                end(asked, "cancel")
+
         if not accepted:
             self.refuse(403, "Declined")
+        elif is_text:
+            self.reply(204)
         else:
             self.reply(200, {"sessionId": asked.id, "files": {key: file["token"] for key, file in files.items()}})
 

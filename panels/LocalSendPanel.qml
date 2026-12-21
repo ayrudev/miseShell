@@ -11,6 +11,9 @@ BarPanel {
   property var shown: ({}) // the last one, or it would be empty while it slides back in
   property bool hidden: false // it's still receiving
 
+  readonly property bool isText: typeof shown.text === "string"
+  readonly property bool isLink: isText && /^https?:\/\/\S+$/.test(shown.text.trim())
+
   readonly property string title: {
     const files = shown.count === 1 ? "a file" : `${shown.count} files`;
 
@@ -22,6 +25,8 @@ BarPanel {
       }
 
       return `Received ${files}`;
+    } else if (isText) {
+      return `${shown.device} sent ${isLink ? "a link" : "a text"}`;
     }
 
     return `${shown.device} wants to send ${files}`;
@@ -110,6 +115,7 @@ BarPanel {
           }
 
           Column {
+            visible: !root.isText
             width: parent.width
             opacity: 0.7
 
@@ -133,6 +139,18 @@ BarPanel {
           }
 
           StyledText {
+            visible: root.isText
+            width: parent.width
+            text: root.shown.text ?? ""
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            maximumLineCount: 8
+            elide: Text.ElideRight
+            opacity: 0.7
+          }
+
+          StyledText {
+            visible: !root.isText
             text: root.shown.state === "receiving" ? `${root.formatSize(root.shown.received)} of ${root.formatSize(root.shown.size)}` : root.formatSize(root.shown.size ?? 0)
             opacity: 0.7
           }
@@ -166,15 +184,30 @@ BarPanel {
 
         TextButton {
           visible: root.shown.state === "ask"
-          text: "Decline"
+          text: root.isText ? "Close" : "Decline"
           onClicked: LocalSend.cancel()
         }
 
         TextButton {
+          visible: root.shown.state === "ask" && root.isLink
+          text: "Open"
+          onClicked: {
+            Quickshell.execDetached(["xdg-open", root.shown.text.trim()]);
+            LocalSend.accept();
+          }
+        }
+
+        TextButton {
           visible: root.shown.state === "ask"
-          text: "Accept"
+          text: root.isText ? "Copy" : "Accept"
           selected: true
-          onClicked: LocalSend.accept()
+          onClicked: {
+            if (root.isText) {
+              Quickshell.execDetached(["wl-copy", "--", root.shown.text]);
+            }
+
+            LocalSend.accept();
+          }
         }
 
         TextButton {

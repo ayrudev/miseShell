@@ -13,7 +13,7 @@ Singleton {
   property string error: ""
 
   // what's being received, or null. the state is one of:
-  //   ask: someone wants to send files
+  //   ask: someone wants to send files, or a text
   //   receiving, done
   property var transfer: null
 
@@ -31,9 +31,14 @@ Singleton {
 
   function accept() {
     answer(true);
-    update({
-      state: "receiving"
-    });
+
+    if (typeof transfer.text === "string") {
+      transfer = null; // that was all of it
+    } else {
+      update({
+        state: "receiving"
+      });
+    }
   }
 
   // declines it, or cancels it when it already started

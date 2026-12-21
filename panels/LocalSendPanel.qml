@@ -109,15 +109,27 @@ BarPanel {
             font.bold: true
           }
 
-          StyledText {
-            readonly property var names: root.shown.names ?? []
-            readonly property int more: (root.shown.count ?? 0) - names.length
-
+          Column {
             width: parent.width
-            text: names.join("\n") + (more > 0 ? `\nand ${more} more` : "")
-            textFormat: Text.PlainText
-            elide: Text.ElideMiddle
             opacity: 0.7
+
+            Repeater {
+              model: root.shown.names ?? []
+
+              StyledText {
+                required property string modelData
+                width: parent.width
+                text: modelData
+                textFormat: Text.PlainText
+                elide: Text.ElideMiddle
+              }
+            }
+
+            StyledText {
+              readonly property int more: (root.shown.count ?? 0) - (root.shown.names?.length ?? 0)
+              visible: more > 0
+              text: `and ${more} more`
+            }
           }
 
           StyledText {

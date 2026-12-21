@@ -128,6 +128,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def finish(self):
         super().finish()
+
+        # closing with something unread throws away the answer too
+        try:
+            self.request.settimeout(1)
+            for _ in range(64):
+                if not self.request.recv(CHUNK):
+                    break
+        except OSError:
+            pass
+
         self.request.close()
 
     def log_message(self, *_):

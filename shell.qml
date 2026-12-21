@@ -275,6 +275,11 @@ ShellRoot {
     cornerRadius: root.cornerRadius
   }
 
+  LocalSendPanel {
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+  }
+
   MediaPanel {
     id: mediaPanel
     bar: barWindow

@@ -12,11 +12,62 @@ Singleton {
   property string name: "" // what other devices see, empty until it's ready
   property string error: ""
 
+  // what's being received, or null. the state is one of:
+  //   ask: someone wants to send files
+  //   receiving, done
+  property var transfer: null
+
+  function write(message) {
+    process.write(`${JSON.stringify(message)}\n`);
+  }
+
+  function answer(accept) {
+    write({
+      type: "answer",
+      id: transfer.id,
+      accept: accept
+    });
+  }
+
+  function accept() {
+    answer(true);
+    update({
+      state: "receiving"
+    });
+  }
+
+  function decline() {
+    answer(false);
+    transfer = null;
+  }
+
+  function close() {
+    transfer = null;
+  }
+
+  function update(changes) {
+    transfer = Object.assign({}, transfer, changes);
+  }
+
   function handle(message) {
     if (message.type === "ready") {
       name = message.name;
     } else if (message.type === "error") {
       error = message.message;
+    } else if (message.type === "ask") {
+      transfer = Object.assign(message, {
+        state: "ask"
+      });
+    } else if (message.id !== transfer?.id) {
+      return; // you already closed it
+    } else if (message.type === "done") {
+      update({
+        state: "done",
+        files: message.files,
+        failed: message.failed
+      });
+    } else if (message.type === "cancel") {
+      transfer = null;
     }
   }
 
@@ -33,6 +84,10 @@ Singleton {
     }
     onExited: {
       root.name = "";
+
+      if (root.transfer?.state !== "done") {
+        root.transfer = null;
+      }
 
       if (root.enabled && !root.error) {
         root.error = "It stopped working";

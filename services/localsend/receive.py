@@ -1,13 +1,119 @@
-"""Answers other devices."""
+"""Asks before receiving files, and saves them."""
 
+import hashlib
 import http.server
 import json
+import os
+import pathlib
+import secrets
+import ssl
+import subprocess
 import threading
+import time
+import urllib.parse
 
-from common import API, CHUNK, MAX_JSON
+from common import API, CHUNK, MAX_JSON, clean, tell
 
+ASK_TIME = 60  # seconds to answer
 IDLE_TIME = 30  # until a silent connection is closed
 MAX_CONNECTIONS = 32
+
+lock = threading.Lock()  # for the session
+session = None  # one at a time
+
+
+def download_folder():
+    try:
+        folder = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        folder = ""
+
+    # it says home when there's none
+    path = pathlib.Path(folder) if folder else pathlib.Path.home()
+    return path if path != pathlib.Path.home() else path / "Downloads"
+
+
+def numbered(path):
+    """photo.jpg, photo (1).jpg, photo (2).jpg..."""
+    yield path
+    number = 1
+
+    while True:
+        yield path.with_name(f"{path.stem} ({number}){path.suffix}")
+        number += 1
+
+
+def file_parts(name):
+    """The folders and the name of a file, without anything that leads somewhere else."""
+    parts = []
+
+    for part in name.replace("\\", "/").split("/"):
+        part = clean(part, 1000).lstrip(".").strip()  # no hidden files either
+
+        # the limit is 255 bytes, this leaves room for the number
+        if len(part.encode()) > 200:
+            stem, suffix = os.path.splitext(part)
+            suffix = suffix if len(suffix.encode()) <= 20 else ""
+            part = stem.encode()[:200 - len(suffix.encode())].decode(errors="ignore") + suffix
+
+        if part:
+            parts.append(part)
+
+    return parts or ["file"]
+
+
+class Session:
+    def __init__(self, address, files):
+        self.id = secrets.token_hex(16)
+        self.address = address
+        self.files = files
+        self.answered = threading.Event()
+        self.accepted = False
+        self.ended = False  # done or canceled
+        self.saved = []
+        self.folders = {}  # the sender's name for a folder, and ours
+
+    def count(self, state):
+        return sum(file["state"] == state for file in self.files.values())
+
+    def place(self, name):
+        """The path for a file. Folders are always new, so links in old ones don't matter."""
+        *folders, name = file_parts(name)
+        path = download_folder()
+        path.mkdir(parents=True, exist_ok=True)
+
+        if folders:
+            with lock:
+                if folders[0] not in self.folders:
+                    for folder in numbered(path / folders[0]):
+                        try:
+                            folder.mkdir()
+                            break
+                        except FileExistsError:
+                            pass
+
+                    self.folders[folders[0]] = folder
+
+            path = self.folders[folders[0]].joinpath(*folders[1:])
+            path.mkdir(parents=True, exist_ok=True)
+
+        return path / name
+
+
+def end(ended, kind, **values):
+    """Call it with the lock."""
+    global session
+
+    if session is ended:
+        session = None
+        ended.ended = True
+        ended.answered.set()
+        tell(kind, id=ended.id, **values)
+
+
+def end_when_done(checked):
+    if checked.count("waiting") + checked.count("receiving") == 0:
+        end(checked, "done", files=[str(path) for path in checked.saved], failed=checked.count("failed"))
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -87,14 +193,185 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.refuse(404, "Not found")
 
     def do_POST(self):
+        path, _, query = self.path.partition("?")
+        query = dict(urllib.parse.parse_qsl(query))
+
         try:
-            if self.path.split("?")[0] == f"{API}/register":
+            if path == f"{API}/register":
                 self.read_json()
                 self.reply(200, self.server.info)
+            elif path == f"{API}/prepare-upload":
+                self.ask(self.read_json())
+            elif path == f"{API}/upload":
+                self.receive(query)
+            elif path == f"{API}/cancel":
+                self.cancel(query)
             else:
                 self.refuse(404, "Not found")
         except (AttributeError, KeyError, TypeError, ValueError, RecursionError):
             self.refuse(400, "Bad request")
+
+    def is_gone(self):
+        # it has nothing more to say, so there's only something to read when it left
+        self.connection.settimeout(0)
+
+        try:
+            return not self.connection.recv(1)
+        except (ssl.SSLWantReadError, BlockingIOError):
+            return False
+        except OSError:
+            return True
+        finally:
+            self.connection.settimeout(self.timeout)
+
+    def ask(self, body):
+        global session
+        info = body["info"]
+        files = {}
+
+        for key, file in body["files"].items():
+            size = file["size"]
+            if type(size) is not int or size < 0:
+                raise ValueError("Bad size")
+            files[key] = {
+                "name": str(file["fileName"]),
+                "size": size,
+                "sha256": file.get("sha256"),
+                "token": secrets.token_hex(16),
+                "state": "waiting",
+            }
+
+        if not files:
+            raise ValueError("No files")
+
+        asked = Session(self.client_address[0], files)
+
+        with lock:
+            if session:
+                busy = True
+            else:
+                busy = False
+                session = asked
+
+        if busy:
+            self.refuse(409, "Busy with something else")
+            return
+
+        tell(
+            "ask",
+            id=asked.id,
+            device=clean(str(info["alias"])) or "Someone",
+            names=["/".join(file_parts(file["name"])) for file in list(files.values())[:3]],
+            count=len(files),
+            size=sum(file["size"] for file in files.values()),
+        )
+
+        deadline = time.monotonic() + ASK_TIME
+
+        while not asked.answered.wait(0.5):
+            if time.monotonic() > deadline or self.is_gone():
+                with lock:
+                    if not asked.accepted:
+                        end(asked, "cancel")
+
+        with lock:
+            accepted = asked.accepted and not asked.ended
+
+        if not accepted:
+            self.refuse(403, "Declined")
+        else:
+            self.reply(200, {"sessionId": asked.id, "files": {key: file["token"] for key, file in files.items()}})
+
+    def receive(self, query):
+        with lock:
+            current = session
+            file = current.files.get(query["fileId"]) if current else None
+            allowed = (
+                file is not None
+                and current.accepted
+                and current.id == query["sessionId"]
+                and current.address == self.client_address[0]
+                and file["token"] == query["token"]
+                and file["state"] == "waiting"
+            )
+
+            if allowed:
+                file["state"] = "receiving"
+
+        if not allowed:
+            self.refuse(403, "Not allowed")
+            return
+
+        status, message = 500, "Couldn't save it"
+
+        try:
+            path = self.save(current, file)
+            status = 200
+        except ValueError as error:
+            status, message = 422, str(error)
+        except OSError:
+            path = None  # the disk is full, or the sender is gone
+
+        with lock:
+            file["state"] = "done" if status == 200 else "failed"
+
+            if status == 200:
+                current.saved.append(path)
+
+        try:
+            if status == 200:
+                self.reply(200)
+            else:
+                self.refuse(status, message)
+        finally:
+            with lock:
+                end_when_done(current)
+
+    def save(self, current, file):
+        wanted = current.place(file["name"])
+        temporary = wanted.with_name(f".{secrets.token_hex(8)}.part")
+        checksum = hashlib.sha256()
+        size = 0
+
+        try:
+            with open(temporary, "xb") as output:
+                for data in self.read_body():
+                    size += len(data)
+
+                    if size > file["size"]:
+                        raise ValueError("Bigger than it said")
+                    if current.ended:
+                        raise ConnectionError("Canceled")
+
+                    output.write(data)
+                    checksum.update(data)
+
+            if size != file["size"]:
+                raise ValueError("Smaller than it said")
+            if file["sha256"] and checksum.hexdigest() != str(file["sha256"]).lower():
+                raise ValueError("It changed on the way")
+
+            # an empty file saves the name first, replacing it can't hit anything else
+            for path in numbered(wanted):
+                try:
+                    open(path, "xb").close()
+                    break
+                except FileExistsError:
+                    pass
+
+            os.replace(temporary, path)
+            return path
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def cancel(self, query):
+        self.reply(200)
+
+        with lock:
+            # while it's asking, the sender doesn't know the id yet
+            if session and session.address == self.client_address[0]:
+                if query.get("sessionId") == session.id or not session.accepted:
+                    end(session, "cancel")
 
 
 class Server(http.server.ThreadingHTTPServer):
@@ -114,3 +391,22 @@ class Server(http.server.ThreadingHTTPServer):
 
     def handle_error(self, *_):
         pass  # someone hung up
+
+
+def answer(message):
+    with lock:
+        if not session or session.id != message["id"]:
+            return
+
+        if message["accept"]:
+            session.accepted = True
+            session.answered.set()
+        else:
+            end(session, "cancel")
+
+
+def stop():
+    """Lets go of what's still coming in, so no half files stay behind."""
+    with lock:
+        if session:
+            end(session, "cancel")

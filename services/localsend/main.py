@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Makes this computer visible in LocalSend, the app to share files with phones and computers.
+"""Receives files with LocalSend, the app for phones and computers.
 
-LocalSend.qml runs this while it's turned on, with the folder for the certificate. It
-reads what tell() prints.
+LocalSend.qml runs this while it's turned on, with the folder for the certificate.
+Both sides talk in lines of JSON, look for "type" there and in tell() here.
 """
 
 import hashlib
+import json
 import os
 import pathlib
 import socket
@@ -13,6 +14,7 @@ import ssl
 import subprocess
 import sys
 import threading
+import time
 
 import receive
 from common import PORT, clean, tell
@@ -71,8 +73,23 @@ def main():
     threading.Thread(target=devices.listen, daemon=True).start()
     tell("ready", name=name)
 
-    while os.read(0, 1024):
-        pass  # until the shell is gone
+    buffer = b""
+
+    while True:
+        data = os.read(0, 65536)
+        if not data:  # the shell is gone
+            break
+
+        *lines, buffer = (buffer + data).split(b"\n")
+        for message in map(json.loads, lines):
+            if message["type"] == "answer":
+                receive.answer(message)
+
+    running = threading.active_count()
+    receive.stop()
+
+    # the threads need a moment to delete half files
+    time.sleep(0.5 if running > 3 else 0)
 
 
 main()

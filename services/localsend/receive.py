@@ -213,7 +213,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         try:
             if path == f"{API}/register":
-                self.read_json()
+                self.server.devices.found(self.read_json(), self.client_address[0])
                 self.reply(200, self.server.info)
             elif path == f"{API}/prepare-upload":
                 self.ask(self.read_json())

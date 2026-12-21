@@ -27,7 +27,7 @@ BarPanel {
     return connected.length > 1 ? `${connected.length} devices` : connected[0]?.name ?? "Not connected";
   }
 
-  property string page: "" // "wifi" or "bluetooth", or empty for the settings
+  property string page: "" // "wifi", "bluetooth" or "localsend", or empty for the settings
 
   // don't change this while open, it ends the focus grab and closes the panel
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -270,8 +270,10 @@ BarPanel {
       icon: "localsend"
       text: "LocalSend"
       detail: LocalSend.error || (LocalSend.name ? `Visible as ${LocalSend.name}` : "")
+      hasPage: true
       checked: LocalSend.enabled
       onClicked: LocalSend.enabled = !LocalSend.enabled
+      onArrowClicked: root.page = "localsend"
     }
   }
 
@@ -284,6 +286,13 @@ BarPanel {
 
   BluetoothPage {
     visible: root.page === "bluetooth"
+    width: parent.width
+    active: root.open && visible
+    onBack: root.page = ""
+  }
+
+  LocalSendPage {
+    visible: root.page === "localsend"
     width: parent.width
     active: root.open && visible
     onBack: root.page = ""

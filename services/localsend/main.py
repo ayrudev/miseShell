@@ -70,6 +70,7 @@ def main():
     devices = Devices(info, client_context)
     server.context = context
     server.info = info
+    server.devices = devices
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=devices.listen, daemon=True).start()
     tell("ready", name=name)
@@ -91,6 +92,8 @@ def main():
             for message in map(json.loads, lines):
                 if message["type"] == "answer":
                     receive.answer(message, client_context)
+                elif message["type"] == "scan":
+                    devices.scan()
 
         receive.show_progress()
 

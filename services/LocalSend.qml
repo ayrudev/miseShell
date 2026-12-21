@@ -17,8 +17,20 @@ Singleton {
   //   receiving, done
   property var transfer: null
 
+  property var devices: [] // a list of { id, name, kind }
+  property bool scanning: false
+
   function write(message) {
     process.write(`${JSON.stringify(message)}\n`);
+  }
+
+  function scan() {
+    if (name && !scanning) {
+      scanning = true;
+      write({
+        type: "scan"
+      });
+    }
   }
 
   function answer(accept) {
@@ -60,6 +72,10 @@ Singleton {
       name = message.name;
     } else if (message.type === "error") {
       error = message.message;
+    } else if (message.type === "devices") {
+      devices = message.devices;
+    } else if (message.type === "scanned") {
+      scanning = false;
     } else if (message.type === "ask") {
       transfer = Object.assign(message, {
         state: "ask",
@@ -95,6 +111,8 @@ Singleton {
     }
     onExited: {
       root.name = "";
+      root.devices = [];
+      root.scanning = false;
 
       if (root.transfer?.state !== "done") {
         root.transfer = null;

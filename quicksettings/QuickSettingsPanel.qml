@@ -276,8 +276,14 @@ BarPanel {
     }
 
     ToggleButton {
+      id: localSendButton
+
       width: parent.width
-      icon: "localsend"
+      customIcon: LocalSendIcon {
+        color: localSendButton.contentColor
+        active: LocalSend.enabled
+        busy: LocalSend.busy
+      }
       text: "LocalSend"
       detail: LocalSend.error || (LocalSend.name ? `Visible as ${LocalSend.name}` : "")
       hasPage: true

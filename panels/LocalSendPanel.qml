@@ -92,11 +92,12 @@ BarPanel {
         width: parent.width
         spacing: 12
 
-        Icon {
+        LocalSendIcon {
           id: icon
-          name: "localsend"
           size: 24
           color: Colors.primary
+          active: root.open // so it also spins when it comes and goes
+          busy: LocalSend.busy
         }
 
         Column {

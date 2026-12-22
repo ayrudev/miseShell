@@ -5,7 +5,8 @@ import qs.widgets
 Rectangle {
   id: root
 
-  required property string icon
+  property string icon: ""
+  property Component customIcon: null // instead of icon, for one that moves
   required property string text
   property string detail: "" // smaller, below the text
   property bool checked: false
@@ -30,6 +31,11 @@ Rectangle {
     name: root.icon
     size: 18
     color: root.contentColor
+
+    Loader {
+      anchors.fill: parent
+      sourceComponent: root.customIcon
+    }
   }
 
   Column {

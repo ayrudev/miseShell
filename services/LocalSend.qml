@@ -9,6 +9,7 @@ Singleton {
   id: root
 
   property alias enabled: settings.enabled
+  readonly property bool busy: scanning || sending !== null || transfer?.state === "receiving"
   property string name: "" // what other devices see, empty until it's ready
   property string error: ""
 

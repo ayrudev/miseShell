@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Receives files with LocalSend, the app for phones and computers.
+"""Sends and receives files with LocalSend, the app for phones and computers.
 
 LocalSend.qml runs this while it's turned on, with the folder for the certificate.
 Both sides talk in lines of JSON, look for "type" there and in tell() here.
@@ -20,6 +20,7 @@ import time
 import receive
 from common import PORT, clean, tell, wake_input
 from devices import Devices
+from send import Sender
 
 
 def certificate(folder):
@@ -68,9 +69,11 @@ def main():
         return
 
     devices = Devices(info, client_context)
+    sender = Sender(info, client_context)
     server.context = context
     server.info = info
     server.devices = devices
+    server.sender = sender
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=devices.listen, daemon=True).start()
     tell("ready", name=name)
@@ -78,7 +81,8 @@ def main():
     buffer = b""
 
     while True:
-        ready = select.select([0, wake_input], [], [], 0.2 if receive.session else None)[0]
+        busy = receive.session or sender.current
+        ready = select.select([0, wake_input], [], [], 0.2 if busy else None)[0]
 
         if wake_input in ready:
             os.read(wake_input, 1024)
@@ -94,11 +98,17 @@ def main():
                     receive.answer(message, client_context)
                 elif message["type"] == "scan":
                     devices.scan()
+                elif message["type"] == "send":
+                    sender.start(devices.get(message["device"]), message["files"])
+                elif message["type"] == "stop":
+                    sender.stop()
 
         receive.show_progress()
+        sender.show_progress()
 
     running = threading.active_count()
     receive.stop()
+    sender.stop()
 
     # the threads need a moment to delete half files, and to tell the other side
     time.sleep(0.5 if running > 3 else 0)

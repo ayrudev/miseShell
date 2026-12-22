@@ -20,6 +20,16 @@ Singleton {
   property var devices: [] // a list of { id, name, kind }
   property bool scanning: false
 
+  property var files: [] // what to send
+
+  // what's being sent, or null: { device, size, sent }. the size is 0 until they accept
+  property var sending: null
+  property string result: "" // how the last one went
+  property bool failed: false
+  property bool pageOpen: false
+
+  signal picked
+
   function write(message) {
     process.write(`${JSON.stringify(message)}\n`);
   }
@@ -30,6 +40,45 @@ Singleton {
       write({
         type: "scan"
       });
+    }
+  }
+
+  function pickFiles() {
+    result = "";
+    picker.running = true;
+  }
+
+  function addFiles(paths) {
+    files = [...new Set([...files, ...paths])];
+  }
+
+  function sendTo(device) {
+    result = "";
+    sending = {
+      device: device.name,
+      size: 0,
+      sent: 0
+    };
+    write({
+      type: "send",
+      device: device.id,
+      files: files
+    });
+  }
+
+  function stopSending() {
+    write({
+      type: "stop"
+    });
+  }
+
+  function finish(message, wrong) {
+    sending = null;
+    result = message;
+    failed = wrong;
+
+    if (message && !pageOpen) {
+      Quickshell.execDetached(["notify-send", "--app-name=LocalSend", "--app-icon=localsend", "LocalSend", message]);
     }
   }
 
@@ -76,6 +125,25 @@ Singleton {
       devices = message.devices;
     } else if (message.type === "scanned") {
       scanning = false;
+    } else if (message.type === "sending") {
+      sending = Object.assign({}, sending, {
+        size: message.size
+      });
+    } else if (message.type === "sending_progress") {
+      sending = Object.assign({}, sending, {
+        sent: message.sent
+      });
+    } else if (message.type === "not_sent") {
+      finish(message.message, true);
+    } else if (message.type === "sent") {
+      const device = sending.device;
+
+      if (message.failed > 0) {
+        finish(`${message.failed} of ${files.length} didn't get to ${device}`, true);
+      } else {
+        files = [];
+        finish(`Sent to ${device}`, false);
+      }
     } else if (message.type === "ask") {
       transfer = Object.assign(message, {
         state: "ask",
@@ -114,6 +182,10 @@ Singleton {
       root.devices = [];
       root.scanning = false;
 
+      if (root.sending) {
+        root.finish("It stopped in the middle", true);
+      }
+
       if (root.transfer?.state !== "done") {
         root.transfer = null;
       }
@@ -121,6 +193,22 @@ Singleton {
       if (root.enabled && !root.error) {
         root.error = "It stopped working";
       }
+    }
+  }
+
+  Process {
+    id: picker
+    command: ["python3", Quickshell.shellPath("services/pick-files.py")]
+    stdout: StdioCollector {
+      onStreamFinished: root.addFiles(JSON.parse(text || "[]"))
+    }
+    onExited: exitCode => {
+      if (exitCode !== 0) {
+        root.result = "Couldn't open the file picker";
+        root.failed = true;
+      }
+
+      root.picked();
     }
   }
 

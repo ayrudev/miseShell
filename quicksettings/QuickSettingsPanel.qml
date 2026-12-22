@@ -114,6 +114,16 @@ BarPanel {
     }
   }
 
+  // it closed for the file picker
+  Connections {
+    target: LocalSend
+
+    function onPicked() {
+      root.open = true;
+      root.page = "localsend";
+    }
+  }
+
   component SliderRow: Item {
     id: sliderRow
 
@@ -296,5 +306,9 @@ BarPanel {
     width: parent.width
     active: root.open && visible
     onBack: root.page = ""
+    onPickFiles: {
+      root.open = false; // or the picker doesn't get the keyboard
+      LocalSend.pickFiles();
+    }
   }
 }

@@ -406,6 +406,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if session and session.address == self.client_address[0]:
                 if query.get("sessionId") == session.id or not session.accepted:
                     end(session, "cancel")
+                    return
+
+        self.server.sender.canceled_by(self.client_address[0], query.get("sessionId"))
 
 
 class Server(http.server.ThreadingHTTPServer):

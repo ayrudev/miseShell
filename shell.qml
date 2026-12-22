@@ -157,7 +157,7 @@ ShellRoot {
       }
       cornerRadius: root.cornerRadius
       frameThickness: root.frameThickness
-      quiet: root.panelOpen
+      quiet: batteryPanel.open || quickSettingsPanel.open || volumePanel.open // they cover it
     }
 
     Item {

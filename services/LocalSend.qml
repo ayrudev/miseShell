@@ -20,7 +20,10 @@ Singleton {
   property var devices: [] // a list of { id, name, kind }
   property bool scanning: false
 
-  property var files: [] // what to send
+  // what to send, either files or a text
+  property var files: []
+  property string text: ""
+  readonly property bool hasSomething: files.length > 0 || text !== ""
 
   // what's being sent, or null: { device, size, sent }. the size is 0 until they accept
   property var sending: null
@@ -48,8 +51,21 @@ Singleton {
     picker.running = true;
   }
 
+  function paste() {
+    result = "";
+    paster.running = true;
+  }
+
   function addFiles(paths) {
-    files = [...new Set([...files, ...paths])];
+    if (paths.length > 0) {
+      text = "";
+      files = [...new Set([...files, ...paths])];
+    }
+  }
+
+  function clear() {
+    files = [];
+    text = "";
   }
 
   function sendTo(device) {
@@ -62,7 +78,8 @@ Singleton {
     write({
       type: "send",
       device: device.id,
-      files: files
+      files: files,
+      text: text || null
     });
   }
 
@@ -141,7 +158,7 @@ Singleton {
       if (message.failed > 0) {
         finish(`${message.failed} of ${files.length} didn't get to ${device}`, true);
       } else {
-        files = [];
+        clear();
         finish(`Sent to ${device}`, false);
       }
     } else if (message.type === "ask") {
@@ -209,6 +226,33 @@ Singleton {
       }
 
       root.picked();
+    }
+  }
+
+  // files copied in a file manager are a list of links, one per line
+  Process {
+    id: paster
+    command: ["sh", "-c", `
+      types=$(wl-paste --list-types 2> /dev/null)
+      case "$types" in
+        *text/uri-list*) echo files; wl-paste --type text/uri-list ;;
+        *text/plain* | *STRING*) echo text; wl-paste --no-newline --type text ;;
+      esac`]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const end = text.indexOf("\n");
+        const content = text.slice(end + 1);
+
+        if (text.startsWith("files\n")) {
+          root.addFiles(content.split(/\r?\n/).filter(line => line.startsWith("file://")).map(line => decodeURIComponent(line.slice(7))));
+        } else if (text.startsWith("text\n") && content.trim() !== "") {
+          root.files = [];
+          root.text = content;
+        } else {
+          root.result = "No files or text copied";
+          root.failed = true;
+        }
+      }
     }
   }
 

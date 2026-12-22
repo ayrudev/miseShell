@@ -9,7 +9,7 @@ import pathlib
 import socket
 import threading
 
-from common import API, BAD_ANSWER, CHUNK, MAX_JSON, post_later, tell
+from common import API, BAD_ANSWER, CHUNK, MAX_JSON, MAX_TEXT, post_later, tell
 
 ANSWER_TIME = 300  # seconds for the other side to accept
 
@@ -32,8 +32,9 @@ def collect(paths):
 
 
 class Transfer:
-    def __init__(self, device, paths):
+    def __init__(self, device, paths, text):
         self.device = device
+        self.text = text
         self.session = None
         self.connection = None
         self.stopped = False
@@ -42,14 +43,20 @@ class Transfer:
         self.size = 0
         self.files = {}
 
-        for path, name in collect(paths):
-            kind = mimetypes.guess_type(name)[0] or "application/octet-stream"
-            self.add(name, path.stat().st_size, kind, path)
+        if text is not None:
+            data = text.encode(errors="replace")
+            self.add("message.txt", len(data), "text/plain", data)
+            if len(data) <= MAX_TEXT:
+                self.files["0"]["info"]["preview"] = text
+        else:
+            for path, name in collect(paths):
+                kind = mimetypes.guess_type(name)[0] or "application/octet-stream"
+                self.add(name, path.stat().st_size, kind, path)
 
-    def add(self, name, size, kind, path):
+    def add(self, name, size, kind, source):
         key = str(len(self.files))
         self.files[key] = {
-            "path": path,
+            "source": source,
             "info": {"id": key, "fileName": name, "size": size, "fileType": kind},
         }
         self.size += size
@@ -90,9 +97,15 @@ class Transfer:
 
     def read(self, file):
         """Exactly as long as it said, or the other side waits for more."""
+        source = file["source"]
         left = file["info"]["size"]
 
-        with open(file["path"], "rb") as opened:
+        if isinstance(source, bytes):
+            self.sent += left
+            yield source
+            return
+
+        with open(source, "rb") as opened:
             while left > 0:
                 data = opened.read(min(left, CHUNK))
                 if not data:
@@ -112,6 +125,8 @@ class Transfer:
         self.connect(context)
         status, answer = self.request("/prepare-upload", body, {"Content-Type": "application/json"}, ANSWER_TIME)
 
+        if status == 204:  # it only wanted the text
+            return 0
         if status != 200:
             raise Failed({
                 401: f"{name} wants a PIN, turn that off there",
@@ -157,7 +172,7 @@ class Sender:
         self.context = context
         self.current = None  # one at a time
 
-    def start(self, device, paths):
+    def start(self, device, paths, text):
         if self.current:
             return
         if not device:
@@ -165,7 +180,7 @@ class Sender:
             return
 
         try:
-            self.current = Transfer(device, paths)
+            self.current = Transfer(device, paths, text)
         except OSError:
             tell("not_sent", message="Couldn't read the files")
             return

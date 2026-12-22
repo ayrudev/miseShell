@@ -218,12 +218,65 @@ Column {
     }
   }
 
-  TextButton {
+  Item {
+    visible: LocalSend.text !== ""
+    width: parent.width
+    height: textPreview.height + 12
+
+    StyledText {
+      id: textPreview
+
+      anchors {
+        left: parent.left
+        leftMargin: 6
+        right: clearButton.left
+        verticalCenter: parent.verticalCenter
+      }
+      text: LocalSend.text.slice(0, 500) // it can be huge
+      textFormat: Text.PlainText
+      wrapMode: Text.Wrap
+      maximumLineCount: 4
+      elide: Text.ElideRight
+    }
+
+    MouseArea {
+      id: clearButton
+
+      anchors.right: parent.right
+      visible: LocalSend.sending === null
+      width: 28
+      height: 28
+      cursorShape: Qt.PointingHandCursor
+      onClicked: LocalSend.clear()
+
+      Icon {
+        anchors.centerIn: parent
+        name: "x-circle"
+        opacity: 0.5
+      }
+    }
+  }
+
+  Row {
+    id: sources
+
     visible: LocalSend.sending === null
     width: parent.width
-    icon: "plus"
-    text: "Add files"
-    onClicked: root.pickFiles()
+    spacing: 4
+
+    TextButton {
+      width: (sources.width - sources.spacing) / 2
+      icon: "plus"
+      text: "Add files"
+      onClicked: root.pickFiles()
+    }
+
+    TextButton {
+      width: (sources.width - sources.spacing) / 2
+      icon: "clipboard-text"
+      text: "Paste"
+      onClicked: LocalSend.paste()
+    }
   }
 
   StyledText {
@@ -237,7 +290,7 @@ Column {
   }
 
   Rectangle {
-    readonly property bool possible: root.device !== null && LocalSend.files.length > 0
+    readonly property bool possible: root.device !== null && LocalSend.hasSomething
 
     visible: LocalSend.sending === null
     width: parent.width
@@ -248,7 +301,7 @@ Column {
     StyledText {
       anchors.centerIn: parent
       width: Math.min(implicitWidth, parent.width - 16)
-      text: LocalSend.files.length === 0 ? "Nothing to send yet" : root.device ? `Send ${root.what}to ${root.device.name}` : "Choose a device"
+      text: !LocalSend.hasSomething ? "Nothing to send yet" : root.device ? `Send ${root.what}to ${root.device.name}` : "Choose a device"
       textFormat: Text.PlainText
       elide: Text.ElideRight
       color: parent.possible ? Colors.surface : Qt.alpha(Colors.surfaceText, 0.5)

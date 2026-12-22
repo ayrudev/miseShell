@@ -99,7 +99,7 @@ def main():
                 elif message["type"] == "scan":
                     devices.scan()
                 elif message["type"] == "send":
-                    sender.start(devices.get(message["device"]), message["files"])
+                    sender.start(devices.get(message["device"]), message["files"], message["text"])
                 elif message["type"] == "stop":
                     sender.stop()
 

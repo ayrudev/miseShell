@@ -111,8 +111,11 @@ PanelWindow {
   Rectangle {
     id: panel
 
+    // the window is a bit late when the content grows, and it would stick out while closed
+    readonly property real hiddenHeight: Math.max(height, column.implicitHeight + 32)
+
     x: root.cornerRadius
-    y: root.atTop ? height * (root.progress - 1) : root.height - height * root.progress
+    y: root.atTop ? hiddenHeight * (root.progress - 1) : root.height - height * root.progress
     width: root.panelWidth
     height: root.height - root.cornerRadius
     topLeftRadius: root.atTop ? 0 : root.cornerRadius

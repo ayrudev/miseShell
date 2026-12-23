@@ -5,6 +5,7 @@ Rectangle {
   id: root
 
   required property string placeholder
+  property bool inGrid: false
   property alias text: input.text
   // so "calendario" finds "Calendário"
   readonly property string search: normalize(text.trim())
@@ -12,6 +13,9 @@ Rectangle {
   signal accepted
   signal up
   signal down
+  // left and right, when there's a grid below. otherwise they move the cursor
+  signal previous
+  signal next
   signal cancelled
 
   height: 40
@@ -56,6 +60,20 @@ Rectangle {
     onAccepted: root.accepted()
     Keys.onUpPressed: root.up()
     Keys.onDownPressed: root.down()
+    Keys.onLeftPressed: event => {
+      event.accepted = root.inGrid;
+
+      if (root.inGrid) {
+        root.previous();
+      }
+    }
+    Keys.onRightPressed: event => {
+      event.accepted = root.inGrid;
+
+      if (root.inGrid) {
+        root.next();
+      }
+    }
     Keys.onEscapePressed: root.cancelled()
 
     StyledText {

@@ -18,7 +18,7 @@ ShellRoot {
   readonly property int frameThickness: 10
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
-  readonly property var panels: [calendarPanel, batteryPanel, clipboardPanel, launcher, mediaPanel, notificationPanel, powerMenu, quickSettingsPanel, volumePanel, wallpaperPanel, workspacePanel]
+  readonly property var panels: [calendarPanel, batteryPanel, clipboardPanel, emojiPanel, launcher, mediaPanel, notificationPanel, powerMenu, quickSettingsPanel, volumePanel, wallpaperPanel, workspacePanel]
   readonly property bool panelOpen: panels.some(panel => panel.open)
 
   // only here to reserve space, so windows don't end up under the frame
@@ -265,6 +265,12 @@ ShellRoot {
 
   ClipboardPanel {
     id: clipboardPanel
+    bar: barWindow
+    cornerRadius: root.cornerRadius
+  }
+
+  EmojiPanel {
+    id: emojiPanel
     bar: barWindow
     cornerRadius: root.cornerRadius
   }

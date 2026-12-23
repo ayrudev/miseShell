@@ -13,6 +13,8 @@ Singleton {
   property bool available: false
   property bool active: false
   property int temperature: 4500 // in kelvin, lower is warmer
+  readonly property real level: active ? (coldest - temperature) / (coldest - warmest) : 0 // 1 is the warmest
+  readonly property string label: active ? `${temperature}K` : "Off"
 
   function setTemperature(kelvin) {
     // don't wait for hyprsunset
@@ -65,9 +67,11 @@ Singleton {
 
   Process {
     id: setter
-    onExited: {
+    onExited: exitCode => {
       if (root.pending) {
         root.runPending();
+      } else if (exitCode !== 0) {
+        root.active = false; // hyprsunset isn't running
       }
     }
   }

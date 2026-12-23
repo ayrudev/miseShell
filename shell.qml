@@ -354,6 +354,10 @@ ShellRoot {
 
   KeyboardOsd {}
 
+  NightLightOsd {
+    quiet: quickSettingsPanel.open
+  }
+
   NotificationPopup {
     cornerRadius: root.cornerRadius
   }

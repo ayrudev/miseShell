@@ -242,8 +242,8 @@ BarPanel {
       icon: "moon"
       iconColor: NightLight.active ? Colors.primary : Colors.surfaceText
       clickable: true
-      value: NightLight.active ? (NightLight.coldest - NightLight.temperature) / range : 0
-      label: NightLight.active ? `${NightLight.temperature}K` : "Off"
+      value: NightLight.level
+      label: NightLight.label
       onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
       onIconClicked: NightLight.toggle()
     }

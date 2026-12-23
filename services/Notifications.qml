@@ -31,12 +31,38 @@ Singleton {
     }
   }
 
+  function appOf(notification) {
+    return notification.desktopEntry || notification.appName;
+  }
+
+  // the title is who sent it in chat apps. a text and not an object, so the lists see it's the same one
+  function groupOf(notification) {
+    return JSON.stringify([appOf(notification), notification.summary]);
+  }
+
+  function groups(notifications) {
+    return [...new Set(notifications.map(groupOf))];
+  }
+
+  property var order: [] // groups, by when they last got something. closing one shouldn't move the rest
+
+  // newest first, but with everything from an app together
+  function groupsByApp(notifications) {
+    const present = groups([...notifications].reverse());
+    const sorted = [...new Set([...order.filter(group => present.includes(group)), ...present])];
+    const apps = [...new Set(sorted.map(group => JSON.parse(group)[0]))];
+    return [].concat(...apps.map(app => sorted.filter(group => JSON.parse(group)[0] === app)));
+  }
+
   function show(notification) {
     const id = notification.id;
     const critical = notification.urgency === NotificationUrgency.Critical;
     times = Object.assign({}, times, {
       [id]: new Date()
     });
+
+    const present = groups([...all, notification]);
+    order = [...new Set([groupOf(notification), ...order])].filter(group => present.includes(group));
 
     if (panelOpen) {
       return;
@@ -79,9 +105,13 @@ Singleton {
     interval: 200
   }
 
-  function clear() {
+  property bool dismissing: false // so a card doesn't shrink one message at a time
+
+  function dismiss(notifications) {
+    dismissing = true;
     // copy, the list changes while closing
-    [...all].forEach(notification => notification.dismiss());
+    [...notifications].forEach(notification => notification.dismiss());
+    dismissing = false;
   }
 
   NotificationServer {

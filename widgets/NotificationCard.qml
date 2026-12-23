@@ -8,16 +8,38 @@ Rectangle {
   id: root
 
   required property Notification modelData
-  property bool inPopup: false // false: in the panel, where it stays
+  property bool inPopup: false // false: in the panel, which has the app's name above it
+  property real behind: 0 // 1: behind another one, with only its edge showing
+  property bool alone: true // nothing else from the same sender
   readonly property bool critical: modelData?.urgency === NotificationUrgency.Critical
   readonly property var actions: modelData?.actions ?? []
   // the action for clicking the notification itself
   readonly property NotificationAction defaultAction: actions.find(action => action.identifier === "default") ?? null
+  readonly property string appName: app?.name || modelData?.appName || ""
   readonly property var app: DesktopEntries.heuristicLookup(modelData?.desktopEntry || modelData?.appName || "")
 
   property real swipe: 0 // how far it has been moved sideways
   readonly property int swipeDistance: 100 // how far it takes to close it
-  property real leaving: 0 // the lists animate this to 1 when it's removed
+  property real leaving: 0
+
+  // the list moves the last one out
+  function close() {
+    if (alone) {
+      modelData?.dismiss();
+    } else {
+      leave.start();
+    }
+  }
+
+  NumberAnimation {
+    id: leave
+    target: root
+    property: "leaving"
+    to: 1
+    duration: 200
+    easing.type: Easing.InCubic
+    onFinished: root.modelData?.dismiss()
+  }
 
   function swipeBy(distance) {
     if (Notifications.swipeDone) {
@@ -32,7 +54,7 @@ Rectangle {
     if (Math.abs(swipe) >= swipeDistance) {
       swipeEnd.stop();
       Notifications.endSwipe();
-      modelData?.dismiss();
+      close();
     }
   }
 
@@ -58,34 +80,13 @@ Rectangle {
 
   implicitHeight: Math.max(content.implicitHeight, picture.height) + 20
   radius: 8
-  color: Qt.alpha(Colors.surfaceText, 0.06)
+  color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.06 + 0.06 * behind)) // not see-through, there may be more behind it
+  clip: true
 
   // or the text is gone before it fades out
   RetainableLock {
     object: root.modelData
     locked: true
-  }
-
-  // critical ones and timeout 0 stay
-  Timer {
-    id: timer
-
-    readonly property real timeout: root.modelData?.expireTimeout ?? -1 // -1: the app doesn't mind
-
-    interval: timeout > 0 ? timeout : 5000
-    running: root.inPopup && !hover.hovered && !root.critical && timeout !== 0
-    onTriggered: Notifications.hidePopup(root.modelData)
-  }
-
-  // apps can update one that's already showing
-  Connections {
-    target: root.modelData
-
-    function onBodyChanged() {
-      if (timer.running) {
-        timer.restart();
-      }
-    }
   }
 
   HoverHandler {
@@ -100,7 +101,7 @@ Rectangle {
       if (mouse.button === Qt.LeftButton && root.defaultAction) {
         root.defaultAction.invoke();
       } else {
-        root.modelData?.dismiss();
+        root.close();
       }
     }
 
@@ -121,7 +122,8 @@ Rectangle {
 
     x: 10
     // centered, but not too low on tall cards
-    y: Math.min((parent.height - height) / 2, 18)
+    y: Math.min((root.implicitHeight - height) / 2, 18)
+    opacity: 1 - root.behind
     width: 36
     height: 36
 
@@ -167,21 +169,12 @@ Rectangle {
       margins: 10
     }
     spacing: 4
+    opacity: 1 - root.behind
 
     StyledText {
       width: parent.width - 20 // room for the close button
-      visible: text !== ""
-      text: {
-        const app = root.app?.name || root.modelData?.appName || "";
-        const time = Notifications.times[root.modelData?.id];
-
-        if (root.inPopup || !time) {
-          return app;
-        }
-
-        const today = time.toDateString() === new Date().toDateString();
-        return `${Qt.formatDateTime(time, today ? "hh:mm" : "ddd hh:mm")}  ${app}`;
-      }
+      visible: root.inPopup && text !== ""
+      text: root.appName
       textFormat: Text.PlainText
       color: Qt.alpha(Colors.surfaceText, 0.6)
       font.pixelSize: 12
@@ -189,12 +182,32 @@ Rectangle {
     }
 
     StyledText {
-      width: parent.width
+      width: root.inPopup ? parent.width : timeText.x - 8
       text: root.modelData?.summary ?? ""
       textFormat: Text.PlainText
       color: root.critical ? Colors.error : Colors.surfaceText
       font.bold: true
       elide: Text.ElideRight
+
+      StyledText {
+        id: timeText
+
+        x: content.width - width
+        anchors.baseline: parent.baseline
+        visible: !root.inPopup
+        opacity: hover.hovered ? 0 : 0.6 // the close button goes there
+        text: {
+          const time = Notifications.times[root.modelData?.id];
+
+          if (!time) {
+            return "";
+          }
+
+          const today = time.toDateString() === new Date().toDateString();
+          return Qt.formatDateTime(time, today ? "hh:mm" : "ddd hh:mm");
+        }
+        font.pixelSize: 12
+      }
     }
 
     StyledText {
@@ -243,7 +256,7 @@ Rectangle {
       anchors.fill: parent
       anchors.margins: -4
       cursorShape: Qt.PointingHandCursor
-      onClicked: root.modelData?.dismiss()
+      onClicked: root.close()
     }
   }
 }

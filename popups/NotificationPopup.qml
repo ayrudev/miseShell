@@ -53,12 +53,18 @@ PanelWindow {
 
     x: root.cornerRadius
     width: root.width - root.cornerRadius
-    height: list.count > 0 ? list.contentHeight + 24 : 0
+    height: list.groups.length > 0 ? list.height + 24 : 0
     bottomLeftRadius: Math.min(height, root.cornerRadius)
     color: Colors.surface
     clip: true
 
+    HoverHandler {
+      id: panelHover
+    }
+
     Behavior on height {
+      enabled: !list.moving
+
       NumberAnimation {
         duration: 250
         easing.type: Easing.OutCubic
@@ -70,7 +76,7 @@ PanelWindow {
       atRight: true
     }
 
-    ListView {
+    NotificationList {
       id: list
 
       anchors {
@@ -79,67 +85,11 @@ PanelWindow {
         right: parent.right
         margins: 12
       }
-      height: root.height
-      spacing: 8
-      interactive: false
-
-      model: ScriptModel {
-        values: Notifications.popups.slice(0, root.maxShown)
-      }
-
-      delegate: NotificationCard {
-        width: list.width
-        inPopup: true
-      }
-
-      add: Transition {
-        NumberAnimation {
-          property: "x"
-          from: list.width
-          to: 0
-          duration: 250
-          easing.type: Easing.OutCubic
-        }
-        NumberAnimation {
-          property: "opacity"
-          from: 0
-          to: 1
-          duration: 250
-        }
-      }
-
-      remove: Transition {
-        NumberAnimation {
-          property: "leaving"
-          to: 1
-          duration: 200
-          easing.type: Easing.InCubic
-        }
-        NumberAnimation {
-          property: "opacity"
-          to: 0
-          duration: 200
-        }
-      }
-
-      displaced: Transition {
-        NumberAnimation {
-          property: "y"
-          duration: 250
-          easing.type: Easing.OutCubic
-        }
-        // if it was still coming in
-        NumberAnimation {
-          property: "x"
-          to: 0
-          duration: 150
-        }
-        NumberAnimation {
-          property: "opacity"
-          to: 1
-          duration: 150
-        }
-      }
+      groups: Notifications.groups(Notifications.popups).slice(0, root.maxShown)
+      notifications: Notifications.popups
+      hovered: panelHover.hovered
+      inPopup: true
+      maxCards: 6 // it has to fit, the others are in the panel
     }
   }
 }

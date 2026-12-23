@@ -33,47 +33,37 @@ BarPanel {
       anchors.right: parent.right
       width: 40
       icon: "trash"
-      onClicked: Notifications.clear()
+      onClicked: Notifications.dismiss(Notifications.all)
     }
   }
 
-  ListView {
+  Flickable {
     id: list
 
     width: parent.width
     height: 380
+    contentHeight: stacks.height
     clip: true
-    spacing: 8
     boundsBehavior: Flickable.StopAtBounds
 
-    model: ScriptModel {
-      values: [...Notifications.all].reverse() // newest first
+    HoverHandler {
+      id: hover
+      parent: list // or it only covers the cards
     }
 
-    delegate: NotificationCard {
+    NotificationList {
+      id: stacks
+
       width: list.width
-    }
-
-    remove: Transition {
-      NumberAnimation {
-        property: "leaving"
-        to: 1
-        duration: 200
-        easing.type: Easing.InCubic
-      }
-    }
-
-    displaced: Transition {
-      NumberAnimation {
-        property: "y"
-        duration: 250
-        easing.type: Easing.OutCubic
-      }
+      groups: Notifications.groupsByApp(Notifications.all)
+      notifications: Notifications.all
+      hovered: hover.hovered && root.open
     }
 
     StyledText {
+      parent: list
       anchors.centerIn: parent
-      visible: list.count === 0
+      visible: Notifications.all.length === 0
       text: "No notifications"
       color: Qt.alpha(Colors.surfaceText, 0.6)
     }

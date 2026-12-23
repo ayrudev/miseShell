@@ -98,6 +98,10 @@ Rectangle {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
     onClicked: mouse => {
+      if (mouse.button === Qt.LeftButton) {
+        WindowFocus.follow([root.modelData?.desktopEntry, root.modelData?.appName, root.app?.id, root.app?.name]);
+      }
+
       if (mouse.button === Qt.LeftButton && root.defaultAction) {
         root.defaultAction.invoke();
       } else {
@@ -236,7 +240,10 @@ Rectangle {
           required property NotificationAction modelData
 
           text: modelData?.text ?? ""
-          onClicked: modelData?.invoke()
+          onClicked: {
+            WindowFocus.follow([]);
+            modelData?.invoke();
+          }
         }
       }
     }

@@ -25,6 +25,8 @@ Item {
     if (item.onlyMenu) {
       openMenu(item);
     } else {
+      // electron's ids are like "vesktop_status_icon_1"
+      WindowFocus.follow([item.id.replace(/_status_icon_\d+$/, ""), item.title]);
       item.activate();
     }
   }
@@ -320,6 +322,7 @@ Item {
                     if (entry.modelData.hasChildren) {
                       root.menus = [...root.menus, entry.modelData];
                     } else {
+                      WindowFocus.follow([]); // it can be "Open"
                       entry.modelData.triggered();
                       root.menus = [];
                     }

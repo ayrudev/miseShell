@@ -12,6 +12,14 @@ BarPanel {
   atTop: true
   onOpenChanged: Notifications.panelOpen = open
 
+  Connections {
+    target: WindowFocus
+
+    function onGoing() {
+      root.open = false;
+    }
+  }
+
   IpcHandler {
     target: "notifications"
 

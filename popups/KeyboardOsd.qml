@@ -20,9 +20,9 @@ Osd {
   }
 
   // the key changes it without telling anyone, but upower sends a signal:
-  // "...KbdBacklight.BrightnessChanged (2,)"
+  // "...KbdBacklight.BrightnessChanged (2,)". setpriv stops it with the shell
   Process {
-    command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.UPower"]
+    command: ["setpriv", "--pdeathsig", "TERM", "gdbus", "monitor", "--system", "--dest", "org.freedesktop.UPower"]
     running: true
     stdout: SplitParser {
       onRead: line => {

@@ -1,11 +1,12 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import qs.services
 import qs.widgets
 
-// copies the one you pick
+// types the one you pick, and copies it for the apps where typing doesn't work
 BarPanel {
   id: root
 
@@ -15,6 +16,16 @@ BarPanel {
   property var faceList: []
   readonly property var all: faces ? faceList : emojiList
   property var results: []
+  // $1: the window, then what to type.
+  // it takes a moment to get the keyboard back, and it doesn't when the mouse is between windows
+  readonly property string typeScript: `
+    sleep 0.2
+    if [ -n "$1" ] && [ "$(hyprctl activewindow -j)" = "{}" ]; then
+      hyprctl dispatch "hl.dsp.focus({ window = 'address:0x$1' })"
+      sleep 0.1
+    fi
+    shift
+    for part; do wtype -p F13 -- "$part" || exit; done`
   readonly property var selected: results[grid.currentIndex] ?? null
 
   // Exclusive closes the panel right away
@@ -74,11 +85,27 @@ BarPanel {
     }
 
     Quickshell.execDetached(["wl-copy", "--", entry.emoji]);
+    type(entry.emoji);
     usage.counts = Object.assign({}, usage.counts, {
       [entry.emoji]: (usage.counts[entry.emoji] ?? 0) + 1
     });
     usageFile.writeAdapter();
     open = false;
+  }
+
+  // wtype gives each character a key, starting at esc, and electron apps take that literally.
+  // so F13 gets that one without being pressed, and the 12 after it are safe, then comes backspace
+  function type(text) {
+    const characters = [...text];
+    const parts = [];
+
+    while (characters.length > 0) {
+      parts.push(characters.splice(0, 12).join(""));
+    }
+
+    // hyprland still says it's active after going to an empty workspace
+    const window = Hyprland.activeToplevel?.workspace?.active ? Hyprland.activeToplevel.address : "";
+    Quickshell.execDetached(["sh", "-c", typeScript, "sh", window, ...parts]);
   }
 
   IpcHandler {

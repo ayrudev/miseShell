@@ -82,7 +82,6 @@ BarPanel {
 
     readonly property int pictureWidth: 320
     readonly property int pictureHeight: 180
-    readonly property int step: 230 // less than a picture, so they overlap
 
     width: parent.width
     height: pictureHeight
@@ -113,9 +112,10 @@ BarPanel {
       }
     }
 
-    // small, big in the middle, small again. the line is longer than the panel
+    // small, big in the middle, small again. the smaller ones are closer together, or there
+    // are gaps between them. it starts and ends outside of the panel
     path: Path {
-      startX: (carousel.width - carousel.pathItemCount * carousel.step) / 2
+      startX: carousel.width / 2 - 550
       startY: carousel.height / 2
 
       PathAttribute {
@@ -129,8 +129,50 @@ BarPanel {
       }
 
       PathLine {
+        x: carousel.width / 2 - 395
+        y: carousel.height / 2
+      }
+
+      PathPercent {
+        value: 0.1
+      }
+
+      PathAttribute {
+        name: "size"
+        value: 0.48
+      }
+
+      PathAttribute {
+        name: "brightness"
+        value: 0.28
+      }
+
+      PathLine {
+        x: carousel.width / 2 - 230
+        y: carousel.height / 2
+      }
+
+      PathPercent {
+        value: 0.3
+      }
+
+      PathAttribute {
+        name: "size"
+        value: 0.74
+      }
+
+      PathAttribute {
+        name: "brightness"
+        value: 0.64
+      }
+
+      PathLine {
         x: carousel.width / 2
         y: carousel.height / 2
+      }
+
+      PathPercent {
+        value: 0.5
       }
 
       PathAttribute {
@@ -144,8 +186,50 @@ BarPanel {
       }
 
       PathLine {
-        x: (carousel.width + carousel.pathItemCount * carousel.step) / 2
+        x: carousel.width / 2 + 230
         y: carousel.height / 2
+      }
+
+      PathPercent {
+        value: 0.7
+      }
+
+      PathAttribute {
+        name: "size"
+        value: 0.74
+      }
+
+      PathAttribute {
+        name: "brightness"
+        value: 0.64
+      }
+
+      PathLine {
+        x: carousel.width / 2 + 395
+        y: carousel.height / 2
+      }
+
+      PathPercent {
+        value: 0.9
+      }
+
+      PathAttribute {
+        name: "size"
+        value: 0.48
+      }
+
+      PathAttribute {
+        name: "brightness"
+        value: 0.28
+      }
+
+      PathLine {
+        x: carousel.width / 2 + 550
+        y: carousel.height / 2
+      }
+
+      PathPercent {
+        value: 1
       }
 
       PathAttribute {

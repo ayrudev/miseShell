@@ -88,6 +88,7 @@ BarPanel {
     height: pictureHeight
     clip: true
     pathItemCount: 5
+    cacheItemCount: 4 // the next ones on both sides
     preferredHighlightBegin: 0.5
     preferredHighlightEnd: 0.5
     snapMode: PathView.SnapToItem
@@ -177,8 +178,16 @@ BarPanel {
         color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.1)) // while it loads
 
         Image {
+          readonly property url small: `file://${Wallpaper.thumbnails}/${root.mode}/${encodeURIComponent(cell.fileName)}.jpg`
+          property int missing: -1 // the run after which it still wasn't there
+
           anchors.fill: parent
-          source: root.loaded ? cell.fileUrl : ""
+          source: !root.loaded ? "" : missing === Wallpaper.thumbnailRuns ? cell.fileUrl : small
+          onStatusChanged: {
+            if (status === Image.Error) {
+              missing = Wallpaper.thumbnailRuns;
+            }
+          }
           sourceSize.width: width * Screen.devicePixelRatio
           fillMode: Image.PreserveAspectCrop
           asynchronous: true

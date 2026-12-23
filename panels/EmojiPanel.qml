@@ -9,8 +9,11 @@ import qs.widgets
 BarPanel {
   id: root
 
-  property bool loaded: false // don't read the list before the first time
-  property var all: [] // a list of { emoji, name, words }
+  property bool loaded: false // don't read the lists before the first time
+  property bool faces: false // the ones made of text, like :3
+  property var emojiList: [] // of { emoji, name, words }
+  property var faceList: []
+  readonly property var all: faces ? faceList : emojiList
   property var results: []
   readonly property var selected: results[grid.currentIndex] ?? null
 
@@ -101,7 +104,12 @@ BarPanel {
   // from unicode
   FileView {
     path: root.loaded ? Quickshell.shellPath("services/emojis.txt") : ""
-    onLoaded: root.all = root.parse(text())
+    onLoaded: root.emojiList = root.parse(text())
+  }
+
+  FileView {
+    path: root.loaded ? Quickshell.shellPath("services/faces.txt") : ""
+    onLoaded: root.faceList = root.parse(text())
   }
 
   FileView {
@@ -116,19 +124,43 @@ BarPanel {
     }
   }
 
-  SearchField {
-    id: input
-
+  Row {
     width: parent.width
-    placeholder: "Search emojis"
-    inGrid: true
-    onSearchChanged: root.find()
-    onAccepted: root.pick(root.selected)
-    onUp: grid.moveCurrentIndexUp()
-    onDown: grid.moveCurrentIndexDown()
-    onPrevious: grid.moveCurrentIndexLeft()
-    onNext: grid.moveCurrentIndexRight()
-    onCancelled: root.open = false
+    spacing: 8
+
+    SearchField {
+      id: input
+
+      width: parent.width - 2 * (40 + parent.spacing)
+      placeholder: root.faces ? "Search faces" : "Search emojis"
+      inGrid: true
+      onSearchChanged: root.find()
+      onAccepted: root.pick(root.selected)
+      onUp: grid.moveCurrentIndexUp()
+      onDown: grid.moveCurrentIndexDown()
+      onPrevious: grid.moveCurrentIndexLeft()
+      onNext: grid.moveCurrentIndexRight()
+      onCancelled: root.open = false
+      Keys.onTabPressed: root.faces = !root.faces
+    }
+
+    TextButton {
+      width: 40
+      height: 40
+      radius: 8
+      text: "😀"
+      selected: !root.faces
+      onClicked: root.faces = false
+    }
+
+    TextButton {
+      width: 40
+      height: 40
+      radius: 8
+      text: ":3"
+      selected: root.faces
+      onClicked: root.faces = true
+    }
   }
 
   GridView {
@@ -136,7 +168,7 @@ BarPanel {
 
     width: parent.width
     height: 6 * cellHeight
-    cellWidth: Math.floor(width / 10)
+    cellWidth: Math.floor(width / (root.faces ? 3 : 10))
     cellHeight: 48
     clip: true
     boundsBehavior: Flickable.StopAtBounds
@@ -155,11 +187,17 @@ BarPanel {
       color: Qt.alpha(Colors.surfaceText, GridView.isCurrentItem ? 0.12 : 0)
 
       StyledText {
-        anchors.centerIn: parent
+        anchors.fill: parent
+        anchors.margins: root.faces ? 8 : 0
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         text: cell.modelData.emoji
         textFormat: Text.PlainText
-        font.family: "Noto Color Emoji"
-        font.pixelSize: 26
+        // qt can't find the japanese characters by itself
+        font.family: root.faces ? "Droid Sans Fallback" : "Noto Color Emoji"
+        font.pixelSize: root.faces ? 14 : 26
+        fontSizeMode: root.faces ? Text.HorizontalFit : Text.FixedSize
+        minimumPixelSize: 7
       }
 
       MouseArea {
@@ -175,7 +213,7 @@ BarPanel {
     StyledText {
       anchors.centerIn: parent
       visible: grid.count === 0 && root.all.length > 0
-      text: "No emojis found"
+      text: root.faces ? "No faces found" : "No emojis found"
       color: Qt.alpha(Colors.surfaceText, 0.6)
     }
   }

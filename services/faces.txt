@@ -1,0 +1,156 @@
+:3	cat face	cute|uwu|smug
+>:3	mischievous cat	cute|evil|smug
+:3c	smug cat	cute|sly
+x3	happy cat	cute|laugh
+:)	smile	happy
+:D	big smile	happy|laugh|grin
+xD	laughing	lol|happy|haha
+:P	tongue out	silly|joke|playful
+;)	wink	joke|flirt
+;P	winking with the tongue out	silly|joke|playful
+:]	square smile	happy
+B)	sunglasses	cool
+:o	surprised	wow|shocked
+:O	very surprised	wow|shocked
+D:	horrified	no|shocked|sad
+:(	sad	unhappy
+:c	very sad	unhappy|pout
+:C	extra sad	unhappy|pout
+>:c	angry pout	mad|grumpy
+>:C	very angry pout	mad|grumpy
+>:(	angry	mad
+>:)	evil smile	mischievous|devil
+>:D	evil grin	mischievous|devil|laugh
+:'(	crying	sad|tears
+:')	tears of joy	happy|crying|touched
+:/	unsure	meh|skeptical
+:|	neutral	meh|blank
+:s	confused	worried
+:x	lips sealed	secret|quiet
+:*	kiss	love
+<3	heart	love
+</3	broken heart	sad|love
+^^	happy eyes	smile|cute
+^_^	happy	smile|cute
+^_^;	nervous smile	sweat|awkward
+-_-	annoyed	tired|bored|unamused
+-.-	tired	annoyed|bored
+>_<	frustrated	ouch|squint
+>.<	embarrassed squint	ouch|shy
+o_o	staring	shocked|surprised
+O_O	wide eyes	shocked|surprised
+o_O	raised eyebrow	confused|what
+T_T	streaming tears	crying|sad
+;_;	teary	crying|sad
+._.	blank stare	awkward|speechless
+@_@	dizzy	confused|overwhelmed
+$_$	money eyes	rich|greedy
+*_*	starry eyes	amazed|love
+uwu	uwu	cute|happy|soft
+UwU	big uwu	cute|happy|soft
+owo	owo	cute|surprised|curious
+OwO	big owo	cute|surprised|curious
+¯\_(ツ)_/¯	shrug	whatever|idk|dunno
+(╯°□°)╯︵ ┻━┻	table flip	angry|rage|mad
+(ノಠ益ಠ)ノ彡┻━┻	furious table flip	angry|rage|mad
+┬─┬ノ( º _ ºノ)	putting the table back	calm|sorry|unflip
+┻━┻ ︵ヽ(`Д´)ﾉ︵ ┻━┻	double table flip	angry|rage|mad
+( ͡° ͜ʖ ͡°)	lenny face	smug|flirt|mischievous
+ಠ_ಠ	look of disapproval	annoyed|judging|stare
+ಠ‿ಠ	disapproving smile	annoyed|judging
+ಥ_ಥ	crying a river	sad|tears
+ʕ•ᴥ•ʔ	bear	animal|cute
+ʕっ•ᴥ•ʔっ	bear hug	animal|cute|love
+(•ᴥ•)	dog	animal|cute|puppy
+(=^･ω･^=)	cat	animal|cute|neko|kitty
+(=^･ｪ･^=)	kitty	animal|cute|neko|cat
+ฅ^•ﻌ•^ฅ	cat paws	animal|cute|neko|kitty
+(^･o･^)ﾉ"	waving cat	animal|cute|neko|hello
+₍ᐢ•ﻌ•ᐢ₎	bunny	animal|cute|rabbit
+૮₍ ˶ᵔ ᵕ ᵔ˶ ₎ა	happy bunny	animal|cute|rabbit
+<(")	penguin	animal|cute
+(・ω・)	soft smile	cute|calm
+(´・ω・`)	dejected	sad|shobon|disappointed
+(｡･ω･｡)	soft blush	cute|shy
+(◕‿◕)	sweet smile	happy|cute
+(◕‿◕✿)	flower girl	happy|cute|sweet
+(✿◠‿◠)	flower smile	happy|cute|sweet
+(*^▽^*)	joyful	happy|cute|smile
+(≧▽≦)	overjoyed	happy|excited|laugh
+(≧◡≦)	delighted	happy|cute
+(＾▽＾)	cheerful	happy|smile
+٩(◕‿◕｡)۶	celebrating	happy|yay|hooray
+ヽ(・∀・)ﾉ	hooray	happy|yay|excited
+\(^o^)/	yay	happy|hooray|excited
+ヾ(⌐■_■)ノ♪	cool dance	music|dancing|party
+♪┏(・o･)┛♪	dancing	music|party
+ᕕ( ᐛ )ᕗ	happy walk	running|carefree
+(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧	sparkles	magic|happy|excited
+(づ｡◕‿‿◕｡)づ	hug	love|cute|give
+(つ≧▽≦)つ	excited hug	love|happy
+⊂(◉‿◉)つ	open arms	hug|happy
+(っ˘з(˘⌣˘ )	kissing the cheek	love|couple
+(づ￣ ³￣)づ	reaching for a kiss	love|hug
+(♡˙︶˙♡)	in love	heart|happy
+(´｡• ᵕ •｡`) ♡	loving	heart|cute|shy
+♡(>ᴗ•)	loving wink	heart|cute
+(*´ω｀*)	content	happy|cozy|blush
+(⁄ ⁄•⁄ω⁄•⁄ ⁄)	blushing	shy|embarrassed
+(〃▽〃)	flustered	shy|embarrassed|blushing
+(´∀｀)	relaxed laugh	happy|haha
+( ˘▽˘)っ♨	hot drink	tea|coffee|cozy
+(￣▽￣)ノ	hey	hello|wave|hi
+(´• ω •`)ﾉ	cute wave	hello|hi|bye
+(・_・)ノ	hi there	hello|wave
+(T_T)/~~~	sad goodbye	bye|wave|crying
+(⌐■_■)	cool glasses	sunglasses|deal with it
+(•_•) ( •_•)>⌐■-■ (⌐■_■)	putting sunglasses on	cool|deal with it
+(•̀ᴗ•́)و	determined	fight|you can do it|go
+(ง'̀-'́)ง	fight me	angry|boxing|bring it
+ᕙ(⇀‸↼‶)ᕗ	flexing	strong|muscles|angry
+(๑•̀ㅂ•́)و✧	let's go	determined|you can do it|win
+(｀・ω・´)ゞ	salute	yes sir|ready
+( •̀ ω •́ )✧	confident	proud|ready
+d(・∀・)b	double thumbs up	good|ok|nice
+(b ᵔ▽ᵔ)b	great job	thumbs up|good|nice
+(-_-;)	exhausted	sweat|tired|nervous
+(・_・;)	nervous sweat	awkward|worried
+(￣ω￣;)	awkward smile	sweat|nervous
+(；一_一)	suspicious	doubt|annoyed
+(¬_¬)	side eye	suspicious|annoyed|doubt
+(¬‿¬)	smirk	smug|flirt|mischievous
+(￢‿￢ )	knowing smile	smug|mischievous
+(￣ー￣)	smug	proud|confident
+(・・?	what	confused|question|huh
+(・・ ) ?	puzzled	confused|question|thinking
+(⊙_⊙)	stunned	shocked|surprised
+Σ(°△°|||)︴	startled	shocked|scared|surprised
+(°ロ°) !	alarmed	shocked|surprised
+(; ω ; )	tearing up	crying|sad
+(╥﹏╥)	weeping	crying|sad|tears
+(｡•́︿•̀｡)	pleading sadness	sad|sorry|puppy eyes
+(っ˘̩╭╮˘̩)っ	needs a hug	sad|crying
+(︶︹︶)	disappointed	sad|sigh|pout
+(◞‸◟)	gloomy	sad|down
+(╬ ಠ益ಠ)	enraged	angry|mad|rage
+(｀Д´)	yelling	angry|mad|shout
+(ﾒ` ﾛ ´)︻デ═一	gun	angry|shoot
+ヽ(`⌒´メ)ノ	fuming	angry|mad
+(¬､¬)	unimpressed	annoyed|bored
+( ಠ ʖ̯ ಠ)	grumpy	annoyed|angry
+m(_ _)m	bowing	sorry|thanks|please
+(シ_ _)シ	deep bow	sorry|thanks|please
+(－_－) zzZ	sleeping	tired|night|sleepy
+(∪｡∪)｡｡｡zzz	napping	tired|sleep|sleepy
+(x_x)	knocked out	dead|tired
+(×_×;）	worn out	dead|tired
+┬┴┬┴┤(･_├┬┴┬┴	peeking from behind a wall	hiding|watching|shy
+┬┴┬┴┤ω･)	hiding	peek|shy
+(⌒▽⌒)☆	bright smile	star|happy
+☆*:.｡.o(≧▽≦)o.｡.:*☆	super happy	stars|excited|party
+( ˘ ³˘)♥	kissing	love|heart
+（＾ｖ＾）	chirpy	happy|bird|smile
+(ᵔᴥᵔ)	happy dog	animal|cute|puppy
+( ´_ゝ`)	indifferent	whatever|bored
+(^_~)	winking	flirt|joke
+(o^ ^o)	pleased	happy|blush

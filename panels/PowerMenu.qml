@@ -90,7 +90,7 @@ BarPanel {
         width: 104
         height: 96
         radius: 8
-        color: asking ? Colors.error : Qt.alpha(Colors.surfaceText, selected ? 0.2 : 0.08)
+        color: asking ? Colors.error : Qt.alpha(Colors.surfaceText, selected ? 0.2 : 0.1)
 
         Column {
           anchors.centerIn: parent

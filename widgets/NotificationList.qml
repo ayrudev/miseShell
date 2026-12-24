@@ -147,7 +147,6 @@ Item {
           text: stack.appName
           textFormat: Text.PlainText
           color: Qt.alpha(Colors.surfaceText, 0.6)
-          font.pixelSize: 12
           elide: Text.ElideRight
         }
 

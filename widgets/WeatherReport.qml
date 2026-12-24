@@ -34,6 +34,10 @@ Item {
       width: parent.width
       height: 36
 
+      HoverBackground {
+        area: cityArea
+      }
+
       Row {
         anchors.centerIn: parent
         spacing: 6
@@ -55,7 +59,10 @@ Item {
       }
 
       MouseArea {
+        id: cityArea
+
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
           root.choosing = true;
@@ -196,7 +203,7 @@ Item {
   StyledText {
     anchors.centerIn: parent
     visible: !root.choosing && Weather.now === null
-    text: Weather.failed ? "Couldn't get the weather" : "Getting the weather"
+    text: Weather.failed ? "Couldn't get the weather" : "Getting the weather..."
     opacity: 0.6
   }
 
@@ -277,7 +284,7 @@ Item {
       width: parent.width
       horizontalAlignment: Text.AlignHCenter
       visible: text !== ""
-      text: Weather.searching ? "Searching" : Weather.searchMessage
+      text: Weather.searching ? "Searching..." : Weather.searchMessage
       opacity: 0.6
     }
   }

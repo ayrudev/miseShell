@@ -8,6 +8,7 @@ Rectangle {
   property string icon: ""
   property string shortcut: "" // only shown, the window handles the key
   property bool selected: false
+  property int textSize: 12
   property color textColor: selected ? Colors.surface : Colors.surfaceText
 
   signal clicked
@@ -15,7 +16,7 @@ Rectangle {
   width: content.width + 16
   height: 28
   radius: 5
-  color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
+  color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, mouseArea.containsMouse ? 0.2 : 0.1)
 
   Row {
     id: content
@@ -33,6 +34,7 @@ Rectangle {
     StyledText {
       anchors.verticalCenter: parent.verticalCenter
       text: root.text
+      font.pixelSize: root.textSize
       color: root.textColor
     }
 
@@ -46,7 +48,9 @@ Rectangle {
   }
 
   MouseArea {
+    id: mouseArea
     anchors.fill: parent
+    hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
   }

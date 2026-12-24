@@ -76,6 +76,10 @@ Column {
       radius: 5
       color: selected ? Colors.primary : "transparent"
 
+      HoverBackground {
+        area: rowArea
+      }
+
       Icon {
         id: deviceIcon
 
@@ -100,7 +104,10 @@ Column {
       }
 
       MouseArea {
+        id: rowArea
+
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.selected = deviceRow.selected ? "" : deviceRow.modelData.id
       }
@@ -110,7 +117,7 @@ Column {
       anchors.centerIn: parent
       visible: list.count === 0
       text: !LocalSend.enabled ? "LocalSend is off" : LocalSend.scanning ? "Searching..." : "No devices found"
-      color: Qt.alpha(Colors.surfaceText, 0.5)
+      color: Qt.alpha(Colors.surfaceText, 0.6)
     }
   }
 
@@ -159,7 +166,7 @@ Column {
   Rectangle {
     width: parent.width
     height: 1
-    color: Qt.alpha(Colors.surfaceText, 0.1)
+    color: Qt.alpha(Colors.surfaceText, 0.15)
   }
 
   ListView {
@@ -212,7 +219,7 @@ Column {
         Icon {
           anchors.centerIn: parent
           name: "x-circle"
-          opacity: 0.5
+          opacity: 0.6
         }
       }
     }
@@ -252,7 +259,7 @@ Column {
       Icon {
         anchors.centerIn: parent
         name: "x-circle"
-        opacity: 0.5
+        opacity: 0.6
       }
     }
   }
@@ -345,7 +352,7 @@ Column {
       }
       height: 4
       radius: 2
-      color: Qt.alpha(Colors.surfaceText, 0.1)
+      color: Qt.alpha(Colors.surfaceText, 0.2)
 
       Rectangle {
         width: parent.width * Math.min(1, parent.parent.progress)

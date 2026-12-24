@@ -258,7 +258,7 @@ BarPanel {
 
       ClippingRectangle {
         anchors.fill: parent
-        radius: 12
+        radius: 8
         color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.1)) // while it loads
 
         Image {
@@ -288,7 +288,7 @@ BarPanel {
       Rectangle {
         anchors.fill: parent
         visible: cell.selected
-        radius: 12
+        radius: 8
         color: "transparent"
         border.width: 4
         border.color: Colors.primary
@@ -342,7 +342,6 @@ BarPanel {
       visible: carousel.count === 0
       text: `No pictures in ${Wallpaper.folder}/${root.mode}`
       color: Qt.alpha(Colors.surfaceText, 0.6)
-      font.pixelSize: 12
     }
   }
 }

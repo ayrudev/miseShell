@@ -181,7 +181,6 @@ Rectangle {
       text: root.appName
       textFormat: Text.PlainText
       color: Qt.alpha(Colors.surfaceText, 0.6)
-      font.pixelSize: 12
       elide: Text.ElideRight
     }
 
@@ -210,7 +209,6 @@ Rectangle {
           const today = time.toDateString() === new Date().toDateString();
           return Qt.formatDateTime(time, today ? "hh:mm" : "ddd hh:mm");
         }
-        font.pixelSize: 12
       }
     }
 
@@ -219,7 +217,6 @@ Rectangle {
       visible: text !== ""
       text: root.modelData?.body ?? ""
       textFormat: Text.PlainText // it can contain anything
-      font.pixelSize: 12
       wrapMode: Text.Wrap
       maximumLineCount: 3
       elide: Text.ElideRight

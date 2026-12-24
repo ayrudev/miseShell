@@ -6,6 +6,7 @@ Rectangle {
 
   required property string icon
   property bool selected: false
+  property color selectedColor: Colors.primary
   property string tooltip: ""
 
   signal clicked
@@ -13,7 +14,7 @@ Rectangle {
   height: 32
   radius: 5
   opacity: enabled ? 1 : 0.4
-  color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
+  color: selected ? selectedColor : Qt.alpha(Colors.surfaceText, mouseArea.containsMouse && enabled ? 0.2 : 0.1)
 
   Icon {
     anchors.centerIn: parent

@@ -146,14 +146,14 @@ Column {
   Item {
     visible: root.askPassword
     width: parent.width
-    height: 72
+    height: 80
 
     Rectangle {
       id: passwordBox
 
       width: parent.width
-      height: 32
-      radius: 5
+      height: 40
+      radius: 8
       color: Qt.alpha(Colors.surfaceText, 0.1)
 
       TextInput {
@@ -163,13 +163,15 @@ Column {
           top: parent.top
           bottom: parent.bottom
           left: parent.left
-          leftMargin: 10
+          leftMargin: 12
           right: eyeButton.left
         }
         verticalAlignment: TextInput.AlignVCenter
         clip: true
         echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
         color: Colors.surfaceText
+        selectionColor: Colors.primary
+        selectedTextColor: Colors.surface
         font: placeholder.font
         onAccepted: root.submitPassword()
         Keys.onEscapePressed: root.stopAsking()
@@ -180,7 +182,7 @@ Column {
 
         anchors {
           left: parent.left
-          leftMargin: 10
+          leftMargin: 12
           verticalCenter: parent.verticalCenter
         }
         visible: passwordInput.text === ""
@@ -200,7 +202,7 @@ Column {
         Icon {
           anchors.centerIn: parent
           name: root.showPassword ? "eye-slash" : "eye"
-          opacity: 0.7
+          opacity: 0.6
         }
       }
     }
@@ -257,6 +259,10 @@ Column {
       width: ListView.view.width
       height: 28
 
+      HoverBackground {
+        area: rowArea
+      }
+
       WifiIcon {
         id: signalIcon
 
@@ -294,11 +300,14 @@ Column {
         visible: networkRow.needsPassword
         name: "lock"
         size: 14
-        opacity: 0.5
+        opacity: 0.6
       }
 
       MouseArea {
+        id: rowArea
+
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.select(networkRow.modelData)
       }
@@ -308,7 +317,7 @@ Column {
       anchors.centerIn: parent
       visible: root.networks.length === 0
       text: Networking.wifiEnabled ? "Searching..." : "Wi-Fi is off"
-      color: Qt.alpha(Colors.surfaceText, 0.5)
+      color: Qt.alpha(Colors.surfaceText, 0.6)
     }
   }
 
@@ -316,7 +325,7 @@ Column {
     id: savedList
 
     visible: !root.askPassword
-    title: "Saved Networks"
+    title: "Saved networks"
     entries: root.saved
     onOpenChanged: {
       if (open) {

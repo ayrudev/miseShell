@@ -309,7 +309,7 @@ Item {
                   anchors.verticalCenter: parent.verticalCenter
                   width: parent.width
                   height: 1
-                  color: Qt.alpha(Colors.surfaceText, 0.2)
+                  color: Qt.alpha(Colors.surfaceText, 0.15)
                 }
 
                 MenuEntry {

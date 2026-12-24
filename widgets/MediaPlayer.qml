@@ -158,7 +158,6 @@ Column {
       text: root.player?.trackAlbum ?? ""
       textFormat: Text.PlainText
       color: Qt.alpha(Colors.surfaceText, 0.6)
-      font.pixelSize: 12
       elide: Text.ElideRight
     }
   }
@@ -189,7 +188,6 @@ Column {
       }
       text: root.formatTime(slider.value * root.length)
       color: Qt.alpha(Colors.surfaceText, 0.6)
-      font.pixelSize: 12
     }
 
     StyledText {
@@ -199,7 +197,6 @@ Column {
       }
       text: root.formatTime(root.length)
       color: Qt.alpha(Colors.surfaceText, 0.6)
-      font.pixelSize: 12
     }
   }
 
@@ -236,7 +233,6 @@ Column {
     topPadding: 4
     text: "Other tabs"
     color: Qt.alpha(Colors.surfaceText, 0.6)
-    font.pixelSize: 12
   }
 
   Repeater {

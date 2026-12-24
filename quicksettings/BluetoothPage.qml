@@ -182,6 +182,10 @@ Item {
         width: ListView.view.width
         height: 28
 
+        HoverBackground {
+          area: rowArea
+        }
+
         ConnectionIcon {
           id: deviceIcon
 
@@ -226,7 +230,10 @@ Item {
         }
 
         MouseArea {
+          id: rowArea
+
           anchors.fill: parent
+          hoverEnabled: true
           enabled: !deviceRow.busy && !deviceRow.renaming
           cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
           acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -286,7 +293,7 @@ Item {
         anchors.centerIn: parent
         visible: list.count === 0
         text: !root.adapter?.enabled ? "Bluetooth is off" : root.scanning ? "Searching..." : "No paired devices"
-        color: Qt.alpha(Colors.surfaceText, 0.5)
+        color: Qt.alpha(Colors.surfaceText, 0.6)
       }
     }
 

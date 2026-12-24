@@ -176,6 +176,7 @@ BarPanel {
       height: 40
       radius: 8
       text: "😀"
+      textSize: 18
       selected: !root.faces
       onClicked: root.faces = false
     }
@@ -185,6 +186,7 @@ BarPanel {
       height: 40
       radius: 8
       text: ":3"
+      textSize: 14
       selected: root.faces
       onClicked: root.faces = true
     }

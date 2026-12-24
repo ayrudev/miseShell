@@ -75,7 +75,7 @@ BarPanel {
         text: YubiKey.reason
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
-        opacity: 0.7
+        opacity: 0.6
       }
     }
   }

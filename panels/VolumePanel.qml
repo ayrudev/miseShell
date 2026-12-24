@@ -29,7 +29,6 @@ BarPanel {
 
   component Heading: StyledText {
     color: Qt.alpha(Colors.surfaceText, 0.6)
-    font.pixelSize: 12
   }
 
   component VolumeRow: Column {
@@ -83,7 +82,6 @@ BarPanel {
           text: volumeRow.detail
           textFormat: Text.PlainText // titles come from websites, so never format them
           elide: Text.ElideRight
-          font.pixelSize: 12
           color: Qt.alpha(Colors.surfaceText, 0.6)
         }
       }
@@ -135,6 +133,10 @@ BarPanel {
     radius: 5
     color: selected ? Colors.primary : "transparent"
 
+    HoverBackground {
+      area: rowArea
+    }
+
     StyledText {
       anchors {
         left: parent.left
@@ -149,7 +151,10 @@ BarPanel {
     }
 
     MouseArea {
+      id: rowArea
+
       anchors.fill: parent
+      hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
       onClicked: deviceButton.clicked()
     }
@@ -203,6 +208,7 @@ BarPanel {
     StyledText {
       visible: root.apps.length === 0
       text: "Nothing is playing"
+      color: Qt.alpha(Colors.surfaceText, 0.6)
     }
 
     Repeater {

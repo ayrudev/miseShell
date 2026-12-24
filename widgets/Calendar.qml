@@ -23,13 +23,20 @@ Column {
     width: root.cellSize
     height: root.cellSize
 
+    HoverBackground {
+      area: arrowArea
+    }
+
     Icon {
       anchors.centerIn: parent
       name: arrow.icon
     }
 
     MouseArea {
+      id: arrowArea
+
       anchors.fill: parent
+      hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
       onClicked: arrow.clicked()
     }

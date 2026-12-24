@@ -118,7 +118,7 @@ BarPanel {
           Column {
             visible: !root.isText
             width: parent.width
-            opacity: 0.7
+            opacity: 0.6
 
             Repeater {
               model: root.shown.names ?? []
@@ -147,13 +147,13 @@ BarPanel {
             wrapMode: Text.Wrap
             maximumLineCount: 8
             elide: Text.ElideRight
-            opacity: 0.7
+            opacity: 0.6
           }
 
           StyledText {
             visible: !root.isText
             text: root.shown.state === "receiving" ? `${root.formatSize(root.shown.received)} of ${root.formatSize(root.shown.size)}` : root.formatSize(root.shown.size ?? 0)
-            opacity: 0.7
+            opacity: 0.6
           }
         }
       }
@@ -163,7 +163,7 @@ BarPanel {
         width: parent.width
         height: 4
         radius: 2
-        color: Qt.alpha(Colors.surfaceText, 0.1)
+        color: Qt.alpha(Colors.surfaceText, 0.2)
 
         Rectangle {
           width: parent.width * Math.min(1, root.shown.received / Math.max(1, root.shown.size))

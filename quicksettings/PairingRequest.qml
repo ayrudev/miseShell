@@ -71,7 +71,7 @@ Item {
       anchors.horizontalCenter: parent.horizontalCenter
       width: 180
       height: 40
-      radius: 5
+      radius: 8
       color: Qt.alpha(Colors.surfaceText, 0.1)
 
       TextInput {
@@ -82,6 +82,8 @@ Item {
         verticalAlignment: TextInput.AlignVCenter
         clip: true
         color: Colors.surfaceText
+        selectionColor: Colors.primary
+        selectedTextColor: Colors.surface
         font.family: "Fira Code"
         font.pixelSize: 20
         maximumLength: root.type === "passkey" ? 6 : 16

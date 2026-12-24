@@ -221,7 +221,7 @@ BarPanel {
             text: (root.shown.description ?? "").trim()
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
-            opacity: root.shown.reason ? 0.7 : 1
+            opacity: root.shown.reason ? 0.6 : 1
           }
         }
       }

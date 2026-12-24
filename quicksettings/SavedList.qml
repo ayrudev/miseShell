@@ -22,6 +22,10 @@ Column {
     width: parent.width
     height: 28
 
+    HoverBackground {
+      area: headerArea
+    }
+
     Icon {
       id: arrow
 
@@ -40,7 +44,10 @@ Column {
     }
 
     MouseArea {
+      id: headerArea
+
       anchors.fill: parent
+      hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
       onClicked: root.open = !root.open
     }
@@ -92,7 +99,7 @@ Column {
           anchors.centerIn: parent
           visible: !savedRow.asking
           name: "trash"
-          opacity: 0.5
+          opacity: 0.6
         }
 
         StyledText {

@@ -197,6 +197,16 @@ ShellRoot {
         onClicked: calendarPanel.open = !calendarPanel.open
       }
 
+      // outside of the clock, so the clock stays in the middle
+      DoNotDisturb {
+        quiet: root.panelOpen
+        anchors {
+          left: clock.right
+          leftMargin: 12
+          verticalCenter: parent.verticalCenter
+        }
+      }
+
       Row {
         anchors {
           right: parent.right
@@ -207,11 +217,6 @@ ShellRoot {
 
         // first, so the rest doesn't move when they show up
         Recording {
-          quiet: root.panelOpen
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        DoNotDisturb {
           quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter
         }

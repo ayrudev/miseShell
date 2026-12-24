@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import QtQuick
 import qs.services
 import qs.widgets
@@ -38,6 +39,15 @@ PanelWindow {
   }
   margins.left: Math.max(0, fromLeft - cornerRadius)
   exclusiveZone: 0 // reserve no space, but stay inside the frame
+  // Exclusive closes the panel right away, and so does changing this while it's open
+  WlrLayershell.keyboardFocus: open && !modal ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+  // the ones with a search field move it there
+  onOpenChanged: {
+    if (open && !modal) {
+      nothing.forceActiveFocus();
+    }
+  }
 
   // room for the corners
   implicitWidth: panelWidth + cornerRadius * (atRight ? 1 : 2)
@@ -130,16 +140,27 @@ PanelWindow {
       atRight: root.atRight
     }
 
-    Column {
-      id: column
-
+    // gets the keys that nothing inside wants, also after a field disappears
+    FocusScope {
       anchors {
-        top: parent.top
-        left: parent.left
-        right: parent.right
+        fill: parent
         margins: 16
       }
-      spacing: 8
+      Keys.onEscapePressed: {
+        if (!root.modal) {
+          root.open = false;
+        }
+      }
+
+      Item {
+        id: nothing
+      }
+
+      Column {
+        id: column
+        width: parent.width
+        spacing: 8
+      }
     }
   }
 }

@@ -7,6 +7,8 @@ Item {
   property bool choosing: false // the city
   property int current: 0 // the selected result
 
+  signal cancelled
+
   function reset() {
     choosing = Weather.city === "";
     input.text = "";
@@ -228,7 +230,13 @@ Item {
       }
       onUp: root.current = Math.max(0, root.current - 1)
       onDown: root.current = Math.min(Weather.results.length - 1, root.current + 1)
-      onCancelled: root.choosing = Weather.city === ""
+      onCancelled: {
+        if (Weather.city === "") {
+          root.cancelled();
+        } else {
+          root.choosing = false;
+        }
+      }
     }
 
     Repeater {

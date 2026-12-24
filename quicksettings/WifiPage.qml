@@ -174,6 +174,11 @@ Column {
         selectedTextColor: Colors.surface
         font: placeholder.font
         onAccepted: root.submitPassword()
+        onVisibleChanged: {
+          if (!visible) {
+            focus = false; // or it still gets esc
+          }
+        }
         Keys.onEscapePressed: root.stopAsking()
       }
 

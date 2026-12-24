@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import qs.services
@@ -11,9 +10,6 @@ BarPanel {
 
   readonly property var results: Clipboard.entries.filter(entry => input.normalize(entry.text).includes(input.search))
   property bool asking: false // waiting for the second click to clear everything
-
-  // Exclusive closes the panel right away
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 520
   atTop: true

@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import qs.services
 import qs.widgets
@@ -27,9 +26,6 @@ BarPanel {
     shift
     for part; do wtype -p F13 -- "$part" || exit; done`
   readonly property var selected: results[grid.currentIndex] ?? null
-
-  // Exclusive closes the panel right away
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 520
   atTop: true

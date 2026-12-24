@@ -262,6 +262,8 @@ Item {
               text = deviceRow.modelData.name;
               selectAll();
               forceActiveFocus();
+            } else {
+              focus = false; // or it still gets esc
             }
           }
           onAccepted: {

@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import Qt.labs.folderlistmodel
@@ -12,8 +11,6 @@ BarPanel {
 
   property string mode: "dark" // the folder it shows
   property bool loaded: false // don't load any pictures before the first time
-
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 1000
   atTop: true
@@ -96,7 +93,6 @@ BarPanel {
     Keys.onRightPressed: incrementCurrentIndex()
     Keys.onReturnPressed: Wallpaper.set(`${root.mode}/${files.get(currentIndex, "fileName")}`)
     Keys.onEnterPressed: Wallpaper.set(`${root.mode}/${files.get(currentIndex, "fileName")}`)
-    Keys.onEscapePressed: root.open = false
     Keys.onTabPressed: root.mode = root.mode === "dark" ? "light" : "dark"
 
     model: FolderListModel {

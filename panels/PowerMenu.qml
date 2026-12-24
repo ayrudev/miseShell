@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import qs.services
 import qs.widgets
@@ -20,8 +19,6 @@ BarPanel {
 
   property int current: 0
   property bool asking: false // waiting for the second click
-
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 5 * 104 + 4 * 8 + 32
   atTop: true
@@ -73,7 +70,6 @@ BarPanel {
         root.press(root.current);
       }
     }
-    Keys.onEscapePressed: root.open = false
 
     Repeater {
       model: root.actions

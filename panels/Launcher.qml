@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import qs.services
 import qs.widgets
@@ -15,9 +14,6 @@ BarPanel {
     .map(result => result.app)
   readonly property var calculation: Calculator.calculate(input.text)
   property bool ratesAsked: false // once each time it opens
-
-  // Exclusive closes the panel right away
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 520
   atTop: true

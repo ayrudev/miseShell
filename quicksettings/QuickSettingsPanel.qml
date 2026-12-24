@@ -1,7 +1,6 @@
 import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Networking
-import Quickshell.Wayland
 import QtQuick
 import qs.panels
 import qs.services
@@ -28,9 +27,6 @@ BarPanel {
   }
 
   property string page: "" // "wifi", "bluetooth" or "localsend", or empty for the settings
-
-  // don't change this while open, it ends the focus grab and closes the panel
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 344
   atRight: true

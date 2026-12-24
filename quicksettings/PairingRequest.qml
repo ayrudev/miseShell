@@ -91,6 +91,11 @@ Item {
           regularExpression: root.type === "passkey" ? /\d*/ : /[ -~]*/ // [ -~]: any normal character
         }
         onAccepted: root.accept()
+        onVisibleChanged: {
+          if (!visible) {
+            focus = false; // or it still gets esc
+          }
+        }
         Keys.onEscapePressed: BluetoothAgent.reject()
       }
     }

@@ -74,6 +74,11 @@ Rectangle {
         root.next();
       }
     }
+    onVisibleChanged: {
+      if (!visible) {
+        focus = false; // or it still gets esc
+      }
+    }
     Keys.onEscapePressed: root.cancelled()
 
     StyledText {

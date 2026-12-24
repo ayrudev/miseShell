@@ -1,4 +1,3 @@
-import Quickshell.Wayland
 import QtQuick
 import qs.services
 import qs.widgets
@@ -7,9 +6,6 @@ BarPanel {
   id: root
 
   required property date today
-
-  // only to type the city. Exclusive closes the panel right away
-  WlrLayershell.keyboardFocus: open && weather.choosing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: content.width + 32
   onOpenChanged: {
@@ -39,6 +35,7 @@ BarPanel {
     WeatherReport {
       id: weather
       height: calendar.height
+      onCancelled: root.open = false
     }
   }
 }

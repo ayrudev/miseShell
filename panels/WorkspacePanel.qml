@@ -31,8 +31,6 @@ BarPanel {
   }
   property int current: 0 // the one Enter goes to
 
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
   panelWidth: columns * (cellWidth + spacing) - spacing + 32
   atTop: true
   onOpenChanged: {
@@ -115,7 +113,6 @@ BarPanel {
       Keys.onDownPressed: root.move(root.columns)
       Keys.onReturnPressed: root.goTo(root.keys[root.current])
       Keys.onEnterPressed: root.goTo(root.keys[root.current])
-      Keys.onEscapePressed: root.open = false
       Keys.onPressed: event => {
         if (event.text >= "1" && event.text <= "9") {
           root.goTo(event.text);

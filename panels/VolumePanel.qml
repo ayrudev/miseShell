@@ -73,6 +73,7 @@ BarPanel {
         StyledText {
           width: parent.width
           text: volumeRow.name
+          textFormat: Text.PlainText
           elide: Text.ElideRight
         }
 
@@ -142,6 +143,7 @@ BarPanel {
         verticalCenter: parent.verticalCenter
       }
       text: deviceButton.node.description || deviceButton.node.name
+      textFormat: Text.PlainText // devices choose their own names
       elide: Text.ElideRight
       color: deviceButton.selected ? Colors.surface : Colors.surfaceText
     }

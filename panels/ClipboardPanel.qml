@@ -72,6 +72,7 @@ BarPanel {
       height: 40
       radius: 8
       icon: "trash"
+      enabled: Clipboard.entries.length > 0
       selected: root.asking
       color: root.asking ? Colors.error : Qt.alpha(Colors.surfaceText, 0.1)
       onClicked: {

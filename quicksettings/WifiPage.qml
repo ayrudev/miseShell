@@ -57,6 +57,11 @@ Column {
     }
   }
 
+  function stopAsking() {
+    askPassword = false;
+    error = "";
+  }
+
   function submitPassword() {
     if (passwordInput.text.length < 8) {
       error = "Too short"; // Wi-Fi passwords have at least 8 characters
@@ -131,8 +136,7 @@ Column {
     error: root.error
     onBack: {
       if (root.askPassword) {
-        root.askPassword = false;
-        root.error = "";
+        root.stopAsking();
       } else {
         root.back();
       }
@@ -168,7 +172,7 @@ Column {
         color: Colors.surfaceText
         font: placeholder.font
         onAccepted: root.submitPassword()
-        Keys.onEscapePressed: root.askPassword = false
+        Keys.onEscapePressed: root.stopAsking()
       }
 
       StyledText {

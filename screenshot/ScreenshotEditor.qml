@@ -442,7 +442,7 @@ PanelWindow {
           width: 36
           icon: "arrow-counter-clockwise"
           tooltip: "Undo"
-          opacity: root.marks.length > 0 ? 1 : 0.4
+          enabled: root.marks.length > 0 || input.visible
           onClicked: root.undo()
         }
 

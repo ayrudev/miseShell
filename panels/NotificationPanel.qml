@@ -41,6 +41,7 @@ BarPanel {
       anchors.right: parent.right
       width: 40
       icon: "trash"
+      enabled: Notifications.all.length > 0
       onClicked: Notifications.dismiss(Notifications.all)
     }
   }

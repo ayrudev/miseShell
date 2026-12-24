@@ -211,7 +211,6 @@ Column {
       width: 48
       icon: "skip-back"
       enabled: root.player?.canGoPrevious ?? false
-      opacity: enabled ? 1 : 0.4
       onClicked: root.player.previous()
     }
 
@@ -220,7 +219,6 @@ Column {
       icon: root.player?.isPlaying ? "pause" : "play"
       selected: true
       enabled: root.player?.canTogglePlaying ?? false
-      opacity: enabled ? 1 : 0.4
       onClicked: root.player.togglePlaying()
     }
 
@@ -228,7 +226,6 @@ Column {
       width: 48
       icon: "skip-forward"
       enabled: root.player?.canGoNext ?? false
-      opacity: enabled ? 1 : 0.4
       onClicked: root.player.next()
     }
   }

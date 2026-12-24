@@ -14,8 +14,6 @@ Item {
   readonly property bool wired: devices.some(device => device.type === DeviceType.Wired && device.connected)
   readonly property var wifi: devices.find(device => device.type === DeviceType.Wifi)?.networks.values.find(network => network.connected) ?? null
 
-  readonly property bool hasMenu: hasWifi || Bluetooth.defaultAdapter !== null || Brightness.available || NightLight.available
-
   // empty without network hardware or networkmanager
   readonly property string networkIcon: {
     if (wired) {
@@ -76,7 +74,6 @@ Item {
 
   signal clicked
 
-  visible: networkIcon !== "" || hasMenu
   implicitWidth: icons.width
   implicitHeight: 22
 
@@ -133,12 +130,8 @@ Item {
       bottomMargin: -2
     }
     hoverEnabled: true
-    cursorShape: root.hasMenu ? Qt.PointingHandCursor : Qt.ArrowCursor
-    onClicked: {
-      if (root.hasMenu) {
-        root.clicked();
-      }
-    }
+    cursorShape: Qt.PointingHandCursor
+    onClicked: root.clicked()
     onWheel: wheel => Brightness.set(Brightness.value + wheel.angleDelta.y / 120 * 0.05)
   }
 }

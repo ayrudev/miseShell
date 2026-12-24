@@ -12,6 +12,7 @@ Rectangle {
 
   height: 32
   radius: 5
+  opacity: enabled ? 1 : 0.4
   color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
 
   Icon {

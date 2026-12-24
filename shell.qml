@@ -206,6 +206,11 @@ ShellRoot {
         spacing: 16
 
         // first, so the rest doesn't move when they show up
+        Recording {
+          quiet: root.panelOpen
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
         DoNotDisturb {
           quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter

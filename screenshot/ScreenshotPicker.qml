@@ -10,6 +10,7 @@ PanelWindow {
   id: root
 
   required property string stage
+  required property bool recording
   required property int countdown
   required property int cornerRadius
 
@@ -68,6 +69,12 @@ PanelWindow {
   function press(key) {
     if (key === "s") {
       takeScreen();
+    } else if (recording) {
+      if (key === "a") {
+        Recorder.sound = !Recorder.sound;
+      } else if (key === "m") {
+        Recorder.microphone = !Recorder.microphone;
+      }
     } else if (key === "c") {
       pickingColor = !pickingColor;
     } else if (key === "t") {
@@ -307,7 +314,7 @@ PanelWindow {
       StyledText {
         anchors.verticalCenter: parent.verticalCenter
         rightPadding: 8
-        text: root.pickingColor ? "Click a color to copy it" : "Drag an area or click a window"
+        text: root.pickingColor ? "Click a color to copy it" : root.recording ? "Drag an area or click a window to record it" : "Drag an area or click a window"
       }
 
       TextButton {
@@ -318,6 +325,25 @@ PanelWindow {
       }
 
       TextButton {
+        visible: root.recording
+        icon: "speaker-high"
+        text: "Sound"
+        shortcut: "A"
+        selected: Recorder.sound
+        onClicked: Recorder.sound = !Recorder.sound
+      }
+
+      TextButton {
+        visible: root.recording
+        icon: "microphone"
+        text: "Microphone"
+        shortcut: "M"
+        selected: Recorder.microphone
+        onClicked: Recorder.microphone = !Recorder.microphone
+      }
+
+      TextButton {
+        visible: !root.recording
         icon: "eyedropper"
         text: "Color"
         shortcut: "C"
@@ -326,6 +352,7 @@ PanelWindow {
       }
 
       TextButton {
+        visible: !root.recording
         icon: "timer"
         text: "3 s"
         shortcut: "T"

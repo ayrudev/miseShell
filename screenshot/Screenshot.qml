@@ -11,6 +11,7 @@ Scope {
 
   // idle -> (waiting) -> choosing -> taking -> idle, and sometimes editing after that
   property string stage: "idle"
+  property bool recording: false // choosing what to record, not a picture
   property int countdown: 0
   property ShellScreen screen: null
 
@@ -56,6 +57,18 @@ Scope {
 
   function newPath() {
     return `${folder}/${Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")}.png`;
+  }
+
+  function record(area) {
+    // the video chip can't make anything smaller than 128 pixels
+    const smallest = Math.ceil(128 / picker.scale);
+    const width = Math.max(smallest, area.width);
+    const height = Math.max(smallest, area.height);
+    const x = Math.max(0, Math.min(area.x, screen.width - width));
+    const y = Math.max(0, Math.min(area.y, screen.height - height));
+    recordTimer.area = `${width}x${height}+${screen.x + x}+${screen.y + y}`;
+    recordTimer.start();
+    stage = "idle";
   }
 
   // area is in logical pixels, from the corner of the screen
@@ -111,11 +124,33 @@ Scope {
 
     function toggle(): void {
       if (root.stage === "idle") {
+        root.recording = false;
         root.start();
       } else {
         root.cancel();
       }
     }
+
+    function record(): void {
+      if (Recorder.active) {
+        Recorder.stop();
+      } else if (root.stage === "idle") {
+        root.recording = true;
+        root.start();
+      } else {
+        root.cancel();
+      }
+    }
+  }
+
+  // so the frozen picture isn't in the video
+  Timer {
+    id: recordTimer
+
+    property string area
+
+    interval: 100
+    onTriggered: Recorder.start(area)
   }
 
   Timer {
@@ -202,9 +237,10 @@ Scope {
     id: picker
     screen: root.screen
     stage: root.stage
+    recording: root.recording
     countdown: root.countdown
     cornerRadius: root.cornerRadius
-    onTaken: area => root.take(area)
+    onTaken: area => root.recording ? root.record(area) : root.take(area)
     onColorPicked: pixel => root.takeColor(pixel)
     onPostponed: root.startLater()
     onCanceled: root.cancel()

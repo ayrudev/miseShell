@@ -58,7 +58,7 @@ FocusScope {
     // no city, anyone can see this screen
     Row {
       anchors.horizontalCenter: parent.horizontalCenter
-      visible: Weather.now !== null && clock.date.getTime() - Weather.updatedAt < 2 * 60 * 60 * 1000 // not an old one
+      visible: weatherText.text !== ""
       topPadding: 16
       spacing: 12
 
@@ -70,7 +70,7 @@ FocusScope {
 
       StyledText {
         id: weatherText
-        text: `${Weather.now?.temperature}°, ${Weather.now?.text.toLowerCase()}`
+        text: Weather.summary(clock.date)
         font.pixelSize: 20
       }
     }

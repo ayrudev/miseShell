@@ -1,10 +1,12 @@
 import Quickshell
 import QtQuick
+import qs.services
 import qs.widgets
 
 StyledText {
   id: root
 
+  property bool quiet: false
   readonly property date date: clock.date
 
   signal clicked
@@ -22,6 +24,12 @@ StyledText {
     z: -1
   }
 
+  Tooltip {
+    anchors.bottomMargin: 16 // the text is shorter than the volume, so go higher
+    text: [Qt.formatDateTime(root.date, "dddd, d MMMM"), Weather.summary(root.date)].filter(part => part).join(" - ")
+    hovered: mouseArea.containsMouse && !root.quiet
+  }
+
   MouseArea {
     id: mouseArea
 
@@ -34,6 +42,7 @@ StyledText {
     }
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
+    onEntered: Weather.refresh()
     onClicked: root.clicked()
   }
 }

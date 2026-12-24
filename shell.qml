@@ -193,6 +193,7 @@ ShellRoot {
 
       Clock {
         id: clock
+        quiet: root.panelOpen
         anchors.centerIn: parent
         onClicked: calendarPanel.open = !calendarPanel.open
       }

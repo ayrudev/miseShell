@@ -19,7 +19,12 @@ Singleton {
   property bool searching: false
   property string searchMessage: ""
 
-  // called when the panel opens, so it doesn't ask for anything in the background
+  // like "10°, cloudy". empty when it's too old to be true
+  function summary(date) {
+    return now && date.getTime() - updatedAt < 2 * 60 * 60 * 1000 ? `${now.temperature}°, ${now.text.toLowerCase()}` : "";
+  }
+
+  // called when something shows it, so it doesn't ask for anything in the background
   function refresh() {
     if (city && !fetcher.running && Date.now() - updatedAt > 30 * 60 * 1000) {
       failed = false;

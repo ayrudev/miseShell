@@ -32,7 +32,10 @@ FocusScope {
   SystemClock {
     id: clock
     precision: SystemClock.Minutes
+    onDateChanged: Weather.refresh() // it only asks again after half an hour
   }
+
+  Component.onCompleted: Weather.refresh()
 
   Column {
     anchors.centerIn: parent
@@ -50,6 +53,26 @@ FocusScope {
       anchors.horizontalCenter: parent.horizontalCenter
       text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
       font.pixelSize: 28
+    }
+
+    // no city, anyone can see this screen
+    Row {
+      anchors.horizontalCenter: parent.horizontalCenter
+      visible: Weather.now !== null && clock.date.getTime() - Weather.updatedAt < 2 * 60 * 60 * 1000 // not an old one
+      topPadding: 16
+      spacing: 12
+
+      Icon {
+        anchors.verticalCenter: weatherText.verticalCenter
+        name: Weather.now?.icon ?? ""
+        size: 26
+      }
+
+      StyledText {
+        id: weatherText
+        text: `${Weather.now?.temperature}°, ${Weather.now?.text.toLowerCase()}`
+        font.pixelSize: 20
+      }
     }
   }
 

@@ -23,8 +23,114 @@ PanelWindow {
   // children go in the column
   default property alias contents: column.data
 
-  property real progress: open ? 1 : 0
+  // opening a panel where another one is open turns that one into it: the old content
+  // fades out, the new panel shows up with the same shape and then changes to its own
+  readonly property string place: modal || fromLeft >= 0 ? "" : `${atTop} ${atRight}`
+  readonly property alias shape: panel
+  property var previous: null // still visible, until this one covers it
+  property bool waiting: false // for the old content to fade out
+  property bool leaving: false // the next one is waiting
+  property bool instant: false
+  property size oldShape: Qt.size(0, 0) // empty if it didn't take over from another one
+  property real morph: 1 // 0 is the old shape
+  property real fade: 1
+
+  function takeOver(panel) {
+    instant = true;
+    waiting = true;
+    instant = false;
+    oldShape = Qt.size(panel.shape.width, panel.shape.height);
+    morph = 0;
+    fade = 0;
+    previous = panel;
+    panel.leave();
+    morphAnimation.restart();
+  }
+
+  function leave() {
+    morphAnimation.stop();
+    dropPrevious();
+    leaving = true;
+    open = false;
+    leaveAnimation.restart();
+  }
+
+  // without an animation, because the next one looks the same now
+  function vanish() {
+    leaveAnimation.stop();
+    instant = true;
+    leaving = false;
+    instant = false;
+  }
+
+  function dropPrevious() {
+    previous?.vanish();
+    previous = null;
+  }
+
+  NumberAnimation {
+    id: leaveAnimation
+    target: root
+    property: "fade"
+    to: 0
+    duration: 80
+  }
+
+  SequentialAnimation {
+    id: morphAnimation
+
+    PauseAnimation {
+      duration: 80
+    }
+
+    ScriptAction {
+      script: {
+        root.instant = true;
+        root.waiting = false;
+        root.instant = false;
+      }
+    }
+
+    // both at once for a moment, or it flickers
+    PauseAnimation {
+      duration: 40
+    }
+
+    ScriptAction {
+      script: root.dropPrevious()
+    }
+
+    ParallelAnimation {
+      NumberAnimation {
+        target: root
+        property: "morph"
+        to: 1
+        duration: 250
+        easing.type: Easing.OutCubic
+      }
+
+      NumberAnimation {
+        target: root
+        property: "fade"
+        to: 1
+        duration: 200
+      }
+    }
+  }
+
+  onProgressChanged: {
+    if (progress === 0 && !waiting) {
+      morphAnimation.stop();
+      oldShape = Qt.size(0, 0);
+      morph = 1;
+      fade = 1;
+    }
+  }
+
+  property real progress: (open && !waiting) || leaving ? 1 : 0
   Behavior on progress {
+    enabled: !root.instant
+
     NumberAnimation {
       duration: 250
       easing.type: Easing.OutCubic
@@ -47,11 +153,32 @@ PanelWindow {
     if (open && !modal) {
       nothing.forceActiveFocus();
     }
+
+    if (open) {
+      const last = Places.last[place];
+
+      // opened again while it was on its way out
+      if (leaving) {
+        leaveAnimation.stop();
+        leaving = false;
+        fade = 1;
+      }
+
+      if (place && last && last !== root && last.progress > 0.5) {
+        takeOver(last);
+      }
+
+      Places.last[place] = root;
+    } else if (waiting) {
+      morphAnimation.stop();
+      waiting = false;
+      dropPrevious();
+    }
   }
 
-  // room for the corners
-  implicitWidth: panelWidth + cornerRadius * (atRight ? 1 : 2)
-  implicitHeight: column.implicitHeight + 32 + cornerRadius
+  // room for the corners, and for the old shape until it closes
+  implicitWidth: Math.max(panelWidth, oldShape.width) + cornerRadius * (atRight ? 1 : 2)
+  implicitHeight: Math.max(column.implicitHeight + 32, oldShape.height) + cornerRadius
   color: "transparent"
 
   // keep the window around, creating it every time made the animation stutter
@@ -124,10 +251,13 @@ PanelWindow {
     // the window is a bit late when the content grows, and it would stick out while closed
     readonly property real hiddenHeight: Math.max(height, column.implicitHeight + 32)
 
-    x: root.cornerRadius
+    // without an old shape it follows the window
+    readonly property bool taken: root.oldShape.height > 0
+
+    x: root.atRight ? root.width - width : (root.width - width) / 2
     y: root.atTop ? hiddenHeight * (root.progress - 1) : root.height - height * root.progress
-    width: root.panelWidth
-    height: root.height - root.cornerRadius
+    width: taken ? root.oldShape.width + (root.panelWidth - root.oldShape.width) * root.morph : root.panelWidth
+    height: taken ? root.oldShape.height + (column.implicitHeight + 32 - root.oldShape.height) * root.morph : root.height - root.cornerRadius
     topLeftRadius: root.atTop ? 0 : root.cornerRadius
     topRightRadius: root.atTop || root.atRight ? 0 : root.cornerRadius
     bottomLeftRadius: root.atTop ? root.cornerRadius : 0
@@ -146,6 +276,8 @@ PanelWindow {
         fill: parent
         margins: 16
       }
+      clip: root.morph < 1
+      opacity: root.fade
       Keys.onEscapePressed: {
         if (!root.modal) {
           root.open = false;
@@ -158,7 +290,10 @@ PanelWindow {
 
       Column {
         id: column
-        width: parent.width
+
+        // its final width already, so the content doesn't move around
+        x: root.atRight ? parent.width - width : (parent.width - width) / 2
+        width: root.panelWidth - 32
         spacing: 8
       }
     }

@@ -31,6 +31,7 @@ Item {
 
     StyledText {
       anchors.verticalCenter: parent.verticalCenter
+      topPadding: 2 // same as the clock
       text: Recorder.time
     }
   }

@@ -10,6 +10,7 @@ StyledText {
   signal clicked
 
   text: Qt.formatDateTime(date, "hh:mm")
+  topPadding: 2 // numbers have nothing below the line, so they look too high
 
   SystemClock {
     id: clock
@@ -28,8 +29,8 @@ StyledText {
       fill: parent
       leftMargin: -6
       rightMargin: -6
-      topMargin: -5
-      bottomMargin: -5
+      topMargin: -4
+      bottomMargin: -4
     }
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor

@@ -7,10 +7,15 @@ import qs.widgets
 BarPanel {
   id: root
 
+  property bool asking: false // waiting for the second click to clear everything
+
   panelWidth: 340
   atRight: true
   atTop: true
-  onOpenChanged: Notifications.panelOpen = open
+  onOpenChanged: {
+    asking = false;
+    Notifications.panelOpen = open;
+  }
 
   Connections {
     target: WindowFocus
@@ -42,7 +47,17 @@ BarPanel {
       width: 40
       icon: "trash"
       enabled: Notifications.all.length > 0
-      onClicked: Notifications.dismiss(Notifications.all)
+      selected: root.asking
+      selectedColor: Colors.error
+      onEnabledChanged: root.asking = false // the last one went away
+      onClicked: {
+        const sure = root.asking;
+        root.asking = !sure;
+
+        if (sure) {
+          Notifications.dismiss(Notifications.all);
+        }
+      }
     }
   }
 

@@ -13,22 +13,32 @@ BarPanel {
     .filter(result => result.rank < 4)
     .sort((a, b) => a.rank - b.rank || b.opened - a.opened || a.app.name.localeCompare(b.app.name))
     .map(result => result.app)
+  readonly property var calculation: Calculator.calculate(input.text)
+  property bool ratesAsked: false // once each time it opens
 
   // Exclusive closes the panel right away
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   panelWidth: 520
   atTop: true
+  onCalculationChanged: {
+    if (calculation?.currency && !ratesAsked) {
+      ratesAsked = true;
+      Calculator.refreshRates();
+    }
+  }
   onOpenChanged: {
     if (open) {
       input.text = "";
       selectFirst();
       input.focusInput();
+      ratesAsked = false;
     }
   }
 
+  // -1 is the calculation, it's above the list
   function selectFirst() {
-    list.currentIndex = 0;
+    list.currentIndex = calculation ? -1 : 0;
     list.positionViewAtBeginning();
   }
 
@@ -51,6 +61,13 @@ BarPanel {
 
     // like "browser" for zen
     return [app.genericName, ...app.keywords].some(text => input.normalize(text).startsWith(search)) ? 3 : 4;
+  }
+
+  function copyCalculation() {
+    if (calculation.text) {
+      Quickshell.execDetached(["wl-copy", "--", calculation.text.replace(/,/g, "")]);
+      open = false;
+    }
   }
 
   function launch(app) {
@@ -102,17 +119,82 @@ BarPanel {
     placeholder: "Search apps"
     // callLater, the selection moves with its row when the list changes
     onTextChanged: Qt.callLater(root.selectFirst)
-    onAccepted: root.launch(root.results[list.currentIndex])
-    onUp: list.decrementCurrentIndex()
+    onAccepted: {
+      if (list.currentIndex < 0 && root.calculation) {
+        root.copyCalculation();
+      } else {
+        root.launch(root.results[list.currentIndex]);
+      }
+    }
+    onUp: {
+      if (list.currentIndex <= 0 && root.calculation) {
+        list.currentIndex = -1;
+      } else {
+        list.decrementCurrentIndex();
+      }
+    }
     onDown: list.incrementCurrentIndex()
     onCancelled: root.open = false
+  }
+
+  Rectangle {
+    id: calculationRow
+
+    visible: root.calculation !== null
+    width: parent.width
+    height: 48
+    radius: 8
+    color: Qt.alpha(Colors.surfaceText, list.currentIndex < 0 ? 0.12 : 0)
+
+    Icon {
+      id: calculatorIcon
+
+      anchors.verticalCenter: parent.verticalCenter
+      x: 14
+      name: "calculator"
+      size: 20
+      color: Colors.primary
+    }
+
+    StyledText {
+      anchors {
+        left: calculatorIcon.right
+        leftMargin: 16
+        right: calculationNote.left
+        rightMargin: 12
+        verticalCenter: parent.verticalCenter
+      }
+      text: root.calculation?.text ?? ""
+      font.pixelSize: 18
+      elide: Text.ElideRight
+    }
+
+    StyledText {
+      id: calculationNote
+
+      anchors {
+        right: parent.right
+        rightMargin: 12
+        verticalCenter: parent.verticalCenter
+      }
+      text: root.calculation?.note || "Enter to copy"
+      opacity: 0.6
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onPositionChanged: list.currentIndex = -1
+      onClicked: root.copyCalculation()
+    }
   }
 
   ListView {
     id: list
 
     width: parent.width
-    height: 8 * 40
+    height: 8 * 40 - (root.calculation ? calculationRow.height + parent.spacing : 0) // the panel keeps its size
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     highlightMoveDuration: 0
@@ -168,7 +250,7 @@ BarPanel {
 
     StyledText {
       anchors.centerIn: parent
-      visible: list.count === 0
+      visible: list.count === 0 && !root.calculation
       text: "No apps found"
       color: Qt.alpha(Colors.surfaceText, 0.6)
     }

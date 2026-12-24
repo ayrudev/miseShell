@@ -15,7 +15,7 @@ BarPanel {
   readonly property int cellWidth: Math.min(320, ((screen?.width ?? 1920) - 120) / columns - spacing)
 
   // 1 to 5 always, special ones last
-  readonly property var keys: {
+  readonly property var used: {
     const numbers = new Set([1, 2, 3, 4, 5]);
     const names = [];
 
@@ -29,14 +29,28 @@ BarPanel {
 
     return [...[...numbers].sort((a, b) => a - b).map(String), ...names.sort()];
   }
-  property int current: 0 // the one Enter goes to
+  // while dragging, also the next number and the special one, to drop on. they go last,
+  // so nothing moves under the cursor
+  readonly property var unused: {
+    let next = 6;
+
+    while (used.includes(String(next))) {
+      next++;
+    }
+
+    return [String(next), "special:magic"].filter(key => !used.includes(key));
+  }
+  readonly property var keys: dragging ? [...used, ...unused] : used
+  property bool dragging: false
+  property string currentKey: "" // the one Enter goes to
+  readonly property int current: Math.max(0, keys.indexOf(currentKey))
 
   panelWidth: columns * (cellWidth + spacing) - spacing + 32
   atTop: true
   onOpenChanged: {
     if (open) {
       refresh();
-      current = Math.max(0, keys.indexOf(keyOf(Hyprland.focusedWorkspace)));
+      currentKey = keyOf(Hyprland.focusedWorkspace);
       grid.forceActiveFocus();
     }
   }
@@ -76,7 +90,7 @@ BarPanel {
   }
 
   function move(step) {
-    current = Math.max(0, Math.min(keys.length - 1, current + step));
+    currentKey = keys[Math.max(0, Math.min(keys.length - 1, current + step))];
   }
 
   IpcHandler {
@@ -87,13 +101,20 @@ BarPanel {
     }
   }
 
+  // wait a bit, the list still has windows that are just closing
+  Timer {
+    id: refreshTimer
+    interval: 50
+    onTriggered: root.refresh()
+  }
+
   Connections {
     target: Hyprland
     enabled: root.open
 
     function onRawEvent(event) {
       if (["openwindow", "closewindow", "movewindowv2", "changefloatingmode", "fullscreen"].includes(event.name)) {
-        root.refresh();
+        refreshTimer.restart();
       }
     }
   }
@@ -132,6 +153,7 @@ BarPanel {
           required property string modelData
           readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => root.keyOf(w) === modelData) ?? null
           readonly property HyprlandMonitor monitor: workspace?.monitor ?? Hyprland.focusedMonitor
+          readonly property bool isNew: !root.used.includes(modelData)
           readonly property bool focused: workspace !== null && workspace === Hyprland.focusedWorkspace
           // window positions are logical pixels, monitor size isn't
           readonly property real screenWidth: (monitor?.width ?? 1920) / (monitor?.scale ?? 1)
@@ -150,8 +172,16 @@ BarPanel {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              onPositionChanged: root.current = cell.index
+              onPositionChanged: root.currentKey = cell.modelData
               onClicked: root.goTo(cell.modelData)
+            }
+
+            Icon {
+              anchors.centerIn: parent
+              visible: cell.isNew
+              name: "plus"
+              size: 24
+              opacity: 0.6
             }
 
             Item {
@@ -171,6 +201,14 @@ BarPanel {
 
                   property bool dragged: false
                   property point dragPosition
+
+                  onDraggedChanged: root.dragging = dragged
+                  // it goes away when it changes workspace, or gets closed
+                  Component.onDestruction: {
+                    if (dragged) {
+                      root.dragging = false;
+                    }
+                  }
 
                   parent: dragged ? dragLayer : windows
                   visible: info.at !== undefined
@@ -196,6 +234,9 @@ BarPanel {
                   // new picture when the size changes, but give the app time to redraw
                   Timer {
                     id: retakeTimer
+
+                    property int tries: 0
+
                     interval: 250
                     onTriggered: {
                       if (!root.open) {
@@ -204,17 +245,24 @@ BarPanel {
 
                       if (picture.hasContent) {
                         picture.captureFrame();
-                      } else {
+                      } else if (tries < 8) {
                         // fails while hyprland is still moving it, needs the source
-                        // again
+                        // again. it doesn't say when it failed, so look again later
+                        tries++;
                         picture.startOver = true;
                         picture.startOver = false;
+                        restart();
                       }
                     }
                   }
 
-                  onWidthChanged: retakeTimer.restart()
-                  onHeightChanged: retakeTimer.restart()
+                  onWidthChanged: retake()
+                  onHeightChanged: retake()
+
+                  function retake() {
+                    retakeTimer.tries = 0;
+                    retakeTimer.restart();
+                  }
 
                   Rectangle {
                     anchors.centerIn: parent
@@ -252,7 +300,7 @@ BarPanel {
                     onPressed: mouse => start = Qt.point(mouse.x, mouse.y)
                     onPositionChanged: mouse => {
                       if (!pressed) {
-                        root.current = cell.index;
+                        root.currentKey = cell.modelData;
                         return;
                       }
 
@@ -265,7 +313,7 @@ BarPanel {
                       window.dragPosition = Qt.point(position.x - start.x, position.y - start.y);
                       window.dragged = true;
                       target = grid.childAt(position.x, position.y);
-                      root.current = (target ?? cell).index;
+                      root.currentKey = (target ?? cell).modelData;
                     }
                     onReleased: {
                       if (!window.dragged) {

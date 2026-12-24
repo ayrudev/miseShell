@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import QtQuick
 import qs.services
 import qs.widgets
@@ -130,22 +131,30 @@ PanelWindow {
       }
       spacing: 12
 
-      Image {
-        id: picture
+      ClippingRectangle {
+        // small ones keep their size
+        readonly property real zoom: Math.min(1, parent.width / picture.size.width, 160 / picture.size.height)
 
-        property size size // in pixels
-        readonly property bool small: size.width <= width && size.height <= 160
-
-        width: parent.width
-        height: small ? size.height : Math.min(160, width * size.height / size.width)
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: picture.size.width * zoom
+        height: picture.size.height * zoom
         visible: root.path !== ""
-        source: root.path ? `file://${root.path}` : ""
-        asynchronous: true
-        fillMode: small ? Image.Pad : Image.PreserveAspectFit
-        mipmap: true
-        onStatusChanged: {
-          if (status === Image.Ready) {
-            size = sourceSize;
+        radius: Math.min(8, height / 4)
+        color: "transparent"
+
+        Image {
+          id: picture
+
+          property size size: Qt.size(1, 1) // in pixels
+
+          anchors.fill: parent
+          source: root.path ? `file://${root.path}` : ""
+          asynchronous: true
+          mipmap: true
+          onStatusChanged: {
+            if (status === Image.Ready) {
+              size = sourceSize;
+            }
           }
         }
       }

@@ -72,7 +72,7 @@ Column {
         width: 40
         height: 32
         radius: 5
-        color: modelData === root.player ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
+        color: modelData === root.player ? Colors.primary : Qt.alpha(Colors.surfaceText, playerArea.containsMouse ? 0.2 : 0.1)
 
         AppIcon {
           anchors.centerIn: parent

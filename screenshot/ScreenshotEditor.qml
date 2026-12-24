@@ -415,7 +415,7 @@ PanelWindow {
             width: 32
             height: 32
             radius: 5
-            color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, 0.1)
+            color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, sizeArea.containsMouse ? 0.2 : 0.1)
 
             Rectangle {
               anchors.centerIn: parent
@@ -426,7 +426,9 @@ PanelWindow {
             }
 
             MouseArea {
+              id: sizeArea
               anchors.fill: parent
+              hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
               onClicked: root.markSize = sizeButton.modelData
             }
@@ -448,12 +450,14 @@ PanelWindow {
 
         TextButton {
           anchors.verticalCenter: parent.verticalCenter
+          height: 32 // like the icons
           text: "Cancel"
           onClicked: root.canceled()
         }
 
         TextButton {
           anchors.verticalCenter: parent.verticalCenter
+          height: 32
           icon: "check"
           text: "Done"
           selected: true

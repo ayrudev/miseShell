@@ -17,6 +17,7 @@ BarPanel {
 
   panelWidth: 320
   atRight: true
+  steps: [tabs, ...outputColumn.children]
   onOpenChanged: {
     if (open) {
       showInput = false;
@@ -161,6 +162,8 @@ BarPanel {
   }
 
   Row {
+    id: tabs
+
     width: parent.width
     spacing: 4
     bottomPadding: 4
@@ -181,6 +184,8 @@ BarPanel {
   }
 
   Column {
+    id: outputColumn
+
     visible: !root.showInput
     width: parent.width
     spacing: 8

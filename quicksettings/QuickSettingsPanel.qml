@@ -30,6 +30,7 @@ BarPanel {
 
   panelWidth: 344
   atRight: true
+  steps: settings.children
   onOpenChanged: {
     if (open) {
       page = "";
@@ -182,6 +183,8 @@ BarPanel {
   }
 
   Column {
+    id: settings
+
     visible: root.page === ""
     width: parent.width
     spacing: 8

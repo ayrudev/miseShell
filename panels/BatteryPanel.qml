@@ -16,6 +16,7 @@ BarPanel {
 
   panelWidth: 260
   atRight: true
+  steps: rows
 
   component InfoRow: Item {
     id: infoRow

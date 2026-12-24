@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import QtQml
 import QtQuick
 import qs.services
 import qs.widgets
@@ -22,6 +23,22 @@ PanelWindow {
 
   // children go in the column
   default property alias contents: column.data
+
+  // these come in one after the other when it opens
+  property var steps: []
+  readonly property alias rows: column.children
+
+  // panels go a bit too far and come back. the longer the way, the less overshoot it
+  // takes for the same 10px
+  readonly property int bounceRoom: 12
+
+  function overshoot(distance) {
+    return Math.min(1.7, 16 / Math.sqrt(Math.max(1, distance)));
+  }
+
+  function mix(from, to, amount) {
+    return from + (to - from) * amount;
+  }
 
   // opening a panel where another one is open turns that one into it: the old content
   // fades out, the new panel shows up with the same shape and then changes to its own
@@ -105,8 +122,9 @@ PanelWindow {
         target: root
         property: "morph"
         to: 1
-        duration: 250
-        easing.type: Easing.OutCubic
+        duration: 350
+        easing.type: Easing.OutBack
+        easing.overshoot: root.overshoot(Math.max(Math.abs(root.panelWidth - root.oldShape.width), Math.abs(column.implicitHeight + 32 - root.oldShape.height)))
       }
 
       NumberAnimation {
@@ -129,11 +147,14 @@ PanelWindow {
 
   property real progress: (open && !waiting) || leaving ? 1 : 0
   Behavior on progress {
+    id: slide
+
     enabled: !root.instant
 
     NumberAnimation {
-      duration: 250
-      easing.type: Easing.OutCubic
+      duration: slide.targetValue === 1 ? 350 : 250
+      easing.type: slide.targetValue === 1 ? Easing.OutBack : Easing.OutCubic
+      easing.overshoot: root.overshoot(column.implicitHeight + 32)
     }
   }
 
@@ -152,6 +173,16 @@ PanelWindow {
   onOpenChanged: {
     if (open && !modal) {
       nothing.forceActiveFocus();
+    }
+
+    if (open && progress === 0) {
+      [...steps].filter(item => item.visible && item.height > 0).forEach((item, step) => {
+        for (let i = 0; i < stepIns.count; i++) {
+          if (stepIns.objectAt(i).modelData === item) {
+            stepIns.objectAt(i).start(step);
+          }
+        }
+      });
     }
 
     if (open) {
@@ -176,9 +207,15 @@ PanelWindow {
     }
   }
 
-  // room for the corners, and for the old shape until it closes
-  implicitWidth: Math.max(panelWidth, oldShape.width) + cornerRadius * (atRight ? 1 : 2)
-  implicitHeight: Math.max(column.implicitHeight + 32, oldShape.height) + cornerRadius
+  Instantiator {
+    id: stepIns
+    model: [...root.steps]
+    delegate: StepIn {}
+  }
+
+  // room for the corners, the bounce, and for the old shape until it closes
+  implicitWidth: Math.max(panelWidth, oldShape.width) + (cornerRadius + (place ? bounceRoom : 0)) * (atRight ? 1 : 2)
+  implicitHeight: Math.max(column.implicitHeight + 32, oldShape.height) + cornerRadius + bounceRoom
   color: "transparent"
 
   // keep the window around, creating it every time made the animation stutter
@@ -256,8 +293,8 @@ PanelWindow {
 
     x: root.atRight ? root.width - width : (root.width - width) / 2
     y: root.atTop ? hiddenHeight * (root.progress - 1) : root.height - height * root.progress
-    width: taken ? root.oldShape.width + (root.panelWidth - root.oldShape.width) * root.morph : root.panelWidth
-    height: taken ? root.oldShape.height + (column.implicitHeight + 32 - root.oldShape.height) * root.morph : root.height - root.cornerRadius
+    width: taken ? root.mix(root.oldShape.width, root.panelWidth, root.morph) : root.panelWidth
+    height: taken ? root.mix(root.oldShape.height, column.implicitHeight + 32, root.morph) : root.height - root.cornerRadius - root.bounceRoom
     topLeftRadius: root.atTop ? 0 : root.cornerRadius
     topRightRadius: root.atTop || root.atRight ? 0 : root.cornerRadius
     bottomLeftRadius: root.atTop ? root.cornerRadius : 0
@@ -270,13 +307,21 @@ PanelWindow {
       atRight: root.atRight
     }
 
+    // fills the gap to the frame while it bounces
+    Rectangle {
+      y: root.atTop ? -height : parent.height
+      width: parent.width
+      height: Math.max(0, root.atTop ? panel.y : root.height - panel.y - panel.height)
+      color: Colors.surface
+    }
+
     // gets the keys that nothing inside wants, also after a field disappears
     FocusScope {
       anchors {
         fill: parent
         margins: 16
       }
-      clip: root.morph < 1
+      clip: root.morph !== 1
       opacity: root.fade
       Keys.onEscapePressed: {
         if (!root.modal) {

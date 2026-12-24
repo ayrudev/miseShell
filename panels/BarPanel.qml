@@ -23,10 +23,15 @@ PanelWindow {
 
   // children go in the column
   default property alias contents: column.data
+  property alias overlay: overlayItem.data // on top of the whole panel, without margins
 
   // these come in one after the other when it opens
   property var steps: []
   readonly property alias rows: column.children
+
+  // a button in the bar that turns into the panel, only together with fromLeft
+  property Item growsFrom: null
+  property int barHeight: 0 // the window covers the bar then
 
   // panels go a bit too far and come back. the longer the way, the less overshoot it
   // takes for the same 10px
@@ -151,10 +156,22 @@ PanelWindow {
 
     enabled: !root.instant
 
-    NumberAnimation {
-      duration: slide.targetValue === 1 ? 350 : 250
-      easing.type: slide.targetValue === 1 ? Easing.OutBack : Easing.OutCubic
-      easing.overshoot: root.overshoot(column.implicitHeight + 32)
+    SequentialAnimation {
+      // time to draw it on top of the button first, or it jumps at the start
+      PauseAnimation {
+        duration: root.growsFrom && slide.targetValue === 1 && root.progress === 0 ? 50 : 0
+      }
+
+      NumberAnimation {
+        readonly property bool opening: slide.targetValue === 1
+
+        duration: root.growsFrom ? (opening ? 420 : 320) : opening ? 350 : 250
+        // out of a button it has to start slowly, you see all of it from the first frame.
+        // and no bounce, it looks like it jumps back
+        easing.type: root.growsFrom ? Easing.BezierSpline : opening ? Easing.OutBack : Easing.OutCubic
+        easing.overshoot: root.overshoot(column.implicitHeight + 32)
+        easing.bezierCurve: [0.4, 0, 0.2, 1, 1, 1]
+      }
     }
   }
 
@@ -165,6 +182,7 @@ PanelWindow {
     right: atRight
   }
   margins.left: Math.max(0, fromLeft - cornerRadius)
+  margins.bottom: -barHeight
   exclusiveZone: 0 // reserve no space, but stay inside the frame
   // Exclusive closes the panel right away, and so does changing this while it's open
   WlrLayershell.keyboardFocus: open && !modal ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -215,12 +233,12 @@ PanelWindow {
 
   // room for the corners, the bounce, and for the old shape until it closes
   implicitWidth: Math.max(panelWidth, oldShape.width) + (cornerRadius + (place ? bounceRoom : 0)) * (atRight ? 1 : 2)
-  implicitHeight: Math.max(column.implicitHeight + 32, oldShape.height) + cornerRadius + bounceRoom
+  implicitHeight: Math.max(column.implicitHeight + 32, oldShape.height) + cornerRadius + bounceRoom + barHeight
   color: "transparent"
 
   // keep the window around, creating it every time made the animation stutter
   mask: Region {
-    item: panel
+    item: panel.visible ? panel : null
   }
 
   HyprlandFocusGrab {
@@ -245,56 +263,80 @@ PanelWindow {
     }
   }
 
-  // goes past the frame so there are no corners on that side
-  Shadow {
+  Item {
     anchors {
-      fill: panel
-      topMargin: root.atTop ? -root.cornerRadius : 0
-      bottomMargin: root.atTop ? 0 : -root.cornerRadius
-      rightMargin: root.atRight ? -root.cornerRadius : 0
+      fill: parent
+      bottomMargin: root.barHeight
     }
-    radius: root.cornerRadius
-    opacity: Math.min(1, root.progress * panel.height / size) // none while it's hidden
-  }
+    clip: root.barHeight > 0 // not over the bar
+    visible: panel.visible
 
-  FrameCorner {
-    visible: root.atRight
-    anchors.right: parent.right
-    y: root.atTop ? panel.y + panel.height : panel.y - height
-    radius: root.cornerRadius
-    rotation: root.atTop ? -90 : 0 // -90: fill the top right corner instead
-  }
+    // goes past the frame so there are no corners on that side
+    Shadow {
+      x: panel.x
+      y: panel.y - (root.atTop ? root.cornerRadius : 0)
+      width: panel.width + (root.atRight ? root.cornerRadius : 0)
+      height: panel.height + root.cornerRadius
+      radius: root.cornerRadius
+      opacity: Math.min(1, root.progress * panel.height / size) // none while it's hidden
+    }
 
-  // these stay in place and only sink in at the end
-  FrameCorner {
-    anchors.right: panel.left
-    y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, root.height - height)
-    radius: root.cornerRadius
-    rotation: root.atTop ? -90 : 0
-  }
+    FrameCorner {
+      visible: root.atRight
+      anchors.right: parent.right
+      y: root.atTop ? panel.y + panel.height : panel.y - height
+      radius: root.cornerRadius
+      rotation: root.atTop ? -90 : 0 // -90: fill the top right corner instead
+    }
 
-  FrameCorner {
-    visible: !root.atRight
-    anchors.left: panel.right
-    y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, root.height - height)
-    radius: root.cornerRadius
-    mirrored: !root.atTop
-    rotation: root.atTop ? 180 : 0 // 180: fill the top left corner instead
+    // these stay in place and only sink in at the end
+    FrameCorner {
+      x: panel.x - width
+      y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, parent.height - height)
+      radius: root.cornerRadius
+      rotation: root.atTop ? -90 : 0
+    }
+
+    FrameCorner {
+      visible: !root.atRight
+      x: panel.x + panel.width
+      y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, parent.height - height)
+      radius: root.cornerRadius
+      mirrored: !root.atTop
+      rotation: root.atTop ? 180 : 0 // 180: fill the top left corner instead
+    }
   }
 
   Rectangle {
     id: panel
+
+    readonly property real edge: root.height - root.barHeight // where the bar starts
 
     // the window is a bit late when the content grows, and it would stick out while closed
     readonly property real hiddenHeight: Math.max(height, column.implicitHeight + 32)
 
     // without an old shape it follows the window
     readonly property bool taken: root.oldShape.height > 0
+    readonly property real fullHeight: edge - root.cornerRadius - root.bounceRoom
+    readonly property real fullX: root.atRight ? root.width - width : (root.width - width) / 2
 
-    x: root.atRight ? root.width - width : (root.width - width) / 2
-    y: root.atTop ? hiddenHeight * (root.progress - 1) : root.height - height * root.progress
-    width: taken ? root.mix(root.oldShape.width, root.panelWidth, root.morph) : root.panelWidth
-    height: taken ? root.mix(root.oldShape.height, column.implicitHeight + 32, root.morph) : root.height - root.cornerRadius - root.bounceRoom
+    readonly property Item button: root.growsFrom
+    readonly property real buttonX: button ? (root.width - root.panelWidth) / 2 + button.x - root.fromLeft : 0
+    readonly property real buttonBottom: button ? edge + (root.barHeight + button.height) / 2 : 0
+
+    visible: !button || root.open || root.progress > 0
+    x: button ? root.mix(buttonX, (root.width - root.panelWidth) / 2, root.progress) : fullX
+    y: {
+      if (button) {
+        // leaves the bar quickly, so it doesn't cover what's next to the button. at the
+        // very start it stays, that's when the button hides behind it
+        return root.mix(buttonBottom, edge, Math.max(0, Math.min(1, 3 * root.progress - 0.24))) - height;
+      }
+
+      return root.atTop ? hiddenHeight * (root.progress - 1) : edge - height * root.progress;
+    }
+    width: button ? root.mix(button.width, root.panelWidth, root.progress) : taken ? root.mix(root.oldShape.width, root.panelWidth, root.morph) : root.panelWidth
+    height: button ? root.mix(button.height, fullHeight, root.progress) : taken ? root.mix(root.oldShape.height, column.implicitHeight + 32, root.morph) : fullHeight
     topLeftRadius: root.atTop ? 0 : root.cornerRadius
     topRightRadius: root.atTop || root.atRight ? 0 : root.cornerRadius
     bottomLeftRadius: root.atTop ? root.cornerRadius : 0
@@ -311,7 +353,7 @@ PanelWindow {
     Rectangle {
       y: root.atTop ? -height : parent.height
       width: parent.width
-      height: Math.max(0, root.atTop ? panel.y : root.height - panel.y - panel.height)
+      height: Math.max(0, root.atTop ? panel.y : panel.edge - panel.y - panel.height)
       color: Colors.surface
     }
 
@@ -321,8 +363,8 @@ PanelWindow {
         fill: parent
         margins: 16
       }
-      clip: root.morph !== 1
-      opacity: root.fade
+      clip: root.morph !== 1 || (panel.button !== null && root.progress !== 1)
+      opacity: panel.button ? Math.max(0, 2 * root.progress - 1) : root.fade
       Keys.onEscapePressed: {
         if (!root.modal) {
           root.open = false;
@@ -341,6 +383,11 @@ PanelWindow {
         width: root.panelWidth - 32
         spacing: 8
       }
+    }
+
+    Item {
+      id: overlayItem
+      anchors.fill: parent
     }
   }
 }

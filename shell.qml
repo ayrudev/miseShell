@@ -186,6 +186,9 @@ ShellRoot {
         MediaButton {
           id: mediaButton
           quiet: root.panelOpen
+          // it's the panel while that's open. they swap while the panel is still on top of
+          // it, or you see it blink
+          opacity: mediaPanel.progress < 0.04 ? 1 : 0
           anchors.verticalCenter: parent.verticalCenter
           onClicked: mediaPanel.open = !mediaPanel.open
         }
@@ -301,6 +304,8 @@ ShellRoot {
     id: mediaPanel
     bar: barWindow
     cornerRadius: root.cornerRadius
+    growsFrom: mediaButton
+    barHeight: root.barHeight
     fromLeft: mediaButton.x - 16 // lines up the cover with the button in the bar
   }
 

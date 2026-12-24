@@ -11,6 +11,9 @@ Column {
   property bool active: true // false while it isn't visible, to save work
   property bool compact: false // only the song, without the other players and tabs
 
+  property bool coverShown: true
+  readonly property alias cover: coverBox
+
   readonly property MprisPlayer player: Media.player
   readonly property real length: player?.lengthSupported ? player.length : 0
   property real target: -1 // where you dragged the slider to, from 0 to 1
@@ -104,6 +107,9 @@ Column {
   }
 
   ClippingRectangle {
+    id: coverBox
+
+    opacity: root.coverShown ? 1 : 0
     width: parent.width
     height: width
     radius: 8

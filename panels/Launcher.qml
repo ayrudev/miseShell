@@ -186,20 +186,18 @@ BarPanel {
     }
   }
 
-  ListView {
+  ResultList {
     id: list
 
     width: parent.width
     height: 8 * 40 - (root.calculation ? calculationRow.height + parent.spacing : 0) // the panel keeps its size
-    clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    highlightMoveDuration: 0
+    animated: root.progress === 1
 
     model: ScriptModel {
       values: root.results
     }
 
-    delegate: Rectangle {
+    delegate: Item {
       id: appRow
 
       required property int index
@@ -207,8 +205,6 @@ BarPanel {
 
       width: ListView.view.width
       height: 40
-      radius: 8
-      color: Qt.alpha(Colors.surfaceText, ListView.isCurrentItem ? 0.12 : 0)
 
       AppIcon {
         id: appIcon

@@ -81,21 +81,19 @@ BarPanel {
     }
   }
 
-  ListView {
+  ResultList {
     id: list
 
     width: parent.width
     height: 8 * 40
-    clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    highlightMoveDuration: 0
+    animated: root.progress === 1
 
     model: ScriptModel {
       values: root.results
       objectProp: "id"
     }
 
-    delegate: Rectangle {
+    delegate: Item {
       id: entryRow
 
       required property int index
@@ -103,8 +101,6 @@ BarPanel {
 
       width: ListView.view.width
       height: modelData.picture ? 96 : 40
-      radius: 8
-      color: Qt.alpha(Colors.surfaceText, ListView.isCurrentItem ? 0.12 : 0)
 
       ClippingRectangle {
         id: picture

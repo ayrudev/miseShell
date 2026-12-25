@@ -200,7 +200,12 @@ BarPanel {
     highlightMoveDuration: 0
     model: root.results
 
-    delegate: Rectangle {
+    Selection {
+      view: grid
+      animated: root.progress === 1
+    }
+
+    delegate: Item {
       id: cell
 
       required property int index
@@ -208,8 +213,6 @@ BarPanel {
 
       width: grid.cellWidth
       height: grid.cellHeight
-      radius: 8
-      color: Qt.alpha(Colors.surfaceText, GridView.isCurrentItem ? 0.12 : 0)
 
       StyledText {
         anchors.fill: parent

@@ -18,6 +18,7 @@ ShellRoot {
   readonly property int frameThickness: 10
   readonly property int barHeight: 30
   readonly property int cornerRadius: 16
+  readonly property var barWindows: [frameWindow, trayWindow, barWindow]
   readonly property var panels: [calendarPanel, batteryPanel, clipboardPanel, emojiPanel, launcher, mediaPanel, notificationPanel, powerMenu, quickSettingsPanel, volumePanel, wallpaperPanel, workspacePanel]
   readonly property bool panelOpen: panels.some(panel => panel.open)
 
@@ -58,8 +59,10 @@ ShellRoot {
     exclusiveZone: root.barHeight
   }
 
+  // the bar and the tray have their own windows. in here, any animation in them would
+  // draw the whole screen again
   PanelWindow {
-    id: barWindow
+    id: frameWindow
 
     anchors {
       top: true
@@ -74,18 +77,10 @@ ShellRoot {
 
     // clicks everywhere else go to the windows
     mask: Region {
-      item: bar
-
-      Region {
-        item: cornerTop
-      }
+      item: cornerTop
 
       Region {
         item: cornerSide
-      }
-
-      Region {
-        item: tray.hoverArea
       }
     }
 
@@ -147,17 +142,50 @@ ShellRoot {
         }
       }
     }
+  }
+
+  PanelWindow {
+    id: trayWindow
+
+    anchors {
+      top: true
+      bottom: true
+      right: true
+    }
+    implicitWidth: Math.max(320, tray.hoverArea.width + 40)
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    mask: Region {
+      item: tray.hoverArea
+    }
 
     Tray {
       id: tray
       anchors {
         right: parent.right
         rightMargin: root.frameThickness
-        bottom: bar.top
+        bottom: parent.bottom
+        bottomMargin: root.barHeight
       }
       cornerRadius: root.cornerRadius
       frameThickness: root.frameThickness
       quiet: batteryPanel.open || quickSettingsPanel.open || volumePanel.open // they cover it
+    }
+  }
+
+  PanelWindow {
+    id: barWindow
+
+    anchors {
+      bottom: true
+      left: true
+      right: true
+    }
+    implicitHeight: root.barHeight + 120 // room for the tooltips
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    mask: Region {
+      item: bar
     }
 
     Item {
@@ -263,14 +291,14 @@ ShellRoot {
 
   CalendarPanel {
     id: calendarPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
     today: clock.date
   }
 
   BatteryPanel {
     id: batteryPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
     charging: battery.charging
     status: battery.status
@@ -279,30 +307,30 @@ ShellRoot {
 
   ClipboardPanel {
     id: clipboardPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   EmojiPanel {
     id: emojiPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   Launcher {
     id: launcher
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   LocalSendPanel {
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   MediaPanel {
     id: mediaPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
     growsFrom: mediaButton
     barHeight: root.barHeight
@@ -311,24 +339,24 @@ ShellRoot {
 
   NotificationPanel {
     id: notificationPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   PasswordPanel {
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   PowerMenu {
     id: powerMenu
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   QuickSettingsPanel {
     id: quickSettingsPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
     networkIcon: quickSettings.networkIcon
     bluetoothIcon: quickSettings.bluetoothIcon
@@ -336,25 +364,25 @@ ShellRoot {
   }
 
   TouchPanel {
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   VolumePanel {
     id: volumePanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   WallpaperPanel {
     id: wallpaperPanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 
   WorkspacePanel {
     id: workspacePanel
-    bar: barWindow
+    bar: root.barWindows
     cornerRadius: root.cornerRadius
   }
 

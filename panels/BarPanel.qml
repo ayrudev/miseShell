@@ -10,7 +10,7 @@ import qs.widgets
 PanelWindow {
   id: root
 
-  required property var bar
+  required property var bar // its windows
   required property int cornerRadius
   required property int panelWidth
   // default is bottom middle
@@ -242,7 +242,7 @@ PanelWindow {
   }
 
   HyprlandFocusGrab {
-    windows: barTimer.done ? [root, root.bar] : [root]
+    windows: barTimer.done ? [root, ...root.bar] : [root]
     active: root.open && !root.modal
     onCleared: root.open = false
   }

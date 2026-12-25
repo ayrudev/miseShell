@@ -15,7 +15,7 @@ Singleton {
 
   // small copies for the switcher, the big ones take up to a second to load
   readonly property string thumbnails: Quickshell.cachePath("wallpapers")
-  property int thumbnailRuns: 0
+  property var versions: ({}) // goes up when a small copy is made again, by name
 
   property var next: ({ name: "", dark: true })
 
@@ -75,12 +75,16 @@ Singleton {
       mkdir -p "$2/dark" "$2/light"
       for file in dark/* light/*; do
         small="$2/$file.jpg"
-        [ -f "$file" ] && ! [ "$small" -nt "$file" ] || continue
+        [ -f "$file" ] || continue
+        # they get the date of the big one. a renamed file keeps its date, so older counts too
+        [ -f "$small" ] && ! [ "$small" -nt "$file" ] && ! [ "$small" -ot "$file" ] && continue
         # 2x the size in the switcher. moved at the end, so nobody loads half of one
-        ffmpeg -nostdin -v error -y -i "file:$file" -frames:v 1 -vf scale=640:360:force_original_aspect_ratio=increase -q:v 2 "$2/new.jpg" && mv "$2/new.jpg" "$small"
+        ffmpeg -nostdin -v error -y -i "file:$file" -frames:v 1 -vf scale=640:360:force_original_aspect_ratio=increase -q:v 2 "$2/new.jpg" && touch -r "$file" "$2/new.jpg" && mv "$2/new.jpg" "$small" && echo "$file"
       done`, "sh", root.folder, root.thumbnails]
     running: true
-    onExited: root.thumbnailRuns++
+    stdout: SplitParser {
+      onRead: name => root.versions = Object.assign({}, root.versions, { [name]: (root.versions[name] ?? 0) + 1 })
+    }
   }
 
   Process {

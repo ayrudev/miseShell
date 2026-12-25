@@ -258,14 +258,16 @@ BarPanel {
         color: Qt.tint(Colors.surface, Qt.alpha(Colors.surfaceText, 0.1)) // while it loads
 
         Image {
-          readonly property url small: `file://${Wallpaper.thumbnails}/${root.mode}/${encodeURIComponent(cell.fileName)}.jpg`
-          property int missing: -1 // the run after which it still wasn't there
+          // the # does nothing, but with the same url it would show the old one from memory
+          readonly property int version: Wallpaper.versions[`${root.mode}/${cell.fileName}`] ?? 0
+          readonly property url small: `file://${Wallpaper.thumbnails}/${root.mode}/${encodeURIComponent(cell.fileName)}.jpg#${version}`
+          property int missing: -1 // the version that wasn't there
 
           anchors.fill: parent
-          source: !root.loaded ? "" : missing === Wallpaper.thumbnailRuns ? cell.fileUrl : small
+          source: !root.loaded ? "" : missing === version ? cell.fileUrl : small
           onStatusChanged: {
             if (status === Image.Error) {
-              missing = Wallpaper.thumbnailRuns;
+              missing = version;
             }
           }
           sourceSize.width: width * Screen.devicePixelRatio

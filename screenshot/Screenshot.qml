@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
+import qs.panels
 import qs.services
 
 Scope {
@@ -109,6 +110,17 @@ Scope {
         hideTimer.stop();
         grimTimer.stop();
         colorTimer.stop();
+      }
+    }
+  }
+
+  // or it asks for a password behind the frozen picture
+  Connections {
+    target: Places
+
+    function onAskerChanged() {
+      if (Places.asker && root.stage === "choosing") {
+        root.cancel();
       }
     }
   }
@@ -259,7 +271,7 @@ Scope {
   ScreenshotEditor {
     id: editor
     screen: root.screen
-    open: root.stage === "editing"
+    open: root.stage === "editing" && !Places.asking // comes back after, with the drawings
     cornerRadius: root.cornerRadius
     onCanceled: root.stage = "idle"
     onDone: (result, size) => {

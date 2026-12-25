@@ -14,6 +14,7 @@ BarPanel {
   readonly property bool repeating: typing && request.repeat !== undefined
   property var shown: ({}) // the last request, or it would be empty while it slides back in
   property string error: ""
+  property bool paused: false // something else has the keyboard, it only comes back when asked again
 
   panelWidth: 380
   atTop: true
@@ -21,7 +22,7 @@ BarPanel {
   asks: true
   open: request !== null || checking
   WlrLayershell.layer: WlrLayer.Overlay // over fullscreen windows too
-  WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: open && !paused ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   onRequestChanged: {
     pinField.text = "";

@@ -347,6 +347,7 @@ ShellRoot {
   PasswordPanel {
     bar: root.barWindows
     cornerRadius: root.cornerRadius
+    paused: lockScreen.locked || screenshot.stage === "choosing"
   }
 
   PowerMenu {

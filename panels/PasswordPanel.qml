@@ -18,6 +18,7 @@ BarPanel {
   panelWidth: 380
   atTop: true
   modal: true
+  asks: true
   open: request !== null || checking
   WlrLayershell.layer: WlrLayer.Overlay // over fullscreen windows too
   WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

@@ -10,6 +10,7 @@ BarPanel {
   readonly property var transfer: LocalSend.transfer
   property var shown: ({}) // the last one, or it would be empty while it slides back in
   property bool hidden: false // it's still receiving
+  property bool covered: false // another panel is there, wait until it closes
 
   readonly property bool isText: typeof shown.text === "string"
   readonly property bool isLink: isText && /^https?:\/\/\S+$/.test(shown.text.trim())
@@ -35,7 +36,7 @@ BarPanel {
   panelWidth: 380
   atTop: true
   modal: true
-  open: transfer !== null && !hidden
+  open: transfer !== null && !hidden && !covered && !Places.asking
   WlrLayershell.layer: WlrLayer.Overlay // over fullscreen windows too
 
   onTransferChanged: {
@@ -70,7 +71,7 @@ BarPanel {
 
   Timer {
     interval: 10000
-    running: root.transfer?.state === "done" && !hover.hovered
+    running: root.open && root.transfer?.state === "done" && !hover.hovered
     onTriggered: LocalSend.close()
   }
 

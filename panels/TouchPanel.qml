@@ -11,6 +11,7 @@ BarPanel {
   panelWidth: 380
   atTop: true
   modal: true
+  asks: true
   WlrLayershell.layer: WlrLayer.Overlay // over fullscreen windows too
 
   onWaitingChanged: {

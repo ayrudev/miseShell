@@ -326,6 +326,7 @@ ShellRoot {
   LocalSendPanel {
     bar: root.barWindows
     cornerRadius: root.cornerRadius
+    covered: root.panels.some(panel => panel.open && panel.atTop && !panel.atRight)
   }
 
   MediaPanel {

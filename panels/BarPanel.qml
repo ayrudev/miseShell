@@ -20,6 +20,7 @@ PanelWindow {
 
   property bool open: false
   property bool modal: false // clicking somewhere else doesn't close it
+  property bool asks: false // for something urgent, the others close
 
   // children go in the column
   default property alias contents: column.data
@@ -190,6 +191,19 @@ PanelWindow {
 
   // the ones with a search field move it there
   onOpenChanged: {
+    if (open && !modal && Places.asking) {
+      open = false;
+      return;
+    }
+
+    if (asks) {
+      if (open) {
+        Places.asker = root;
+      } else if (Places.asker === root) {
+        Places.asker = null;
+      }
+    }
+
     if (open && !modal) {
       nothing.forceActiveFocus();
     }
@@ -226,6 +240,16 @@ PanelWindow {
     }
   }
 
+  Connections {
+    target: Places
+
+    function onAskerChanged() {
+      if (Places.asker && !root.modal) {
+        root.open = false;
+      }
+    }
+  }
+
   Instantiator {
     id: stepIns
     model: [...root.steps]
@@ -244,7 +268,7 @@ PanelWindow {
 
   HyprlandFocusGrab {
     windows: barTimer.done ? [root, ...root.bar] : [root]
-    active: root.open && !root.modal
+    active: root.open && !root.modal && !Places.asking // it would take the keyboard for a moment
     onCleared: root.open = false
   }
 

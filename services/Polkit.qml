@@ -13,6 +13,7 @@ Singleton {
   property var request: null
   property bool checking: false // a wrong password takes 2 seconds
 
+  readonly property PolkitAgent agent: loader.item
   property AuthFlow flow: null
   property var waiting: []
 
@@ -49,15 +50,15 @@ Singleton {
 
   onLockedChanged: update()
   onFlowChanged: update()
-  Component.onCompleted: flow = agent.flow // it survives a reload
+  Component.onCompleted: flow = agent?.flow ?? null // it survives a reload
 
   // quickshell forgets the first one when two apps ask at once. ask that one after, it
   // can't be answered before the new one
   Connections {
-    target: agent
+    target: root.agent
 
     function onFlowChanged() {
-      if (!agent.flow || agent.flow === root.flow) {
+      if (!root.agent.flow || root.agent.flow === root.flow) {
         return;
       }
 
@@ -65,7 +66,7 @@ Singleton {
         root.waiting.push(root.flow);
       }
 
-      root.flow = agent.flow;
+      root.flow = root.agent.flow;
     }
   }
 
@@ -82,7 +83,22 @@ Singleton {
     }
   }
 
-  PolkitAgent {
-    id: agent
+  LazyLoader {
+    id: loader
+    active: true
+
+    PolkitAgent {}
+  }
+
+  // there can only be one, and after a restart the old shell may still be closing.
+  // it only asks once when it's made, so make a new one until it works
+  Timer {
+    interval: 1000
+    repeat: true
+    running: !(root.agent?.isRegistered ?? false)
+    onTriggered: {
+      loader.active = false;
+      loader.active = true;
+    }
   }
 }

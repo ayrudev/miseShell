@@ -18,7 +18,13 @@ Rectangle {
 
   height: 40
   radius: 5
+  scale: press.value
   color: checked ? Colors.primary : Qt.alpha(Colors.surfaceText, mouseArea.containsMouse ? 0.2 : 0.1)
+
+  PressScale {
+    id: press
+    area: mouseArea
+  }
 
   Icon {
     id: iconImage
@@ -69,6 +75,7 @@ Rectangle {
   MouseArea {
     id: mouseArea
     anchors.fill: parent
+    anchors.margins: pressed ? -4 : 0
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()

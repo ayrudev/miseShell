@@ -75,7 +75,13 @@ Column {
         width: 40
         height: 32
         radius: 5
+        scale: press.value
         color: modelData === root.player ? Colors.primary : Qt.alpha(Colors.surfaceText, playerArea.containsMouse ? 0.2 : 0.1)
+
+        PressScale {
+          id: press
+          area: playerArea
+        }
 
         AppIcon {
           anchors.centerIn: parent
@@ -98,6 +104,7 @@ Column {
           id: playerArea
 
           anchors.fill: parent
+          anchors.margins: pressed ? -4 : 0
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onClicked: Media.picked = playerButton.modelData
@@ -219,7 +226,10 @@ Column {
 
     IconButton {
       width: 64
-      icon: root.player?.isPlaying ? "pause" : "play"
+      customIcon: PlayIcon {
+        playing: root.player?.isPlaying ?? false
+        color: Colors.surface
+      }
       selected: true
       enabled: root.player?.canTogglePlaying ?? false
       onClicked: root.player.togglePlaying()

@@ -3,7 +3,7 @@ import QtQuick
 import qs.services
 import qs.widgets
 
-StyledText {
+Item {
   id: root
 
   property bool quiet: false
@@ -11,8 +11,8 @@ StyledText {
 
   signal clicked
 
-  text: Qt.formatDateTime(date, "hh:mm")
-  topPadding: 2 // numbers have nothing below the line, so they look too high
+  implicitWidth: time.width
+  implicitHeight: time.height
 
   SystemClock {
     id: clock
@@ -21,7 +21,12 @@ StyledText {
 
   HoverBackground {
     area: mouseArea
-    z: -1
+  }
+
+  RollingText {
+    id: time
+    text: Qt.formatDateTime(root.date, "hh:mm")
+    topPadding: 2 // numbers have nothing below the line, so they look too high
   }
 
   Tooltip {

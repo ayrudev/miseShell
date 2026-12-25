@@ -86,7 +86,13 @@ BarPanel {
         width: 104
         height: 96
         radius: 8
+        scale: press.value
         color: asking ? Colors.error : Qt.alpha(Colors.surfaceText, selected ? 0.2 : 0.1)
+
+        PressScale {
+          id: press
+          area: buttonArea
+        }
 
         Column {
           anchors.centerIn: parent
@@ -107,7 +113,10 @@ BarPanel {
         }
 
         MouseArea {
+          id: buttonArea
+
           anchors.fill: parent
+          anchors.margins: pressed ? -4 : 0
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onPositionChanged: root.current = button.index

@@ -42,11 +42,11 @@ FocusScope {
     anchors.verticalCenterOffset: -35 // the middle of the wallpaper
     opacity: root.progress
 
-    StyledText {
+    RollingText {
       anchors.horizontalCenter: parent.horizontalCenter
       text: Qt.formatDateTime(clock.date, "hh:mm")
-      font.pixelSize: Math.min(180, root.height / 5)
-      font.bold: true
+      fontSize: Math.min(180, root.height / 5)
+      bold: true
     }
 
     StyledText {

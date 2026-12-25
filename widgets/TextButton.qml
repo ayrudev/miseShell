@@ -16,7 +16,13 @@ Rectangle {
   width: content.width + 16
   height: 28
   radius: 5
+  scale: press.value
   color: selected ? Colors.primary : Qt.alpha(Colors.surfaceText, mouseArea.containsMouse ? 0.2 : 0.1)
+
+  PressScale {
+    id: press
+    area: mouseArea
+  }
 
   Row {
     id: content
@@ -50,6 +56,7 @@ Rectangle {
   MouseArea {
     id: mouseArea
     anchors.fill: parent
+    anchors.margins: pressed ? -4 : 0
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()

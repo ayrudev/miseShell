@@ -1,8 +1,13 @@
 # miseShell
 
-A desktop shell for [Hyprland](https://hypr.land), built with [Quickshell](https://quickshell.org).
-There's a frame around the screen with a bar at the bottom, everything else slides out of it, and
-all the colors come from the wallpaper.
+*Mise en place: everything in its place.*
+
+miseShell is a desktop shell for [Hyprland](https://hypr.land), built with
+[Quickshell](https://quickshell.org). It puts a frame around your screen, and everything has its
+place in it. The launcher, your music, notifications, even the lock screen: they slide out when you
+need them, and tuck away when you don't.
+
+Pick a wallpaper, and all of it changes color to match.
 
 ![Changing the wallpaper, and the colors with it](screenshots/wallpapers.webp)
 

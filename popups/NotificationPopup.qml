@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Wayland
 import QtQuick
 import qs.services
 import qs.widgets
@@ -9,11 +10,17 @@ PanelWindow {
   required property int cornerRadius
   readonly property int maxShown: 4 // more than this wait for their turn
 
+  // only while there's something to show, a window on top slows games down
+  readonly property bool overFullscreen: (ToplevelManager.activeToplevel?.fullscreen ?? false) && (list.groups.length > 0 || panel.height > 0)
+
   anchors {
     top: true
     right: true
   }
-  exclusiveZone: 0 // reserve no space, but stay inside the frame
+  // reserve no space, but stay inside the frame. fullscreen windows cover the frame, so
+  // there it comes out of the edge of the screen
+  exclusiveZone: overFullscreen ? -1 : 0
+  WlrLayershell.layer: overFullscreen ? WlrLayer.Overlay : WlrLayer.Top
   implicitWidth: 340 + cornerRadius
   implicitHeight: 700 // always this tall, because resizing a window stutters
   color: "transparent"
@@ -44,7 +51,9 @@ PanelWindow {
       right: parent.right
       top: panel.bottom
     }
-    radius: root.cornerRadius
+    visible: panel.height > 0
+    // there's no frame corner behind it over fullscreen, so it can't just disappear
+    radius: root.overFullscreen ? Math.min(root.cornerRadius, panel.height) : root.cornerRadius
     rotation: -90
   }
 

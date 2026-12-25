@@ -45,7 +45,7 @@ Pick a wallpaper, and all of it changes color to match.
 
 | Quick settings | Calendar | Notifications |
 | --- | --- | --- |
-| ![Quick settings](screenshots/quick.jpg) | ![Calendar](screenshots/calendar.jpg) | ![Notifications](screenshots/notification.jpg) |
+| ![Quick settings](screenshots/quick.jpg) | ![Calendar](screenshots/calendar.jpg) | ![Notifications](screenshots/notification.webp) |
 
 | LocalSend | Emojis | Power menu |
 | --- | --- | --- |

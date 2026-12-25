@@ -9,7 +9,6 @@ import qs.widgets
 BarPanel {
   id: root
 
-  property string mode: "dark" // the folder it shows
   property bool loaded: false // don't load any pictures before the first time
 
   panelWidth: 1000
@@ -39,7 +38,6 @@ BarPanel {
     target: Wallpaper
 
     function onRefreshed() {
-      root.mode = Wallpaper.current.split("/")[0];
       root.goToCurrent();
     }
   }
@@ -61,15 +59,15 @@ BarPanel {
       IconButton {
         width: 40
         icon: "moon"
-        selected: root.mode === "dark"
-        onClicked: root.mode = "dark"
+        selected: Wallpaper.dark
+        onClicked: Wallpaper.setDark(true)
       }
 
       IconButton {
         width: 40
         icon: "sun"
-        selected: root.mode === "light"
-        onClicked: root.mode = "light"
+        selected: !Wallpaper.dark
+        onClicked: Wallpaper.setDark(false)
       }
     }
   }
@@ -91,14 +89,14 @@ BarPanel {
     highlightMoveDuration: 250
     Keys.onLeftPressed: decrementCurrentIndex()
     Keys.onRightPressed: incrementCurrentIndex()
-    Keys.onReturnPressed: Wallpaper.set(`${root.mode}/${files.get(currentIndex, "fileName")}`)
-    Keys.onEnterPressed: Wallpaper.set(`${root.mode}/${files.get(currentIndex, "fileName")}`)
-    Keys.onTabPressed: root.mode = root.mode === "dark" ? "light" : "dark"
+    Keys.onReturnPressed: Wallpaper.set(files.get(currentIndex, "fileName"))
+    Keys.onEnterPressed: Wallpaper.set(files.get(currentIndex, "fileName"))
+    Keys.onTabPressed: Wallpaper.setDark(!Wallpaper.dark)
 
     model: FolderListModel {
       id: files
 
-      folder: `file://${Wallpaper.folder}/${root.mode}`
+      folder: `file://${Wallpaper.folder}`
       nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
       showDirs: false
       onStatusChanged: {
@@ -245,7 +243,7 @@ BarPanel {
       required property int index
       required property string fileName
       required property url fileUrl
-      readonly property bool selected: Wallpaper.current === `${root.mode}/${fileName}`
+      readonly property bool selected: Wallpaper.current === fileName
 
       width: carousel.pictureWidth
       height: carousel.pictureHeight
@@ -259,8 +257,8 @@ BarPanel {
 
         Image {
           // the # does nothing, but with the same url it would show the old one from memory
-          readonly property int version: Wallpaper.versions[`${root.mode}/${cell.fileName}`] ?? 0
-          readonly property url small: `file://${Wallpaper.thumbnails}/${root.mode}/${encodeURIComponent(cell.fileName)}.jpg#${version}`
+          readonly property int version: Wallpaper.versions[cell.fileName] ?? 0
+          readonly property url small: `file://${Wallpaper.thumbnails}/${encodeURIComponent(cell.fileName)}.jpg#${version}`
           property int missing: -1 // the version that wasn't there
 
           anchors.fill: parent
@@ -297,7 +295,7 @@ BarPanel {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
           carousel.currentIndex = cell.index;
-          Wallpaper.set(`${root.mode}/${cell.fileName}`);
+          Wallpaper.set(cell.fileName);
         }
       }
     }
@@ -338,7 +336,7 @@ BarPanel {
     StyledText {
       anchors.centerIn: parent
       visible: carousel.count === 0
-      text: `No pictures in ${Wallpaper.folder}/${root.mode}`
+      text: `No pictures in ${Wallpaper.folder}`
       color: Qt.alpha(Colors.surfaceText, 0.6)
     }
   }

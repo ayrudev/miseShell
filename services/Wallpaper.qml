@@ -9,7 +9,7 @@ Singleton {
 
   readonly property string folder: `${Quickshell.env("HOME")}/Pictures/wallpapers`
 
-  property string current: "" // like "dark/01.png"
+  property string current: "" // like "01.png"
   property bool failed: false
   readonly property bool dark: matugen.running ? next.dark : Colors.dark
 
@@ -29,7 +29,7 @@ Singleton {
 
   function set(name) {
     current = name;
-    apply(name.startsWith("dark/"));
+    apply(root.dark);
   }
 
   // same wallpaper, only the colors change
@@ -72,14 +72,14 @@ Singleton {
 
     command: ["nice", "sh", "-c", `
       cd "$1" || exit
-      mkdir -p "$2/dark" "$2/light"
-      for file in dark/* light/*; do
+      mkdir -p "$2"
+      for file in *; do
         small="$2/$file.jpg"
         [ -f "$file" ] || continue
         # they get the date of the big one. a renamed file keeps its date, so older counts too
         [ -f "$small" ] && ! [ "$small" -nt "$file" ] && ! [ "$small" -ot "$file" ] && continue
         # 2x the size in the switcher. moved at the end, so nobody loads half of one
-        ffmpeg -nostdin -v error -y -i "file:$file" -frames:v 1 -vf scale=640:360:force_original_aspect_ratio=increase -q:v 2 "$2/new.jpg" && touch -r "$file" "$2/new.jpg" && mv "$2/new.jpg" "$small" && echo "$file"
+        ffmpeg -nostdin -v error -y -i "file:$file" -frames:v 1 -vf scale=640:360:force_original_aspect_ratio=increase -q:v 2 "$2/.new.jpg" && touch -r "./$file" "$2/.new.jpg" && mv "$2/.new.jpg" "$small" && echo "$file"
       done`, "sh", root.folder, root.thumbnails]
     running: true
     stdout: SplitParser {
@@ -93,8 +93,8 @@ Singleton {
     command: ["awww", "query"]
     stdout: StdioCollector {
       onStreamFinished: {
-        // just folder/name, the path can be a symlink
-        const match = text.match(/image: .*\/((dark|light)\/[^\/\n]+)/);
+        // just the name, the path can be a symlink
+        const match = text.match(/image: .*\/wallpapers\/([^\/\n]+)$/m);
 
         if (match && !matugen.running) {
           root.current = match[1];

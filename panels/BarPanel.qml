@@ -170,7 +170,8 @@ PanelWindow {
         // and no bounce, it looks like it jumps back
         easing.type: root.growsFrom ? Easing.BezierSpline : opening ? Easing.OutBack : Easing.OutCubic
         easing.overshoot: root.overshoot(column.implicitHeight + 32)
-        easing.bezierCurve: [0.4, 0, 0.2, 1, 1, 1]
+        // only for the player, setting a curve also resets the overshoot
+        easing.bezierCurve: root.growsFrom ? [0.4, 0, 0.2, 1, 1, 1] : []
       }
     }
   }
@@ -276,9 +277,10 @@ PanelWindow {
       x: panel.x
       y: panel.y - (root.atTop ? root.cornerRadius : 0)
       width: panel.width + (root.atRight ? root.cornerRadius : 0)
-      height: panel.height + root.cornerRadius
-      radius: root.cornerRadius
-      opacity: Math.min(1, root.progress * panel.height / size) // none while it's hidden
+      height: panel.height + panel.gap + root.cornerRadius
+      radius: panel.corner
+      // none while it's hidden, or while the old panel still has the same one
+      opacity: root.previous ? 0 : Math.min(1, panel.shown / size)
     }
 
     FrameCorner {
@@ -289,19 +291,18 @@ PanelWindow {
       rotation: root.atTop ? -90 : 0 // -90: fill the top right corner instead
     }
 
-    // these stay in place and only sink in at the end
     FrameCorner {
       x: panel.x - width
-      y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, parent.height - height)
-      radius: root.cornerRadius
+      y: root.atTop ? 0 : parent.height - height
+      radius: panel.corner
       rotation: root.atTop ? -90 : 0
     }
 
     FrameCorner {
       visible: !root.atRight
       x: panel.x + panel.width
-      y: root.atTop ? Math.min(0, panel.y + panel.height - height) : Math.max(panel.y, parent.height - height)
-      radius: root.cornerRadius
+      y: root.atTop ? 0 : parent.height - height
+      radius: panel.corner
       mirrored: !root.atTop
       rotation: root.atTop ? 180 : 0 // 180: fill the top left corner instead
     }
@@ -320,6 +321,12 @@ PanelWindow {
     readonly property real fullHeight: edge - root.cornerRadius - root.bounceRoom
     readonly property real fullX: root.atRight ? root.width - width : (root.width - width) / 2
 
+    // how much of it is past the frame. at the start there's no room for the round corners
+    // on both ends, so they start small, or the shadow has a dent
+    readonly property real shown: Math.max(0, root.atTop ? y + height : edge - y)
+    readonly property real corner: Math.min(root.cornerRadius, shown / 2)
+    readonly property real gap: Math.max(0, root.atTop ? y : edge - y - height) // while it bounces
+
     readonly property Item button: root.growsFrom
     readonly property real buttonX: button ? (root.width - root.panelWidth) / 2 + button.x - root.fromLeft : 0
     readonly property real buttonBottom: button ? edge + (root.barHeight + button.height) / 2 : 0
@@ -337,10 +344,10 @@ PanelWindow {
     }
     width: button ? root.mix(button.width, root.panelWidth, root.progress) : taken ? root.mix(root.oldShape.width, root.panelWidth, root.morph) : root.panelWidth
     height: button ? root.mix(button.height, fullHeight, root.progress) : taken ? root.mix(root.oldShape.height, column.implicitHeight + 32, root.morph) : fullHeight
-    topLeftRadius: root.atTop ? 0 : root.cornerRadius
-    topRightRadius: root.atTop || root.atRight ? 0 : root.cornerRadius
-    bottomLeftRadius: root.atTop ? root.cornerRadius : 0
-    bottomRightRadius: root.atTop && !root.atRight ? root.cornerRadius : 0
+    topLeftRadius: root.atTop ? 0 : corner
+    topRightRadius: root.atTop || root.atRight ? 0 : corner
+    bottomLeftRadius: root.atTop ? corner : 0
+    bottomRightRadius: root.atTop && !root.atRight ? corner : 0
     color: Colors.surface
 
     SharpEdges {
@@ -349,11 +356,11 @@ PanelWindow {
       atRight: root.atRight
     }
 
-    // fills the gap to the frame while it bounces
+    // fills the gap to the frame
     Rectangle {
       y: root.atTop ? -height : parent.height
       width: parent.width
-      height: Math.max(0, root.atTop ? panel.y : panel.edge - panel.y - panel.height)
+      height: panel.gap
       color: Colors.surface
     }
 

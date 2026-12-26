@@ -157,6 +157,8 @@ With the mouse:
 - The [LocalSend](https://localsend.org) logo (Apache 2.0), traced by [Simple Icons](https://simpleicons.org).
   I split it in two to animate it.
 - Emoji names from [Unicode](https://cldr.unicode.org)
+- The notification sound is from KDE's [Ocean](https://invent.kde.org/plasma/ocean-sound-theme) sounds,
+  by Guilherme Marçal Silva (CC BY-SA 4.0)
 - Weather from [Open-Meteo](https://open-meteo.com) (CC BY 4.0)
 - Exchange rates from the [European Central Bank](https://www.ecb.europa.eu)
 

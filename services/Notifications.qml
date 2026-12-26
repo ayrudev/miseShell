@@ -75,6 +75,25 @@ Singleton {
     }
   }
 
+  function playSound(notification) {
+    const hints = notification.hints;
+    const critical = notification.urgency === NotificationUrgency.Critical;
+    // the app wants silence, or plays its own
+    const appSound = hints["suppress-sound"] || hints["sound-file"] || hints["sound-name"];
+
+    if (!soundPause.running && !appSound && (!doNotDisturb || critical)) {
+      Quickshell.execDetached(["pw-play", "--volume=0.4", Quickshell.shellPath("sounds/notification.oga")]);
+    }
+
+    soundPause.restart();
+  }
+
+  // many at once only play it for the first one
+  Timer {
+    id: soundPause
+    interval: 1000
+  }
+
   // keep it in the panel, unless it's transient
   function hidePopup(notification) {
     if (notification.transient) {
@@ -134,6 +153,7 @@ Singleton {
       // the old ones come again after a reload
       if (!notification.lastGeneration) {
         root.show(notification);
+        root.playSound(notification);
       }
 
       if (root.all.length >= root.maxKept) {

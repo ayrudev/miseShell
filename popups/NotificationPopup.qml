@@ -11,7 +11,7 @@ PanelWindow {
   readonly property int maxShown: 4 // more than this wait for their turn
 
   // only while there's something to show, a window on top slows games down
-  readonly property bool overFullscreen: (ToplevelManager.activeToplevel?.fullscreen ?? false) && (list.groups.length > 0 || panel.height > 0)
+  readonly property bool overFullscreen: WindowFocus.fullscreen && (list.groups.length > 0 || panel.height > 0)
 
   anchors {
     top: true

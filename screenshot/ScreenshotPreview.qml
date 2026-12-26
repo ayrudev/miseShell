@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import qs.services
@@ -16,6 +17,8 @@ PanelWindow {
   property bool saved: false
   property string message: ""
 
+  readonly property bool overFullscreen: WindowFocus.fullscreen
+
   property real progress: open && backingWindowVisible && picture.status !== Image.Loading ? 1 : 0
   Behavior on progress {
     NumberAnimation {
@@ -28,7 +31,10 @@ PanelWindow {
     bottom: true
     left: true
   }
-  exclusiveZone: 0 // reserve no space, but stay inside the frame
+  // reserve no space, but stay inside the frame. fullscreen windows cover the frame, so
+  // there it comes out of the edge of the screen
+  exclusiveZone: overFullscreen ? -1 : 0
+  WlrLayershell.layer: overFullscreen ? WlrLayer.Overlay : WlrLayer.Top
   implicitWidth: panel.width + cornerRadius
   implicitHeight: panel.height + cornerRadius
   color: "transparent"
@@ -91,7 +97,8 @@ PanelWindow {
 
   FrameCorner {
     y: panel.y - height
-    radius: root.cornerRadius
+    // there's no frame corner behind it over fullscreen, so it can't just disappear
+    radius: root.overFullscreen ? Math.min(root.cornerRadius, root.height - panel.y) : root.cornerRadius
     mirrored: true
   }
 

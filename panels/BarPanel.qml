@@ -185,7 +185,9 @@ PanelWindow {
   }
   margins.left: Math.max(0, fromLeft - cornerRadius)
   margins.bottom: -barHeight
-  exclusiveZone: 0 // reserve no space, but stay inside the frame
+  // reserve no space, but stay inside the frame. the modal ones also show over fullscreen
+  // windows, those cover the frame
+  exclusiveZone: modal && WindowFocus.fullscreen ? -1 : 0
   // Exclusive closes the panel right away, and so does changing this while it's open
   WlrLayershell.keyboardFocus: open && !modal ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 

@@ -2,6 +2,7 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import QtQuick
 
 // goes to an app's window after you click its notification or tray icon. hyprland doesn't
@@ -10,6 +11,10 @@ Singleton {
   id: root
 
   property var names: []
+
+  // the frame is hidden then. the last window stays active on an empty workspace, and
+  // hasFullscreen is also true for maximized ones, so it takes both
+  readonly property bool fullscreen: (ToplevelManager.activeToplevel?.fullscreen ?? false) && (Hyprland.focusedWorkspace?.hasFullscreen ?? false)
 
   signal going // panels have to close, they hold the focus
 

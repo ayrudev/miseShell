@@ -38,6 +38,18 @@ PanelWindow {
   // takes for the same 10px
   readonly property int bounceRoom: 12
 
+  // these have to go on top of fullscreen windows, or they open behind them and still take
+  // the keyboard
+  readonly property bool overFullscreen: WindowFocus.fullscreen
+  onOverFullscreenChanged: dropWindow()
+
+  // not while another panel is open, hyprland would give the keyboard back to the app
+  function dropWindow() {
+    if (overFullscreen && !open && progress === 0 && !Places.panel) {
+      visible = false;
+    }
+  }
+
   function overshoot(distance) {
     return Math.min(1.7, 16 / Math.sqrt(Math.max(1, distance)));
   }
@@ -148,10 +160,11 @@ PanelWindow {
       oldShape = Qt.size(0, 0);
       morph = 1;
       fade = 1;
+      dropWindow();
     }
   }
 
-  property real progress: (open && !waiting) || leaving ? 1 : 0
+  property real progress: (open && !waiting && backingWindowVisible) || leaving ? 1 : 0
   Behavior on progress {
     id: slide
 
@@ -184,10 +197,11 @@ PanelWindow {
     right: atRight
   }
   margins.left: Math.max(0, fromLeft - cornerRadius)
-  margins.bottom: -barHeight
-  // reserve no space, but stay inside the frame. the modal ones also show over fullscreen
-  // windows, those cover the frame
-  exclusiveZone: modal && WindowFocus.fullscreen ? -1 : 0
+  margins.bottom: overFullscreen ? 0 : -barHeight
+  // reserve no space, but stay inside the frame. fullscreen windows cover the frame, so
+  // there it comes out of the edge of the screen
+  exclusiveZone: overFullscreen ? -1 : 0
+  WlrLayershell.layer: overFullscreen ? WlrLayer.Overlay : WlrLayer.Top
   // Exclusive closes the panel right away, and so does changing this while it's open
   WlrLayershell.keyboardFocus: open && !modal ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -196,6 +210,18 @@ PanelWindow {
     if (open && !modal && Places.asking) {
       open = false;
       return;
+    }
+
+    if (open) {
+      visible = true;
+    }
+
+    if (!modal) {
+      if (open) {
+        Places.panel = root;
+      } else if (Places.panel === root) {
+        Places.panel = null;
+      }
     }
 
     if (asks) {
@@ -250,6 +276,10 @@ PanelWindow {
         root.open = false;
       }
     }
+
+    function onPanelChanged() {
+      root.dropWindow();
+    }
   }
 
   Instantiator {
@@ -263,7 +293,10 @@ PanelWindow {
   implicitHeight: Math.max(column.implicitHeight + 32, oldShape.height) + cornerRadius + bounceRoom + barHeight
   color: "transparent"
 
-  // keep the window around, creating it every time made the animation stutter
+  // keep the window around, creating it every time made the animation stutter. but not over
+  // fullscreen, hyprland doesn't move hidden windows to the top, and one on top slows games
+  // down. it comes back the next time it opens, all of them at once would freeze
+  visible: true
   mask: Region {
     item: panel.visible ? panel : null
   }
@@ -313,7 +346,8 @@ PanelWindow {
       visible: root.atRight
       anchors.right: parent.right
       y: root.atTop ? panel.y + panel.height : panel.y - height
-      radius: root.cornerRadius
+      // there's no frame corner behind it over fullscreen, so it can't just disappear
+      radius: root.overFullscreen ? Math.min(root.cornerRadius, panel.shown) : root.cornerRadius
       rotation: root.atTop ? -90 : 0 // -90: fill the top right corner instead
     }
 

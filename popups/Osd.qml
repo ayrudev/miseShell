@@ -24,7 +24,7 @@ PanelWindow {
   }
 
   anchors.bottom: true
-  exclusiveZone: 0 // reserve no space, but stay above the bar
+  exclusiveZone: WindowFocus.fullscreen ? -1 : 0 // stays above the bar when there is one
   implicitWidth: 240 + 2 * shadow.size
   implicitHeight: 60 + shadow.size // the popup, a gap of 20 below it, and its shadow
   color: "transparent"

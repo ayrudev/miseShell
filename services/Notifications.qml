@@ -83,15 +83,14 @@ Singleton {
 
     if (!soundPause.running && !appSound && (!doNotDisturb || critical)) {
       Quickshell.execDetached(["pw-play", "--volume=0.4", Quickshell.shellPath("sounds/notification.oga")]);
+      soundPause.start();
     }
-
-    soundPause.restart();
   }
 
-  // many at once only play it for the first one
+  // many at the same moment only play it once, or it gets loud
   Timer {
     id: soundPause
-    interval: 1000
+    interval: 300
   }
 
   // keep it in the panel, unless it's transient

@@ -134,6 +134,12 @@ Column {
   PageHeader {
     title: root.askPassword ? root.target?.name ?? "" : "Wi-Fi"
     error: root.error
+    hasSwitch: !root.askPassword
+    checked: Networking.wifiEnabled
+    onToggled: {
+      root.error = "";
+      Networking.wifiEnabled = !Networking.wifiEnabled;
+    }
     onBack: {
       if (root.askPassword) {
         root.stopAsking();

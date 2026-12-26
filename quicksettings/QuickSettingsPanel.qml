@@ -304,6 +304,7 @@ BarPanel {
     width: parent.width
     active: root.open && visible
     onBack: root.page = ""
+    onToggled: root.toggleBluetooth()
   }
 
   LocalSendPage {

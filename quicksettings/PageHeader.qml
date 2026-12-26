@@ -7,8 +7,11 @@ Item {
 
   required property string title
   property string error: ""
+  property bool hasSwitch: false
+  property bool checked: false
 
   signal back
+  signal toggled
 
   width: parent.width
   height: 28
@@ -40,9 +43,23 @@ Item {
 
     anchors {
       right: parent.right
+      rightMargin: root.hasSwitch ? onOff.width + 14 : 0
       verticalCenter: parent.verticalCenter
     }
     text: root.error
     color: Colors.error
+  }
+
+  Switch {
+    id: onOff
+
+    anchors {
+      right: parent.right
+      rightMargin: 4
+      verticalCenter: parent.verticalCenter
+    }
+    visible: root.hasSwitch
+    checked: root.checked
+    onClicked: root.toggled()
   }
 }

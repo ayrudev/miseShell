@@ -33,8 +33,12 @@ Item {
 
   // not visible, the page would shrink
   readonly property real contentOpacity: BluetoothAgent.request ? 0 : 1
+  // only faded when it's off, or the page would shrink and move the switch away from the mouse
+  readonly property bool isOn: adapter?.enabled ?? false
+  readonly property real buttonOpacity: contentOpacity * (isOn ? 1 : 0.4)
 
   signal back
+  signal toggled
 
   implicitHeight: column.height
 
@@ -146,6 +150,15 @@ Item {
     PageHeader {
       title: "Bluetooth"
       error: root.error
+      hasSwitch: true
+      checked: root.isOn
+      onToggled: {
+        root.error = "";
+        root.scan = false;
+        root.renaming = null;
+        menu.close();
+        root.toggled();
+      }
       onBack: root.back()
     }
 
@@ -300,9 +313,8 @@ Item {
     }
 
     Item {
-      visible: root.adapter?.enabled ?? false
-      opacity: root.contentOpacity
-      enabled: opacity > 0
+      opacity: root.buttonOpacity
+      enabled: root.isOn && opacity > 0
       width: parent.width
       height: 28
 
@@ -341,9 +353,8 @@ Item {
     Row {
       id: switches
 
-      visible: root.adapter?.enabled ?? false
-      opacity: root.contentOpacity
-      enabled: opacity > 0
+      opacity: root.buttonOpacity
+      enabled: root.isOn && opacity > 0
       width: parent.width
       spacing: 4
 

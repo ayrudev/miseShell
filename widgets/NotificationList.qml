@@ -91,12 +91,12 @@ Item {
 
       onPositionChanged: {
         if (placed) {
-          move.restart();
+          move.go();
         }
       }
 
       Component.onCompleted: {
-        move.start();
+        move.go();
         Qt.callLater(() => placed = true);
       }
 
@@ -120,9 +120,16 @@ Item {
       // in or out
       NumberAnimation {
         id: move
+
+        // not a binding, that one can be late. browsers replace a notification by closing it
+        // and sending a new one right after, and then the new one went away too
+        function go() {
+          to = entry.position >= 0 ? 0 : 1;
+          restart();
+        }
+
         target: entry
         property: "away"
-        to: entry.position >= 0 ? 0 : 1
         duration: 250
         easing.type: Easing.OutCubic
         onFinished: {

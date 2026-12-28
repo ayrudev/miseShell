@@ -222,7 +222,7 @@ Item {
             IconImage {
               // "image://icon/name?path=..."
               readonly property string name: app.modelData.icon.match(/^image:\/\/icon\/([^?]+)/)?.[1] ?? ""
-              readonly property string lightIcon: Colors.dark || name === "" ? "" : `file:///usr/share/icons/Papirus-Light/22x22/panel/${name}.svg`
+              readonly property string lightIcon: Colors.dark || name === "" ? "" : `file:///run/current-system/sw/share/icons/Papirus-Light/22x22/panel/${name}.svg`
               property string missing: "" // the one that turned out not to exist
 
               anchors.centerIn: parent

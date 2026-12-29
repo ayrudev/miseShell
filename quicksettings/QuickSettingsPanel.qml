@@ -241,9 +241,15 @@ BarPanel {
       spacing: 4
 
       ToggleButton {
+        id: vpnButton
+
         visible: sharing.hasVpn
         width: sharing.buttonWidth
-        icon: "shield-check"
+        customIcon: VpnIcon {
+          color: vpnButton.contentColor
+          active: Vpn.connected
+          busy: Vpn.target !== "" || Vpn.current?.state === "activating"
+        }
         text: "VPN"
         detail: Vpn.error || (Vpn.target ? "Connecting..." : Vpn.silent ? "No answer" : Vpn.current?.name ?? "")
         hasPage: true
@@ -280,17 +286,27 @@ BarPanel {
       spacing: 4
 
       ToggleButton {
+        id: darkButton
+
         visible: modes.hasDarkMode
         width: modes.buttonWidth
-        icon: "circle-half"
+        customIcon: DarkModeIcon {
+          color: darkButton.contentColor
+          dark: Wallpaper.dark
+        }
         text: "Dark mode"
         checked: Wallpaper.dark
         onClicked: Wallpaper.setDark(!Wallpaper.dark)
       }
 
       ToggleButton {
+        id: quietButton
+
         width: modes.buttonWidth
-        icon: "minus-circle"
+        customIcon: DoNotDisturbIcon {
+          color: quietButton.contentColor
+          active: Notifications.doNotDisturb
+        }
         text: "Do not disturb"
         checked: Notifications.doNotDisturb
         onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb

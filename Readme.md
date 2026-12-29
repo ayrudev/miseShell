@@ -20,7 +20,7 @@ Pick a wallpaper, and all of it changes color to match.
 - Notifications grouped by app and person, and do not disturb
 - Workspace overview where you can drag windows around
 - Calendar with the weather, a media player and volume per app
-- Quick settings for Wi-Fi, Bluetooth, VPN, brightness, night light and dark mode
+- Quick settings for Wi-Fi, Bluetooth, VPN, brightness and night light
 - Battery details, power profiles and keeping the laptop awake
 
 **Tools**

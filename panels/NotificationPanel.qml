@@ -34,6 +34,7 @@ BarPanel {
   }
 
   Item {
+    z: 1 // the tooltip goes over the list
     width: parent.width
     height: 32
 
@@ -43,6 +44,26 @@ BarPanel {
     }
 
     IconButton {
+      id: quietButton
+
+      anchors {
+        right: clearButton.left
+        rightMargin: 6
+      }
+      width: 40
+      customIcon: DoNotDisturbIcon {
+        color: quietButton.selected ? Colors.surface : Colors.surfaceText
+        active: Notifications.doNotDisturb
+      }
+      selected: Notifications.doNotDisturb
+      tooltip: "Do not disturb"
+      tooltipBelow: true
+      onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
+    }
+
+    IconButton {
+      id: clearButton
+
       anchors.right: parent.right
       width: 40
       icon: "trash"

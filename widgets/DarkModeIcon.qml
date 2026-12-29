@@ -1,5 +1,4 @@
 import QtQuick
-import qs.widgets
 
 // the dark half goes to the other side, like day and night
 Icon {

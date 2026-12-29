@@ -9,6 +9,7 @@ Rectangle {
   property bool selected: false
   property color selectedColor: Colors.primary
   property string tooltip: ""
+  property alias tooltipBelow: tip.below // for the panels at the top
 
   signal clicked
 
@@ -36,6 +37,7 @@ Rectangle {
   }
 
   Tooltip {
+    id: tip
     text: root.tooltip
     hovered: root.tooltip !== "" && mouseArea.containsMouse
   }

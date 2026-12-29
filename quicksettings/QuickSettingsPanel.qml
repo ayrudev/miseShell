@@ -35,7 +35,6 @@ BarPanel {
     if (open) {
       page = "";
       NightLight.refresh();
-      Wallpaper.refresh();
     }
   }
 
@@ -273,43 +272,6 @@ BarPanel {
         checked: LocalSend.enabled
         onClicked: LocalSend.enabled = !LocalSend.enabled
         onArrowClicked: root.page = "localsend"
-      }
-    }
-
-    Row {
-      id: modes
-
-      readonly property bool hasDarkMode: Wallpaper.current !== ""
-      readonly property real buttonWidth: hasDarkMode ? (width - spacing) / 2 : width
-
-      width: parent.width
-      spacing: 4
-
-      ToggleButton {
-        id: darkButton
-
-        visible: modes.hasDarkMode
-        width: modes.buttonWidth
-        customIcon: DarkModeIcon {
-          color: darkButton.contentColor
-          dark: Wallpaper.dark
-        }
-        text: "Dark mode"
-        checked: Wallpaper.dark
-        onClicked: Wallpaper.setDark(!Wallpaper.dark)
-      }
-
-      ToggleButton {
-        id: quietButton
-
-        width: modes.buttonWidth
-        customIcon: DoNotDisturbIcon {
-          color: quietButton.contentColor
-          active: Notifications.doNotDisturb
-        }
-        text: "Do not disturb"
-        checked: Notifications.doNotDisturb
-        onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
       }
     }
 

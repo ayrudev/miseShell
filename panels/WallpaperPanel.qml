@@ -43,6 +43,7 @@ BarPanel {
   }
 
   Item {
+    z: 1 // the tooltip goes over the pictures
     width: parent.width
     height: 32
 
@@ -52,23 +53,19 @@ BarPanel {
       color: Wallpaper.failed ? Colors.error : Colors.surfaceText
     }
 
-    Row {
+    IconButton {
+      id: darkButton
+
       anchors.right: parent.right
-      spacing: 6
-
-      IconButton {
-        width: 40
-        icon: "moon"
-        selected: Wallpaper.dark
-        onClicked: Wallpaper.setDark(true)
+      width: 40
+      customIcon: DarkModeIcon {
+        color: darkButton.selected ? Colors.surface : Colors.surfaceText
+        dark: Wallpaper.dark
       }
-
-      IconButton {
-        width: 40
-        icon: "sun"
-        selected: !Wallpaper.dark
-        onClicked: Wallpaper.setDark(false)
-      }
+      selected: Wallpaper.dark
+      tooltip: "Dark mode"
+      tooltipBelow: true
+      onClicked: Wallpaper.setDark(!Wallpaper.dark)
     }
   }
 

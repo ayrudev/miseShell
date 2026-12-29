@@ -178,6 +178,14 @@ Scope {
     respectInhibitors: false // a playing video shouldn't keep it on
   }
 
+  // nixos keeps pam_fprintd.so somewhere else, so there the system has its own file
+  FileView {
+    id: systemFile
+    path: "/etc/pam.d/miseshell-fingerprint"
+    blockLoading: true
+    printErrors: false
+  }
+
   // pam only does one thing at a time, so the finger gets its own
   PamContext {
     id: fingerprint
@@ -186,8 +194,8 @@ Scope {
     property bool ready: false // false: no reader, or no saved finger
     property int failures: 0
 
-    configDirectory: Quickshell.shellPath("lock/pam")
-    config: "fingerprint"
+    configDirectory: systemFile.loaded ? "/etc/pam.d" : Quickshell.shellPath("lock/pam")
+    config: systemFile.loaded ? "miseshell-fingerprint" : "fingerprint"
     onWantedChanged: {
       failures = 0;
 

@@ -95,7 +95,7 @@ Fira Code font and Papirus icons. The rest depends on what you want to use:
 | Screenshots | `grim`, `wl-clipboard` |
 | Screen recording | `gpu-screen-recorder` |
 | LocalSend | Python with PyGObject, `openssl`, `wl-clipboard`, a file picker from `xdg-desktop-portal`, and port 53317 (TCP and UDP) open in the firewall |
-| Fingerprint | `fprintd` |
+| Fingerprint | `fprintd`, and on NixOS also a `miseshell-fingerprint` PAM service, see below |
 | Camera icon | Python |
 | PIN window, YubiKey reminder | GnuPG, Python, and `pinentry-gnome3` for when the shell isn't running |
 | Admin passwords | `polkit`, and no other agent running, like `hyprpolkitagent` |
@@ -123,6 +123,24 @@ Fira Code font and Papirus icons. The rest depends on what you want to use:
    ```
    pinentry-program /home/<you>/.config/quickshell/pinentry/miseshell-pinentry
    ```
+
+### NixOS
+
+`pam_fprintd.so` isn't in the usual folder there, so the lock screen needs its own PAM service for
+the fingerprint:
+
+```nix
+{ config, pkgs, ... }:
+{
+  services.fprintd.enable = true;
+  services.fprintd.enablePam = false; # or a finger also works for sudo and everything else
+
+  security.pam.services.miseshell-fingerprint.text = ''
+    auth    required ${config.services.fprintd.package}/lib/security/pam_fprintd.so max-tries=-1 timeout=-1
+    account required ${pkgs.linux-pam}/lib/security/pam_permit.so
+  '';
+}
+```
 
 ## Shortcuts
 

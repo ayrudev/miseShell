@@ -75,7 +75,8 @@ Recording a part of the screen, the time shows in the bar:
 ## Installing
 
 You need Hyprland, Quickshell, [matugen](https://github.com/InioX/matugen), `awww`, PipeWire, the
-Fira Code font and Papirus icons. The rest depends on what you want to use:
+Fira Code font and Papirus icons. It works on any distro with systemd, I've used it on Arch and
+NixOS. The package names below are from Arch. The rest depends on what you want to use:
 
 <details>
 <summary>What each part needs</summary>

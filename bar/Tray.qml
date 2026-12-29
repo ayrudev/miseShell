@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import QtQuick
@@ -20,6 +21,21 @@ Item {
 
   // menu, submenu, ... empty = show the apps
   property var menus: []
+
+  property string lightIcons: "" // papirus-light's folder, not every distro has it in /usr/share
+
+  Process {
+    running: true
+    command: ["sh", "-c", `
+      IFS=:
+      for folder in "\${XDG_DATA_HOME:-$HOME/.local/share}" \${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        panel="$folder/icons/Papirus-Light/22x22/panel"
+        [ -d "$panel" ] && echo "$panel" && exit
+      done`]
+    stdout: StdioCollector {
+      onStreamFinished: root.lightIcons = text.trim()
+    }
+  }
 
   function click(item) {
     if (item.onlyMenu) {
@@ -222,7 +238,7 @@ Item {
             IconImage {
               // "image://icon/name?path=..."
               readonly property string name: app.modelData.icon.match(/^image:\/\/icon\/([^?]+)/)?.[1] ?? ""
-              readonly property string lightIcon: Colors.dark || name === "" ? "" : `file:///run/current-system/sw/share/icons/Papirus-Light/22x22/panel/${name}.svg`
+              readonly property string lightIcon: Colors.dark || name === "" || root.lightIcons === "" ? "" : `file://${root.lightIcons}/${name}.svg`
               property string missing: "" // the one that turned out not to exist
 
               anchors.centerIn: parent

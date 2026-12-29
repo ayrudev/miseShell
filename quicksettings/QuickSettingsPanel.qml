@@ -231,55 +231,6 @@ BarPanel {
       }
     }
 
-    SliderRow {
-      visible: Brightness.available
-      icon: "sun"
-      value: Brightness.value
-      label: `${Math.round(value * 100)}%`
-      onMoved: newValue => Brightness.set(newValue)
-    }
-
-    // right = warmer = lower temperature
-    SliderRow {
-      readonly property int range: NightLight.coldest - NightLight.warmest
-
-      visible: NightLight.available
-      icon: "moon"
-      iconColor: NightLight.active ? Colors.primary : Colors.surfaceText
-      clickable: true
-      value: NightLight.level
-      label: NightLight.label
-      onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
-      onIconClicked: NightLight.toggle()
-    }
-
-    Row {
-      id: modes
-
-      readonly property bool hasDarkMode: Wallpaper.current !== ""
-      readonly property real buttonWidth: hasDarkMode ? (width - spacing) / 2 : width
-
-      width: parent.width
-      spacing: 4
-
-      ToggleButton {
-        visible: modes.hasDarkMode
-        width: modes.buttonWidth
-        icon: "circle-half"
-        text: "Dark mode"
-        checked: Wallpaper.dark
-        onClicked: Wallpaper.setDark(!Wallpaper.dark)
-      }
-
-      ToggleButton {
-        width: modes.buttonWidth
-        icon: "minus-circle"
-        text: "Do not disturb"
-        checked: Notifications.doNotDisturb
-        onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
-      }
-    }
-
     Row {
       id: sharing
 
@@ -317,6 +268,55 @@ BarPanel {
         onClicked: LocalSend.enabled = !LocalSend.enabled
         onArrowClicked: root.page = "localsend"
       }
+    }
+
+    Row {
+      id: modes
+
+      readonly property bool hasDarkMode: Wallpaper.current !== ""
+      readonly property real buttonWidth: hasDarkMode ? (width - spacing) / 2 : width
+
+      width: parent.width
+      spacing: 4
+
+      ToggleButton {
+        visible: modes.hasDarkMode
+        width: modes.buttonWidth
+        icon: "circle-half"
+        text: "Dark mode"
+        checked: Wallpaper.dark
+        onClicked: Wallpaper.setDark(!Wallpaper.dark)
+      }
+
+      ToggleButton {
+        width: modes.buttonWidth
+        icon: "minus-circle"
+        text: "Do not disturb"
+        checked: Notifications.doNotDisturb
+        onClicked: Notifications.doNotDisturb = !Notifications.doNotDisturb
+      }
+    }
+
+    SliderRow {
+      visible: Brightness.available
+      icon: "sun"
+      value: Brightness.value
+      label: `${Math.round(value * 100)}%`
+      onMoved: newValue => Brightness.set(newValue)
+    }
+
+    // right = warmer = lower temperature
+    SliderRow {
+      readonly property int range: NightLight.coldest - NightLight.warmest
+
+      visible: NightLight.available
+      icon: "moon"
+      iconColor: NightLight.active ? Colors.primary : Colors.surfaceText
+      clickable: true
+      value: NightLight.level
+      label: NightLight.label
+      onMoved: newValue => NightLight.setTemperature(NightLight.coldest - newValue * range)
+      onIconClicked: NightLight.toggle()
     }
   }
 

@@ -263,6 +263,12 @@ ShellRoot {
           anchors.verticalCenter: parent.verticalCenter
         }
 
+        VpnShield {
+          quiet: root.panelOpen
+          anchors.verticalCenter: parent.verticalCenter
+          onClicked: quickSettingsPanel.togglePage("vpn")
+        }
+
         QuickSettings {
           id: quickSettings
           quiet: root.panelOpen

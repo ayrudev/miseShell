@@ -20,7 +20,7 @@ Pick a wallpaper, and all of it changes color to match.
 - Notifications grouped by app and person, and do not disturb
 - Workspace overview where you can drag windows around
 - Calendar with the weather, a media player and volume per app
-- Quick settings for Wi-Fi, Bluetooth, brightness, night light and dark mode
+- Quick settings for Wi-Fi, Bluetooth, VPN, brightness, night light and dark mode
 
 **Tools**
 - Screenshots you can draw on and pick colors from
@@ -86,6 +86,7 @@ NixOS. The package names below are from Arch. The rest depends on what you want 
 | Wallpaper switcher | `ffmpeg` |
 | Terminal apps in the launcher | `kitty` |
 | Wi-Fi | NetworkManager |
+| VPN | NetworkManager, with the VPN already imported: `nmcli connection import type wireguard file <file>` |
 | Bluetooth | BlueZ, Python with PyGObject |
 | Battery | UPower, and `tlp-pd` or power-profiles-daemon |
 | Brightness, night light | `brightnessctl`, `hyprsunset` |

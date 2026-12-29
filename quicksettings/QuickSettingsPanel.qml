@@ -26,7 +26,7 @@ BarPanel {
     return connected.length > 1 ? `${connected.length} devices` : connected[0]?.name ?? "Not connected";
   }
 
-  property string page: "" // "wifi", "bluetooth" or "localsend", or empty for the settings
+  property string page: "" // "wifi", "bluetooth", "vpn" or "localsend", or empty for the settings
 
   panelWidth: 344
   atRight: true
@@ -95,6 +95,12 @@ BarPanel {
     function bluetooth(): void {
       if (root.adapter) {
         root.togglePage("bluetooth");
+      }
+    }
+
+    function vpn(): void {
+      if (Vpn.connections.length > 0) {
+        root.togglePage("vpn");
       }
     }
   }
@@ -274,21 +280,43 @@ BarPanel {
       }
     }
 
-    ToggleButton {
-      id: localSendButton
+    Row {
+      id: sharing
+
+      readonly property bool hasVpn: Vpn.connections.length > 0
+      readonly property real buttonWidth: hasVpn ? (width - spacing) / 2 : width
 
       width: parent.width
-      customIcon: LocalSendIcon {
-        color: localSendButton.contentColor
-        active: LocalSend.enabled
-        busy: LocalSend.busy
+      spacing: 4
+
+      ToggleButton {
+        visible: sharing.hasVpn
+        width: sharing.buttonWidth
+        icon: "shield-check"
+        text: "VPN"
+        detail: Vpn.error || (Vpn.target ? "Connecting..." : Vpn.silent ? "No answer" : Vpn.current?.name ?? "")
+        hasPage: true
+        checked: Vpn.current !== null
+        onClicked: Vpn.toggle()
+        onArrowClicked: root.page = "vpn"
       }
-      text: "LocalSend"
-      detail: LocalSend.error || (LocalSend.name ? `Visible as ${LocalSend.name}` : "")
-      hasPage: true
-      checked: LocalSend.enabled
-      onClicked: LocalSend.enabled = !LocalSend.enabled
-      onArrowClicked: root.page = "localsend"
+
+      ToggleButton {
+        id: localSendButton
+
+        width: sharing.buttonWidth
+        customIcon: LocalSendIcon {
+          color: localSendButton.contentColor
+          active: LocalSend.enabled
+          busy: LocalSend.busy
+        }
+        text: "LocalSend"
+        detail: LocalSend.error || (LocalSend.name ? `Visible as ${LocalSend.name}` : "")
+        hasPage: true
+        checked: LocalSend.enabled
+        onClicked: LocalSend.enabled = !LocalSend.enabled
+        onArrowClicked: root.page = "localsend"
+      }
     }
   }
 
@@ -305,6 +333,12 @@ BarPanel {
     active: root.open && visible
     onBack: root.page = ""
     onToggled: root.toggleBluetooth()
+  }
+
+  VpnPage {
+    visible: root.page === "vpn"
+    width: parent.width
+    onBack: root.page = ""
   }
 
   LocalSendPage {

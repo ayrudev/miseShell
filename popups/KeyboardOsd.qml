@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 
@@ -19,6 +20,13 @@ Osd {
     }
   }
 
+  function changed(brightness) {
+    if (max > 0) {
+      current = brightness;
+      show();
+    }
+  }
+
   // the key changes it without telling anyone, but upower sends a signal:
   // "...KbdBacklight.BrightnessChanged (2,)". setpriv stops it with the shell
   Process {
@@ -28,11 +36,21 @@ Osd {
       onRead: line => {
         const change = line.match(/KbdBacklight\.BrightnessChanged \((?:int32 )?(\d+)/);
 
-        if (change && root.max > 0) {
-          root.current = Number(change[1]);
-          root.show();
+        if (change) {
+          root.changed(Number(change[1]));
         }
       }
+    }
+  }
+
+  // upower doesn't notice it with some kernels, like the one from nixos. with the others
+  // this stops right away
+  Process {
+    command: ["python3", Quickshell.shellPath("services/keyboard-light.py")]
+    running: true
+    stdinEnabled: true // it stops when this closes
+    stdout: SplitParser {
+      onRead: line => root.changed(Number(line))
     }
   }
 }

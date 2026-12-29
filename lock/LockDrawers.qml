@@ -19,7 +19,7 @@ FocusScope {
     const found = new Map();
 
     for (const notification of Notifications.all) {
-      const entry = DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName || "");
+      const entry = Apps.find(notification.desktopEntry || notification.appName || "");
       const name = entry?.name || notification.appName || "?";
       const app = found.get(name) ?? { name: name, icon: entry?.icon || notification.appIcon || "", count: 0 };
       app.count++;

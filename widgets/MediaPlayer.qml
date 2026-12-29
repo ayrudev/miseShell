@@ -90,7 +90,7 @@ Column {
           name: playerButton.modelData?.identity || "?"
           icon: {
             DesktopEntries.applications.values; // look again once the apps have loaded
-            return DesktopEntries.heuristicLookup(playerButton.modelData?.desktopEntry || playerButton.modelData?.identity || "")?.icon ?? "";
+            return Apps.find(playerButton.modelData?.desktopEntry || playerButton.modelData?.identity || "")?.icon ?? "";
           }
         }
 

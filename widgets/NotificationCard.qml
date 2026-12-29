@@ -16,7 +16,7 @@ Rectangle {
   // the action for clicking the notification itself
   readonly property NotificationAction defaultAction: actions.find(action => action.identifier === "default") ?? null
   readonly property string appName: app?.name || modelData?.appName || ""
-  readonly property var app: DesktopEntries.heuristicLookup(modelData?.desktopEntry || modelData?.appName || "")
+  readonly property var app: Apps.find(modelData?.desktopEntry || modelData?.appName || "")
 
   property real swipe: 0 // how far it has been moved sideways
   readonly property int swipeDistance: 100 // how far it takes to close it

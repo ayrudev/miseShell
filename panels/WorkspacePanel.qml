@@ -197,7 +197,7 @@ BarPanel {
 
                   required property HyprlandToplevel modelData
                   readonly property var info: modelData.lastIpcObject // empty until refresh() is done
-                  readonly property var app: DesktopEntries.heuristicLookup(info.class ?? "")
+                  readonly property var app: Apps.find(info.class ?? "")
 
                   property bool dragged: false
                   property point dragPosition

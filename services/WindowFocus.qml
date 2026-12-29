@@ -39,7 +39,7 @@ Singleton {
 
   function isFromApp(toplevel) {
     const id = toplevel?.wayland?.appId ?? "";
-    const entry = DesktopEntries.heuristicLookup(id);
+    const entry = Apps.find(id);
     return id !== "" && [id, entry?.id, entry?.name].some(name => name && names.includes(name.toLowerCase()));
   }
 

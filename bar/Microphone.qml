@@ -27,9 +27,16 @@ Item {
     }
   }
 
-  visible: recording.length > 0
+  visible: appear.value > 0
+  scale: appear.value
+  opacity: Math.min(1, appear.value)
   implicitWidth: 22
   implicitHeight: 22
+
+  Appear {
+    id: appear
+    shown: root.recording.length > 0
+  }
 
   // not updated without a tracker
   PwObjectTracker {
@@ -48,7 +55,7 @@ Item {
 
   Tooltip {
     text: root.muted ? `Muted, used by ${root.apps}` : `Used by ${root.apps}`
-    hovered: mouseArea.containsMouse && !root.quiet
+    hovered: mouseArea.containsMouse && !root.quiet && appear.shown
   }
 
   MouseArea {

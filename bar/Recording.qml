@@ -7,9 +7,16 @@ Item {
 
   property bool quiet: false
 
-  visible: Recorder.active
+  visible: appear.value > 0
+  scale: appear.value
+  opacity: Math.min(1, appear.value)
   implicitWidth: content.width
   implicitHeight: 22
+
+  Appear {
+    id: appear
+    shown: Recorder.active
+  }
 
   HoverBackground {
     area: mouseArea
@@ -38,7 +45,7 @@ Item {
 
   Tooltip {
     text: "Stop recording"
-    hovered: mouseArea.containsMouse && !root.quiet
+    hovered: mouseArea.containsMouse && !root.quiet && appear.shown
   }
 
   MouseArea {

@@ -7,9 +7,16 @@ Item {
 
   property bool quiet: false
 
-  visible: Notifications.doNotDisturb
+  visible: appear.value > 0
+  scale: appear.value
+  opacity: Math.min(1, appear.value)
   implicitWidth: 22
   implicitHeight: 22
+
+  Appear {
+    id: appear
+    shown: Notifications.doNotDisturb
+  }
 
   HoverBackground {
     area: mouseArea
@@ -22,7 +29,7 @@ Item {
 
   Tooltip {
     text: "Do not disturb is on"
-    hovered: mouseArea.containsMouse && !root.quiet
+    hovered: mouseArea.containsMouse && !root.quiet && appear.shown
   }
 
   MouseArea {

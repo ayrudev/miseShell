@@ -9,9 +9,16 @@ Item {
 
   signal clicked
 
-  visible: Vpn.connected
+  visible: appear.value > 0
+  scale: appear.value
+  opacity: Math.min(1, appear.value)
   implicitWidth: 22
   implicitHeight: 22
+
+  Appear {
+    id: appear
+    shown: Vpn.connected
+  }
 
   HoverBackground {
     area: mouseArea
@@ -25,7 +32,7 @@ Item {
 
   Tooltip {
     text: Vpn.silent ? `${Vpn.current?.name} doesn't answer` : `VPN: ${Vpn.current?.name}`
-    hovered: mouseArea.containsMouse && !root.quiet
+    hovered: mouseArea.containsMouse && !root.quiet && appear.shown
   }
 
   MouseArea {

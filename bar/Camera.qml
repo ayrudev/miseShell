@@ -14,9 +14,16 @@ Item {
   // apps can also get it from pipewire, then there's no way to know which one
   readonly property string apps: programs.map(program => program === "pipewire" ? "an app" : AudioApps.nameOf(program)).join(", ")
 
-  visible: programs.length > 0
+  visible: appear.value > 0
+  scale: appear.value
+  opacity: Math.min(1, appear.value)
   implicitWidth: 22
   implicitHeight: 22
+
+  Appear {
+    id: appear
+    shown: root.programs.length > 0
+  }
 
   Process {
     command: ["python3", Quickshell.shellPath("services/camera-watch.py")]
@@ -36,7 +43,7 @@ Item {
 
   Tooltip {
     text: `Camera used by ${root.apps}`
-    hovered: mouseArea.containsMouse && !root.quiet
+    hovered: mouseArea.containsMouse && !root.quiet && appear.shown
   }
 
   MouseArea {

@@ -21,6 +21,7 @@ Pick a wallpaper, and all of it changes color to match.
 - Workspace overview where you can drag windows around
 - Calendar with the weather, a media player and volume per app
 - Quick settings for Wi-Fi, Bluetooth, VPN, brightness, night light and dark mode
+- Battery details, power profiles and keeping the laptop awake
 
 **Tools**
 - Screenshots you can draw on and pick colors from
@@ -162,6 +163,7 @@ the ones I use:
 | Super + Shift + X | Screenshot | `screenshot toggle` |
 | Super + Shift + R | Screen recording | `screenshot record` |
 | Super + N | Night light | `nightLight toggle` |
+| Super + F12 | Keep awake | `keepAwake toggle` |
 | Super + L | Lock screen | `lock lock` |
 | Super + Esc | Power menu | `power toggle` |
 

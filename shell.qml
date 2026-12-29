@@ -263,6 +263,11 @@ ShellRoot {
           anchors.verticalCenter: parent.verticalCenter
         }
 
+        KeepAwake {
+          quiet: root.panelOpen
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
         VpnShield {
           quiet: root.panelOpen
           anchors.verticalCenter: parent.verticalCenter

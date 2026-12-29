@@ -94,4 +94,18 @@ BarPanel {
       }
     }
   }
+
+  ToggleButton {
+    id: awakeButton
+
+    width: parent.width
+    customIcon: KeepAwakeIcon {
+      color: awakeButton.contentColor
+      active: Awake.active
+    }
+    text: "Keep awake"
+    detail: Awake.active ? "Also with the lid closed" : ""
+    checked: Awake.active
+    onClicked: Awake.active = !Awake.active
+  }
 }

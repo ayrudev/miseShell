@@ -7,8 +7,11 @@ Singleton {
   // zen says it's firefox, so go by the program ("zen-bin" -> "zen"). spotify doesn't
   // give one, use the sound's name
   function findProgram(program) {
-    program = program.replace(/-bin$/, "").toLowerCase();
-    return DesktopEntries.applications.values.find(app => app.id.toLowerCase() === program) ?? null;
+    // nixos renames some, like ".kitty-wrapped"
+    program = program.replace(/^\.(.+)-wrapped$/, "$1").replace(/-bin$/, "").toLowerCase();
+    const apps = DesktopEntries.applications.values;
+    // zen can also be "zen-beta"
+    return apps.find(app => app.id.toLowerCase() === program) ?? apps.find(app => app.id.toLowerCase() === `${program}-beta`) ?? null;
   }
 
   function find(node) {

@@ -15,6 +15,12 @@ BarPanel {
   atTop: true
   onOpenChanged: {
     if (open) {
+      // it starts with another folder if this one is missing, and doesn't notice a new one
+      if (!loaded || files.count === 0) {
+        files.folder = "";
+        files.folder = `file://${Wallpaper.folder}`;
+      }
+
       loaded = true;
       Wallpaper.refresh();
       carousel.forceActiveFocus();

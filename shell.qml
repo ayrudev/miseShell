@@ -22,6 +22,82 @@ ShellRoot {
   readonly property var panels: [calendarPanel, batteryPanel, clipboardPanel, emojiPanel, launcher, mediaPanel, notificationPanel, powerMenu, quickSettingsPanel, volumePanel, wallpaperPanel, workspacePanel]
   readonly property bool panelOpen: panels.some(panel => panel.open)
 
+  // when it starts, the frame grows in from the edges and then the bar's contents come up.
+  // 1 is done, and they start at 1 when only the config reloads
+  property real frameIn: 0
+  property real leftIn: 0
+  property real clockIn: 0
+  property real rightIn: 0
+
+  PersistentProperties {
+    id: startup
+    reloadableId: "startup"
+    property bool done: false
+    onReloaded: {
+      if (done) {
+        root.frameIn = root.leftIn = root.clockIn = root.rightIn = 1;
+      }
+    }
+  }
+
+  // drawing everything for the first time takes a moment, the start would be cut off
+  Timer {
+    interval: 250
+    running: true
+    onTriggered: {
+      if (!startup.done) {
+        startup.done = true;
+        intro.start();
+      }
+    }
+  }
+
+  component ComeUp: SequentialAnimation {
+    id: comeUp
+
+    required property string property
+    required property int delay
+
+    PauseAnimation {
+      duration: comeUp.delay
+    }
+
+    NumberAnimation {
+      target: root
+      property: comeUp.property
+      to: 1
+      duration: 500
+      easing.type: Easing.OutBack
+    }
+  }
+
+  ParallelAnimation {
+    id: intro
+
+    NumberAnimation {
+      target: root
+      property: "frameIn"
+      to: 1
+      duration: 800
+      easing.type: Easing.OutCubic
+    }
+
+    ComeUp {
+      property: "leftIn"
+      delay: 350
+    }
+
+    ComeUp {
+      property: "clockIn"
+      delay: 470
+    }
+
+    ComeUp {
+      property: "rightIn"
+      delay: 590
+    }
+  }
+
   // only here to reserve space, so windows don't end up under the frame
   component EdgeReservation: PanelWindow {
     implicitWidth: 1
@@ -88,28 +164,29 @@ ShellRoot {
     Shadow {
       anchors {
         fill: parent
-        margins: root.frameThickness
-        bottomMargin: root.barHeight
+        margins: root.frameThickness * root.frameIn
+        bottomMargin: root.barHeight * root.frameIn
       }
       inner: true
-      radius: root.cornerRadius
+      radius: root.cornerRadius * root.frameIn
+      opacity: root.frameIn
     }
 
     // just a hollow rectangle with a huge border, most of it is off screen
     Rectangle {
       anchors {
         fill: parent
-        topMargin: root.frameThickness - border.width
-        leftMargin: root.frameThickness - border.width
-        rightMargin: root.frameThickness - border.width
-        bottomMargin: root.barHeight - border.width
+        topMargin: root.frameThickness * root.frameIn - border.width
+        leftMargin: root.frameThickness * root.frameIn - border.width
+        rightMargin: root.frameThickness * root.frameIn - border.width
+        bottomMargin: root.barHeight * root.frameIn - border.width
       }
       color: "transparent"
       border.width: 50
       border.color: Colors.surface
 
       // radius is the outer corner, inner = radius - border.width
-      radius: border.width + root.cornerRadius
+      radius: border.width + root.cornerRadius * root.frameIn
     }
 
     CornerButton {
@@ -205,6 +282,10 @@ ShellRoot {
           verticalCenter: parent.verticalCenter
         }
         spacing: 10
+        opacity: Math.min(1, root.leftIn)
+        transform: Translate {
+          y: root.barHeight * (1 - root.leftIn)
+        }
 
         Workspaces {
           anchors.verticalCenter: parent.verticalCenter
@@ -226,6 +307,10 @@ ShellRoot {
         id: clock
         quiet: root.panelOpen
         anchors.centerIn: parent
+        opacity: Math.min(1, root.clockIn)
+        transform: Translate {
+          y: root.barHeight * (1 - root.clockIn)
+        }
         onClicked: calendarPanel.open = !calendarPanel.open
       }
 
@@ -246,6 +331,10 @@ ShellRoot {
           verticalCenter: parent.verticalCenter
         }
         spacing: 16
+        opacity: Math.min(1, root.rightIn)
+        transform: Translate {
+          y: root.barHeight * (1 - root.rightIn)
+        }
 
         // first, so the rest doesn't move when they show up
         Recording {

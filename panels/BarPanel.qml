@@ -343,7 +343,7 @@ PanelWindow {
     }
 
     FrameCorner {
-      visible: root.atRight
+      visible: root.atRight && panel.shown > 0
       anchors.right: parent.right
       y: root.atTop ? panel.y + panel.height : panel.y - height
       // there's no frame corner behind it over fullscreen, so it can't just disappear

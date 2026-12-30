@@ -112,6 +112,7 @@ Singleton {
     const clean = text.replace(/\d{1,3}(,\d{3})+(?![\d,])/g, number => number.replace(/,/g, "")).replace(/(\d),(\d)/g, "$1.$2").replace(/\*\*/g, "^");
     const tokens = clean.match(/\d+(\.\d+)?|\.\d+|[a-zπ]+|\S/g) ?? [];
     let position = 0;
+    let percent = ""; // the tokens of the last one, like "4-6"
 
     function take(...options) {
       return options.includes(tokens[position]) ? tokens[position++] : null;
@@ -125,7 +126,7 @@ Singleton {
         let right = product();
 
         // 200 + 10% is 220
-        if (position === start + 2 && tokens[start + 1] === "%") {
+        if (percent === `${start}-${position}`) {
           right *= left;
         }
 
@@ -161,6 +162,19 @@ Singleton {
     }
 
     function value() {
+      const start = position;
+      const result = single();
+
+      if (take("%")) {
+        percent = `${start}-${position}`;
+        return result / 100;
+      }
+
+      return result;
+    }
+
+    // sqrt(100)% is a percentage of the root, not the root of 100%
+    function single() {
       const token = tokens[position++] ?? "";
       let result = NaN;
 
@@ -173,12 +187,12 @@ Singleton {
       } else if (token === "pi" || token === "π") {
         result = Math.PI;
       } else if (Object.keys(root.functions).includes(token) && tokens[position] === "(") {
-        result = root.functions[token](value());
+        result = root.functions[token](single());
       } else if (/^[\d.]+$/.test(token)) {
         result = Number(token);
       }
 
-      return take("%") ? result / 100 : result;
+      return result;
     }
 
     const result = sum();

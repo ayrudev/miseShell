@@ -32,41 +32,58 @@ Item {
   }
 
   // someone put it down
-  SequentialAnimation {
+  ParallelAnimation {
     id: pour
 
-    Move {
-      property: "scale"
-      to: 1.25
-      duration: 130
+    SequentialAnimation {
+      Move {
+        property: "scale"
+        to: 1.25
+        duration: 130
+      }
+      Move {
+        property: "scale"
+        to: 1
+        duration: 450
+        easing.type: Easing.OutBack
+        easing.overshoot: 3
+      }
     }
+
+    // it can still be tipped
     Move {
-      property: "scale"
-      to: 1
-      duration: 450
-      easing.type: Easing.OutBack
-      easing.overshoot: 3
+      property: "rotation"
+      to: 0
+      duration: 250
     }
   }
 
   // and drinks it
-  SequentialAnimation {
+  ParallelAnimation {
     id: sip
 
-    Move {
-      property: "rotation"
-      to: -35
-      duration: 220
+    SequentialAnimation {
+      Move {
+        property: "rotation"
+        to: -35
+        duration: 220
+      }
+      PauseAnimation {
+        duration: 120
+      }
+      Move {
+        property: "rotation"
+        to: 0
+        duration: 400
+        easing.type: Easing.OutBack
+        easing.overshoot: 2
+      }
     }
-    PauseAnimation {
-      duration: 120
-    }
+
     Move {
-      property: "rotation"
-      to: 0
-      duration: 400
-      easing.type: Easing.OutBack
-      easing.overshoot: 2
+      property: "scale"
+      to: 1
+      duration: 200
     }
   }
 

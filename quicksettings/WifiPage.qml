@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
+import QtQml
 import QtQuick
 import qs.services
 import qs.widgets
@@ -10,12 +11,8 @@ Column {
 
   required property bool active // true while you can see it
 
-  readonly property var device: Networking.devices.values.find(device => device.type === DeviceType.Wifi) ?? null
-  // connected, saved, then strongest. by bars, the exact signal changes all the time and
-  // the rows would jump
-  readonly property var networks: [...(device?.networks.values ?? [])]
-    .filter(network => network.name !== "")
-    .sort((a, b) => b.connected - a.connected || b.known - a.known || bars(b) - bars(a) || a.name.localeCompare(b.name))
+  readonly property var adapters: [...Networking.devices.values].filter(device => device.type === DeviceType.Wifi)
+  readonly property var networks: bestOfEach()
 
   property WifiNetwork target: null // the one we last tried to connect to
   property bool askPassword: false
@@ -38,11 +35,47 @@ Column {
     return Math.max(1, Math.ceil((network?.signalStrength ?? 0) * 3));
   }
 
+  // every adapter has its own list, and mostly the same networks in it
+  function bestOfEach() {
+    const found = new Map();
+
+    for (const adapter of adapters) {
+      const inUse = [...adapter.networks.values].some(network => network.connected);
+
+      for (const network of adapter.networks.values) {
+        if (network.name === "") {
+          continue;
+        }
+
+        const busy = [ConnectionState.Connecting, ConnectionState.Disconnecting].includes(network.state);
+        // the one in use before a stronger one, or you'd end up connected twice
+        const rank = network.connected ? 30 : busy ? 20 : (inUse ? 10 : 0) + bars(network);
+        const other = found.get(network.name);
+        const best = other && other.rank >= rank ? other : { rank: rank, network: network };
+
+        found.set(network.name, {
+          rank: best.rank,
+          network: best.network,
+          known: network.known || (other?.known ?? false),
+          strongest: Math.max(bars(network), other?.strongest ?? 0)
+        });
+      }
+    }
+
+    // connected, saved, then strongest. by bars, the exact signal changes all the time and
+    // the rows would jump
+    return [...found.values()]
+      .sort((a, b) => b.network.connected - a.network.connected || b.known - a.known || b.strongest - a.strongest || a.network.name.localeCompare(b.network.name))
+      .map(entry => entry.network);
+  }
+
   function select(network) {
     error = "";
 
     if (network.connected) {
-      network.disconnect();
+      const name = network.name;
+      // more than one adapter can be on it
+      adapters.forEach(adapter => [...adapter.networks.values].find(other => other.name === name && other.connected)?.disconnect());
       return;
     }
 
@@ -102,11 +135,17 @@ Column {
   }
 
   // scanning uses battery
-  Binding {
-    when: root.device !== null
-    target: root.device
-    property: "scannerEnabled"
-    value: root.active
+  Instantiator {
+    model: Networking.devices
+
+    delegate: Binding {
+      required property var modelData
+
+      when: modelData.type === DeviceType.Wifi
+      target: modelData
+      property: "scannerEnabled"
+      value: root.active
+    }
   }
 
   // quickshell only knows the ones in range, ask networkmanager

@@ -12,7 +12,8 @@ Item {
   readonly property bool hasWifi: devices.some(device => device.type === DeviceType.Wifi)
   readonly property bool hasCable: devices.some(device => device.type === DeviceType.Wired)
   readonly property bool wired: devices.some(device => device.type === DeviceType.Wired && device.connected)
-  readonly property var wifi: devices.find(device => device.type === DeviceType.Wifi)?.networks.values.find(network => network.connected) ?? null
+  // there can be more than one adapter
+  readonly property var wifi: [].concat(...[...devices].filter(device => device.type === DeviceType.Wifi).map(device => [...device.networks.values])).find(network => network.connected) ?? null
 
   // empty without network hardware or networkmanager
   readonly property string networkIcon: {

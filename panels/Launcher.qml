@@ -74,7 +74,8 @@ BarPanel {
     // execute() doesn't open a terminal
     if (app.runInTerminal) {
       Quickshell.execDetached({
-        command: ["kitty", ...app.command],
+        // it knows the default terminal
+        command: ["sh", "-c", 'command -v xdg-terminal-exec > /dev/null && exec xdg-terminal-exec "$@"; exec kitty "$@"', "sh", ...app.command],
         workingDirectory: app.workingDirectory
       });
     } else {

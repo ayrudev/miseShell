@@ -143,6 +143,8 @@ faces also need the Droid Sans Fallback font, my
 git clone https://github.com/ayrudev/miseShell ~/.config/quickshell
 ```
 
+For the last release instead of the newest changes, add `--branch v1.0.0` to the clone command.
+
 ### 3. The colors
 
 They come from matugen. Add this to `~/.config/matugen/config.toml`, or make that file if you don't
@@ -199,7 +201,11 @@ pinentry-program /home/<you>/.config/quickshell/pinentry/miseshell-pinentry
 git -C ~/.config/quickshell pull
 ```
 
-It reloads by itself.
+It reloads by itself. If you installed a release, switch to the next one instead:
+
+```sh
+cd ~/.config/quickshell && git fetch --tags && git checkout <version>
+```
 
 ## Shortcuts
 

@@ -12,6 +12,9 @@ Column {
   required property bool active // true while you can see it
 
   readonly property var adapters: [...Networking.devices.values].filter(device => device.type === DeviceType.Wifi)
+  property string chosen: "" // the name of an adapter, or empty for automatic
+  readonly property var chosenAdapter: adapters.find(adapter => adapter.name === chosen) ?? null
+  readonly property var usedAdapters: chosenAdapter ? [chosenAdapter] : adapters
   readonly property var networks: bestOfEach()
 
   property WifiNetwork target: null // the one we last tried to connect to
@@ -39,7 +42,7 @@ Column {
   function bestOfEach() {
     const found = new Map();
 
-    for (const adapter of adapters) {
+    for (const adapter of usedAdapters) {
       const inUse = [...adapter.networks.values].some(network => network.connected);
 
       for (const network of adapter.networks.values) {
@@ -75,7 +78,7 @@ Column {
     if (network.connected) {
       const name = network.name;
       // more than one adapter can be on it
-      adapters.forEach(adapter => [...adapter.networks.values].find(other => other.name === name && other.connected)?.disconnect());
+      usedAdapters.forEach(adapter => [...adapter.networks.values].find(other => other.name === name && other.connected)?.disconnect());
       return;
     }
 
@@ -281,10 +284,32 @@ Column {
     }
   }
 
+  Flow {
+    id: adapterRow
+
+    visible: root.adapters.length > 1 && !root.askPassword
+    width: parent.width
+    spacing: 4
+
+    Repeater {
+      model: ["", ...root.adapters.map(adapter => adapter.name)]
+
+      TextButton {
+        required property string modelData
+
+        // usb ones can have long names, then it needs another line
+        width: Math.max(textWidth, Math.floor((adapterRow.width - root.adapters.length * adapterRow.spacing) / (root.adapters.length + 1)))
+        text: modelData || "Automatic"
+        selected: (root.chosenAdapter?.name ?? "") === modelData
+        onClicked: root.chosen = modelData
+      }
+    }
+  }
+
   ListView {
     visible: !root.askPassword
     width: parent.width
-    height: 224 - savedList.listHeight
+    height: 224 - savedList.listHeight - (adapterRow.visible ? adapterRow.height + root.spacing : 0)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 

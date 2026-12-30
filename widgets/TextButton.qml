@@ -10,10 +10,11 @@ Rectangle {
   property bool selected: false
   property int textSize: 12
   property color textColor: selected ? Colors.surface : Colors.surfaceText
+  readonly property real textWidth: content.width + 16
 
   signal clicked
 
-  width: content.width + 16
+  width: textWidth
   height: 28
   radius: 5
   scale: press.value

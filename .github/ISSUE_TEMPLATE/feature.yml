@@ -1,0 +1,17 @@
+name: Idea
+description: Something you'd like to see in miseShell
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+      description: And what would you use it for?
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: An example
+      description: A picture, or another shell that does it well.

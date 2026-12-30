@@ -22,7 +22,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: "Run this and paste what it says: `hyprctl version | head -1; quickshell --version; git -C ~/.config/quickshell log -1 --format=%h`"
+      description: "Run this and paste what it says: `hyprctl version | head -1; quickshell --version; git -C ~/.config/quickshell rev-parse --short HEAD`"
       render: text
     validations:
       required: true
